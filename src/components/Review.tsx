@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { Finding, ProjectKind, Review, Severity, Status } from '../lib/types'
+import type { Finding, Note, ProjectInfo, ProjectKind, Review, Severity, Status } from '../lib/types'
 import type { Source } from '../lib/pdf'
 import SheetViewer from './SheetViewer'
 import { buildReport, saveFile } from '../lib/report'
@@ -9,6 +9,7 @@ import { ArrowLeft, Brand, PrintIcon, SealIcon } from './ui'
 import { findingKey, moveReview, patchReview, platform, type SavedDoc, type SavedRef } from '../lib/store'
 import { claudeReview, visionAvailable } from '../lib/vision'
 import type { DocSnap } from '../lib/platform'
+import { Assignee, Notes, ProjectDialog, ShortcutHelp } from './Collab'
 
 export type Prior = { n: number; items: Record<string, [string, Severity]> }
 type Saved = { ref: SavedRef; doc: SavedDoc }
@@ -54,6 +55,13 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
   const [aiState, setAiState] = useState<{ page: number; busy: boolean; error?: string } | null>(null)
   const [canAsk, setCanAsk] = useState(false)
   const [sharing, setSharing] = useState(false)
+  const [notes, setNotes] = useState<Record<string, Note[]>>(() => saved?.doc.notes ?? load(`gp:notes:${review.id}`, {}))
+  const [assignees, setAssignees] = useState<Record<string, string>>(() => saved?.doc.assignees ?? {})
+  const [project, setProject] = useState<ProjectInfo>(() => saved?.doc.project ?? load(`gp:project:${review.id}`, review.project ?? {}))
+  const [name, setName] = useState(() => saved?.doc.name ?? load(`gp:name:${review.id}`, review.name))
+  const [dialog, setDialog] = useState<'project' | 'keys' | null>(null)
+  const [hideCleared, setHideCleared] = useState(false)
+  const [uid, setUid] = useState<string | null>(null)
   const reviseInput = useRef<HTMLInputElement>(null)
   const lastLocal = useRef(0)
   const hydrated = useRef(false)
@@ -66,10 +74,13 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
   useEffect(() => save(`gp:juris:${review.id}`, juris), [juris, review.id])
   useEffect(() => save(`gp:kind:${review.id}`, kind), [kind, review.id])
   useEffect(() => save(`gp:comments:${review.id}`, comments), [comments, review.id])
+  useEffect(() => save(`gp:notes:${review.id}`, notes), [notes, review.id])
+  useEffect(() => save(`gp:project:${review.id}`, project), [project, review.id])
+  useEffect(() => save(`gp:name:${review.id}`, name), [name, review.id])
 
   const withAi = useMemo(() => review.sheets.map((s) => (ai[String(s.page)]?.length ? { ...s, findings: [...s.findings, ...ai[String(s.page)]] } : s)), [review.sheets, ai])
   const derived = useMemo(() => applyJurisdiction(withAi, juris, kind), [withAi, juris, kind])
-  const view: Review = useMemo(() => ({ ...review, sheets: derived.sheets, jurisdiction: juris, projectKind: kind }), [review, derived, juris, kind])
+  const view: Review = useMemo(() => ({ ...review, name, project, sheets: derived.sheets, jurisdiction: juris, projectKind: kind }), [review, name, project, derived, juris, kind])
 
   const [page, setPage] = useState(() => [...review.sheets].sort((a, b) => b.findings.length - a.findings.length)[0]?.page ?? 1)
   const sheet = derived.sheets.find((s) => s.page === page) ?? derived.sheets[0]
@@ -94,6 +105,7 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
   useEffect(() => {
     if (initialFlash) flash(initialFlash)
     void visionAvailable().then(setCanAsk)
+    void platform().then((c) => setUid(c?.uid ?? null))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -109,12 +121,13 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
     const t = window.setTimeout(() => {
       const fs = [...derived.setFindings, ...derived.sheets.flatMap((s) => s.findings)].filter((f) => !f.ai)
       const open = fs.filter((f) => (statuses[f.id] ?? 'open') === 'open').length
-      void patchReview(saved.ref, { statuses, comments, jurisdiction: juris, projectKind: kind, ai, open, total: fs.length })
-      onSavedChange({ ref: saved.ref, doc: { ...saved.doc, statuses, comments, jurisdiction: juris, projectKind: kind, ai, open, total: fs.length } })
+      const body = { statuses, comments, jurisdiction: juris, projectKind: kind, ai, notes, assignees, project, name, open, total: fs.length }
+      void patchReview(saved.ref, body)
+      onSavedChange({ ref: saved.ref, doc: { ...saved.doc, ...body } })
     }, 700)
     return () => window.clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [statuses, comments, juris, kind, ai, savedPath])
+  }, [statuses, comments, juris, kind, ai, notes, assignees, project, name, savedPath])
 
   useEffect(() => {
     if (!savedPath) return
@@ -130,6 +143,10 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
           setStatuses((cur) => (JSON.stringify(cur) === JSON.stringify(d.statuses ?? {}) ? cur : (d.statuses ?? {})))
           setComments((cur) => (cur === (d.comments ?? '') ? cur : (d.comments ?? '')))
           setAi((cur) => (JSON.stringify(cur) === JSON.stringify(d.ai ?? {}) ? cur : (d.ai ?? {})))
+          setNotes((cur) => (JSON.stringify(cur) === JSON.stringify(d.notes ?? {}) ? cur : (d.notes ?? {})))
+          setAssignees((cur) => (JSON.stringify(cur) === JSON.stringify(d.assignees ?? {}) ? cur : (d.assignees ?? {})))
+          setProject((cur) => (JSON.stringify(cur) === JSON.stringify(d.project ?? {}) ? cur : (d.project ?? {})))
+          if (typeof d.name === 'string') setName((cur) => (cur === d.name ? cur : d.name))
         },
         () => {},
       )
@@ -145,7 +162,7 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
     setSharing(true)
     try {
       const to = saved.ref.scope === 'team' ? 'private' : 'team'
-      const doc = { ...saved.doc, statuses, comments, jurisdiction: juris, projectKind: kind, ai, scope: to } as SavedDoc
+      const doc = { ...saved.doc, statuses, comments, jurisdiction: juris, projectKind: kind, ai, notes, assignees, project, name, scope: to } as SavedDoc
       const ref = await moveReview(saved.ref, doc, to)
       onSavedChange({ ref, doc })
       flash(to === 'team' ? 'Shared with everyone on this app' : 'Moved to your private reviews')
@@ -178,8 +195,8 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
   async function exportReport() {
     setExporting(true)
     try {
-      const html = await buildReport(view, source, statuses, derived.setFindings)
-      const safe = review.name.replace(/[^A-Za-z0-9 _-]+/g, '').trim().replace(/\s+/g, '-') || 'plan'
+      const html = await buildReport(view, source, statuses, derived.setFindings, { notes, prior, round: roundNo })
+      const safe = name.replace(/[^A-Za-z0-9 _-]+/g, '').trim().replace(/\s+/g, '-') || 'plan'
       const res = await saveFile(`Golden-Permit-report-${safe}.html`, html)
       if (res === 'saved') flash('Report saved')
       else if (res === 'unavailable') flash('Saving files isn’t available here')
@@ -197,6 +214,36 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
       window.setTimeout(() => setActiveId(next ? next.id : null), 700)
     }
   }
+
+  // Keyboard: J/K move through items, F fixed, N not an issue, [ ] sheets, 0 fit, ? help
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement
+      if (dialog || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable) return
+      const list = [...derived.setFindings.filter((f) => f.page === 0), ...sheet.findings].filter((f) => !hideCleared || (statuses[f.id] ?? 'open') === 'open')
+      const i = list.findIndex((f) => f.id === activeId)
+      const go = (f?: Finding) => {
+        if (!f) return
+        setTab('findings')
+        setActiveId(f.id)
+        window.setTimeout(() => document.getElementById(`f-${f.id}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 30)
+      }
+      const k = e.key
+      if (k === 'j' || k === 'ArrowDown') go(list[Math.min(list.length - 1, i + 1)] ?? list[0])
+      else if (k === 'k' || k === 'ArrowUp') go(list[Math.max(0, i - 1)])
+      else if ((k === 'f' || k === 'n') && i >= 0) setStatus(list[i], k === 'f' ? 'fixed' : 'dismissed')
+      else if (k === '[' || k === ']') {
+        const pages = derived.sheets.map((s) => s.page)
+        const at = pages.indexOf(page) + (k === ']' ? 1 : -1)
+        if (at >= 0 && at < pages.length) (setActiveId(null), setPage(pages[at]))
+      } else if (k === '0') setActiveId(null)
+      else if (k === '?') setDialog('keys')
+      else return
+      e.preventDefault()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
 
   const open = allFindings.filter((f) => (statuses[f.id] ?? 'open') === 'open')
   const counts = (sev: Severity) => open.filter((f) => f.severity === sev).length
@@ -239,6 +286,10 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
       onToggle={() => setActiveId(activeId === f.id ? null : f.id)}
       onStatus={(s) => setStatus(f, s)}
       round={roundTag(f)}
+      notes={notes[findingKey(f)] ?? []}
+      onAddNote={(text) => setNotes((prev) => ({ ...prev, [findingKey(f)]: [...(prev[findingKey(f)] ?? []), { text, at: Date.now(), by: uid ?? undefined }] }))}
+      assignee={assignees[findingKey(f)]}
+      onAssign={saved ? (id) => setAssignees((prev) => { const n = { ...prev }; if (id) n[findingKey(f)] = id; else delete n[findingKey(f)]; return n }) : undefined}
     />
   )
 
@@ -252,17 +303,25 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
         <span className="sep" />
         <span className="sheet-tag">{sheet.sheetNumber ?? `P${sheet.page}`}</span>
         <div className="rtitle">
-          <h1>{review.name}</h1>
+          <h1>
+            <button className="title-btn" onClick={() => setDialog('project')} title="Edit project details">
+              {name}
+            </button>
+          </h1>
           <div className="meta">
+            {project.address ? <span>{project.address} ·</span> : null}
             <span>{juris}</span>
             {sheet.sheetTitle ? <span>· {sheet.sheetTitle}</span> : null}
             {review.demo ? <span className="chip">Demo plan</span> : null}
           </div>
         </div>
         <div className="spacer" />
+        <button className="btn btn-quiet btn-sm hide-sm" onClick={() => setDialog('keys')} aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">
+          ?
+        </button>
         {derived.sheets.length > 1 ? (
           <select
-            className="sheet-select"
+            className="sheet-select show-md"
             value={page}
             onChange={(e) => {
               setActiveId(null)
@@ -312,7 +371,30 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
         </span>
       </header>
 
-      <div className="rmain no-print">
+      <div className={`rmain no-print${derived.sheets.length > 1 ? ' has-rail' : ''}`}>
+        {derived.sheets.length > 1 ? (
+          <nav className="rail" aria-label="Sheets">
+            <div className="rail-h">Sheets</div>
+            {derived.sheets.map((s) => {
+              const openHere = s.findings.filter((f) => (statuses[f.id] ?? 'open') === 'open').length
+              return (
+                <button
+                  key={s.page}
+                  className={s.page === page ? 'on' : ''}
+                  aria-current={s.page === page}
+                  onClick={() => {
+                    setActiveId(null)
+                    setPage(s.page)
+                  }}
+                >
+                  <b>{s.sheetNumber ?? `P${s.page}`}</b>
+                  <span>{s.sheetTitle ?? (s.rooms.length ? 'Floor plan' : s.readable ? 'Sheet' : 'Unreadable')}</span>
+                  {openHere ? <i className={s.findings.some((f) => f.severity === 'critical' && (statuses[f.id] ?? 'open') === 'open') ? 'crit' : ''}>{openHere}</i> : <i className="ok">✓</i>}
+                </button>
+              )
+            })}
+          </nav>
+        ) : null}
         <SheetViewer
           sheet={sheet}
           source={source}
@@ -394,6 +476,13 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
           <div className="panel-body">
             {tab === 'findings' ? (
               <>
+                {cleared ? (
+                  <div className="listbar">
+                    <label>
+                      <input type="checkbox" checked={hideCleared} onChange={(e) => setHideCleared(e.target.checked)} /> Hide cleared items
+                    </label>
+                  </div>
+                ) : null}
                 {diff ? (
                   <div className="rounds">
                     <div className="rounds-h">
@@ -446,7 +535,7 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
                 ) : null}
 
                 {groups.map((g) => {
-                  const list = sheet.findings.filter((f) => f.severity === g)
+                  const list = sheet.findings.filter((f) => f.severity === g && (!hideCleared || (statuses[f.id] ?? 'open') === 'open'))
                   if (!list.length) return null
                   return (
                     <section key={g}>
@@ -586,6 +675,20 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
         </aside>
       </div>
 
+      {dialog === 'project' ? (
+        <ProjectDialog
+          name={name}
+          info={project}
+          onClose={() => setDialog(null)}
+          onSave={(n, info) => {
+            setName(n)
+            setProject(info)
+            setDialog(null)
+            flash('Project details saved')
+          }}
+        />
+      ) : null}
+      {dialog === 'keys' ? <ShortcutHelp onClose={() => setDialog(null)} /> : null}
       {toast ? (
         <div className="toast no-print" role="status">
           <span style={{ width: 20, height: 20, display: 'inline-flex' }}>
@@ -614,7 +717,15 @@ function FindingCard({
   onToggle,
   onStatus,
   round,
+  notes,
+  onAddNote,
+  assignee,
+  onAssign,
 }: {
+  notes: Note[]
+  onAddNote: (text: string) => void
+  assignee?: string
+  onAssign?: (id: string | undefined) => void
   f: Finding
   n: number
   status: Status
@@ -644,6 +755,7 @@ function FindingCard({
               {f.codeTitle}
             </span>
             {f.ai ? <span className="ai-tag">Claude’s read</span> : null}
+            {notes.length ? <span className="note-count">{notes.length} note{notes.length > 1 ? 's' : ''}</span> : null}
             {round === 'new' ? <span className="round-tag new">New this round</span> : round === 'still' ? <span className="round-tag still">Still open</span> : null}
             {!f.regions.length ? <span className="dismissed-tag">{f.page === 0 ? 'Plan set' : 'Whole sheet'}</span> : null}
             {status === 'fixed' ? <span className="sealed">Fixed</span> : status === 'dismissed' ? <span className="dismissed-tag">Not an issue</span> : null}
@@ -683,6 +795,8 @@ function FindingCard({
               , {f.cityRef.section}
             </p>
           ) : null}
+          {onAssign ? <Assignee value={assignee} onChange={onAssign} /> : null}
+          <Notes notes={notes} onAdd={onAddNote} canWrite />
           <div className="factions">
             <button className={`btn btn-sm ${status === 'fixed' ? 'btn-ghost' : 'btn-gold'}`} onClick={() => onStatus('fixed')}>
               {status === 'fixed' ? 'Reopen' : 'Mark fixed'}

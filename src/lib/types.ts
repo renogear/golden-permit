@@ -40,6 +40,8 @@ export type Finding = {
 
 export type Passed = { id: string; page: number; title: string; code: string; detail: string; cityRef?: CityRef }
 
+export type SchedRow = { mark: string; wIn: number; hIn: number; type: string; size: string; rect: Rect }
+
 export type SheetResult = {
   page: number
   width: number
@@ -53,6 +55,8 @@ export type SheetResult = {
   readable: boolean
   items: TextItem[]
   tooSmall?: boolean
+  /** window and door schedules read from this sheet */
+  schedules?: { win: SchedRow[]; door: SchedRow[] }
 }
 
 export type Review = {
@@ -64,8 +68,13 @@ export type Review = {
   sheets: SheetResult[]
   demo?: boolean
   projectKind: ProjectKind
+  project?: ProjectInfo
 }
 
 export type ProjectKind = 'new' | 'addition' | 'remodel' | 'adu'
 
 export type Status = 'open' | 'fixed' | 'dismissed'
+
+export type Note = { text: string; at: number; by?: string }
+
+export type ProjectInfo = { address?: string; apn?: string; owner?: string; preparer?: string; permitNo?: string }

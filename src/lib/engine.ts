@@ -1,4 +1,4 @@
-import type { Finding, Passed, Rect, Room, SheetResult, TextItem } from './types'
+import type { Finding, Passed, Rect, Room, SchedRow, SheetResult, TextItem } from './types'
 
 /*
   Plan reading + code checks.
@@ -62,7 +62,6 @@ export function normalize(str: string): string {
 
 
 /* ---------- schedules ---------- */
-export type SchedRow = { mark: string; wIn: number; hIn: number; type: string; size: string; rect: Rect }
 
 function parseSchedule(items: TextItem[], header: RegExp, stopAt: number): { rows: SchedRow[]; box?: Rect } {
   const h = items.find((i) => header.test(i.str.trim().toUpperCase()))
@@ -119,7 +118,7 @@ function rectDist(px: number, py: number, r: Rect) {
   return Math.hypot(dx, dy)
 }
 
-export function analyzeSheet(page: number, W: number, H: number, rawItems: TextItem[], opts: { units?: 'pt' | 'px'; roomBox?: (label: Rect) => Rect | undefined } = {}): SheetResult {
+export function analyzeSheet(page: number, W: number, H: number, rawItems: TextItem[], opts: { units?: 'pt' | 'px'; roomBox?: (label: Rect) => Rect | undefined; ext?: { win: SchedRow[]; door: SchedRow[]; from: string } } = {}): SheetResult {
   const items = rawItems.map((i) => ({ ...i, str: normalize(i.str) }))
   const text = items.map((i) => i.str).join('\n').toUpperCase()
   const readable = items.filter((i) => i.str.trim().length > 1).length >= 5
@@ -338,8 +337,13 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
 
   // Window schedule: can each bedroom's tagged window work as an escape opening? (R310.2)
   const stop = H * 0.3
-  const win = parseSchedule(items, /^WINDOW SCHEDULE$/, stop)
-  const door = parseSchedule(items, /^DOOR SCHEDULE$/, stop)
+  const ownWin = parseSchedule(items, /^WINDOW SCHEDULE$/, stop)
+  const ownDoor = parseSchedule(items, /^DOOR SCHEDULE$/, stop)
+  // A schedule on another sheet of the set (often A7) applies to this floor plan
+  const extWin = !ownWin.rows.length && !!opts.ext?.win.length
+  const win = extWin ? { rows: opts.ext!.win, box: undefined } : ownWin
+  const door = !ownDoor.rows.length && opts.ext?.door.length ? { rows: opts.ext.door, box: undefined } : ownDoor
+  const schedNote = (own: boolean) => (own ? '' : ` (schedule on sheet ${opts.ext!.from})`)
   if (win.rows.length && sleeping.length) {
     const marks = new Map(win.rows.map((w) => [w.mark, w]))
     const inSched = (i: TextItem) => [win.box, door.box].some((b) => b && i.x >= b.x - 4 && i.x <= b.x + b.w + 4 && i.y >= b.y - 4 && i.y <= b.y + b.h + 4)
@@ -363,7 +367,7 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
       if (!judged.length) continue
       const okOne = judged.find((t) => egressOk(t.n!))
       if (okOne) {
-        pass({ id: `p${page}-r310-2-${r.name}`, title: `${r.name} escape window`, code: 'CRC R310.2', detail: `Window ${okOne.w.mark} (${okOne.w.size} ${okOne.w.type.toLowerCase()}) ≈ ${inch(okOne.n!.wIn)} × ${inch(okOne.n!.hIn)} clear, ${okOne.n!.area.toFixed(1)} sq ft` })
+        pass({ id: `p${page}-r310-2-${r.name}`, title: `${r.name} escape window`, code: 'CRC R310.2', detail: `Window ${okOne.w.mark}${schedNote(!extWin)} (${okOne.w.size} ${okOne.w.type.toLowerCase()}) ≈ ${inch(okOne.n!.wIn)} × ${inch(okOne.n!.hIn)} clear, ${okOne.n!.area.toFixed(1)} sq ft` })
         continue
       }
       const t = judged.sort((a, b) => b.n!.area - a.n!.area)[0]
@@ -373,11 +377,11 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
         id: `p${page}-r310-2-${r.name}`, topic: 'egress', severity: 'critical',
         title: `${r.name}’s window likely can’t serve as an escape opening`,
         code: 'CRC R310.2', codeTitle: 'Emergency escape opening size',
-        measured: `Window ${t.w.mark}: ${t.w.size} ${t.w.type.toLowerCase()}. Estimated net clear ${fails.join(', ')}`,
+        measured: `Window ${t.w.mark}${schedNote(!extWin)}: ${t.w.size} ${t.w.type.toLowerCase()}. Estimated net clear ${fails.join(', ')}`,
         required: `Net clear opening ≥ 5.7 sq ft, ≥ 20" wide, ≥ 24" high, sill ≤ 44" above the floor`,
         why: `The schedule lists window ${t.w.mark} as a ${t.w.size} ${t.w.type.toLowerCase()}; ${n.basis}, so after the frame it opens to roughly ${inch(n.wIn)} × ${inch(n.hIn)}. That is under the minimum, and it is the only window tagged in ${r.name}. Estimated from the rough size: confirm with the manufacturer’s net clear figures.`,
         fix: `Change window ${t.w.mark} in ${r.name} to a casement, or enlarge it (a 4'-0" × 4'-0" slider opens to about 22" × 44"), and add net clear opening and sill height to the window schedule.`,
-        regions: [...(r.rect ? [r.rect] : []), t.at, pad(t.w.rect, 3)],
+        regions: [...(r.rect ? [r.rect] : []), t.at, ...(extWin ? [] : [pad(t.w.rect, 3)])],
       })
     }
   }
@@ -521,5 +525,5 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
 
   const order = { critical: 0, major: 1, minor: 2 }
   findings.sort((a, b) => order[a.severity] - order[b.severity])
-  return { page, width: W, height: H, sheetNumber, sheetTitle, scaleFtPerPt, rooms, findings, passed, readable, items }
+  return { page, width: W, height: H, sheetNumber, sheetTitle, scaleFtPerPt, rooms, findings, passed, readable, items, schedules: { win: ownWin.rows, door: ownDoor.rows } }
 }

@@ -36,7 +36,7 @@
     db: { doc: docRef, collection: (p) => query(p) },
     user: { id: async () => 'u_reno', profiles: async (ids) => Object.fromEntries(ids.map((i) => [i, { name: i === 'u_reno' ? 'Reno' : 'Maya' }])), can: async () => true, canEdit: async () => true, isOwner: async () => true },
     assets: { upload: async (b) => { const id = 'a' + Math.random().toString(36).slice(2, 9); blobs.set(id, b); return { id, url: '/_blob/' + id }; } },
-    downloads: { save: async () => {} },
+    downloads: { save: async (r) => { window.__mock.lastDownload = r; } },
   };
   const sample = async () => ({ text: '' });
   sample.limits = async () => ({ images: true });

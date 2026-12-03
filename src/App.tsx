@@ -3,6 +3,7 @@ import Home from './components/Home'
 import ReviewView, { type Prior } from './components/Review'
 import { Logo } from './components/ui'
 import { analyzeSheet } from './lib/engine'
+import { analyzeSet } from './lib/set'
 import { loadImage, MAX_PAGES, openPdf, readPage, type Source } from './lib/pdf'
 import { ocrImage } from './lib/ocr'
 import type { Finding, Review, SheetResult, Status } from './lib/types'
@@ -33,12 +34,14 @@ export default function App() {
       progress('Opening the plan set…', 0.05)
       const doc = await openPdf(await file.arrayBuffer())
       const n = Math.min(doc.numPages, MAX_PAGES)
-      const sheets: SheetResult[] = []
+      const raw: Parameters<typeof analyzeSet>[0] = []
       for (let i = 1; i <= n; i++) {
         progress(n > 1 ? `Reading sheet ${i} of ${n}…` : 'Reading the sheet…', 0.1 + (0.85 * (i - 1)) / n)
         const { width, height, items } = await readPage(doc, i)
-        sheets.push(analyzeSheet(i, width, height, items))
+        raw.push({ page: i, width, height, items })
       }
+      progress('Cross-checking the sheets…', 0.97)
+      const sheets = analyzeSet(raw)
       progress('Marking up the sheet…', 1)
       await new Promise((r) => setTimeout(r, 300))
       return { sheets, source: { kind: 'pdf', doc }, kind: 'pdf' }

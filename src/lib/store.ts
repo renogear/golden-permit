@@ -1,5 +1,5 @@
 import { use, type Assets, type DB, type DocRef, type User } from './platform'
-import type { Finding, ProjectKind, Severity, Status } from './types'
+import type { Finding, Note, ProjectInfo, ProjectKind, Severity, Status } from './types'
 
 /*
   Saved reviews.
@@ -35,6 +35,10 @@ export type SavedDoc = {
   statuses: Record<string, Status>
   comments: string
   ai?: Record<string, Finding[]>
+  /** keyed by finding key, so they carry across rounds */
+  notes?: Record<string, Note[]>
+  assignees?: Record<string, string>
+  project?: ProjectInfo
   rounds: Round[]
   /** open items in the latest round, kept for the list view */
   open?: number
