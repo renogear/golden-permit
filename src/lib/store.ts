@@ -15,7 +15,10 @@ export type Round = {
   at: number
   fileName: string
   fileKind: 'pdf' | 'image'
+  /** legacy: unencrypted single file */
   assetId?: string
+  /** encrypted file, stored in pieces */
+  file?: StoredFile
   /** finding key -> [title, severity] */
   items: Record<string, [string, Severity]>
   open: number
@@ -150,21 +153,67 @@ export function subscribeReviews(cb: (items: SavedItem[], state: ListState) => v
   }
 }
 
-/** Store a plan file. Null when file storage isn't available to this viewer or the file is too large. */
-export async function storeFile(file: Blob): Promise<string | undefined> {
+/*
+  Plan files are encrypted in the browser (AES-GCM, a fresh key per file) before they are stored.
+  The key lives only in the review document, so the stored file is unreadable to anyone who
+  can't open the review: a private review's file stays private. Files are stored in pieces
+  so a plan set up to the app's 40 MB limit fits under the 20 MB per-file cap.
+*/
+export type StoredFile = { key: string; type: string; size: number; parts: { id: string; iv: string }[] }
+
+const CHUNK = 12 * 1024 * 1024
+
+const b64 = (buf: ArrayBuffer | Uint8Array) => {
+  const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf)
+  let s = ''
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+  return btoa(s)
+}
+const unb64 = (s: string) => {
+  const bin = atob(s.trim())
+  const out = new Uint8Array(bin.length)
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i)
+  return out
+}
+
+export async function storeFile(file: Blob): Promise<StoredFile | undefined> {
   const ctx = await platform()
-  if (!ctx?.assets || file.size > 20 * 1024 * 1024) return undefined
+  if (!ctx?.assets || !crypto?.subtle) return undefined
   try {
-    const a = await ctx.assets.upload(file)
-    return a.id
+    const key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt'])
+    const raw = await crypto.subtle.exportKey('raw', key)
+    const parts: StoredFile['parts'] = []
+    for (let off = 0; off < file.size || off === 0; off += CHUNK) {
+      const iv = crypto.getRandomValues(new Uint8Array(12))
+      const plain = await file.slice(off, off + CHUNK).arrayBuffer()
+      const sealed = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plain)
+      const a = await ctx.assets.upload(new Blob([b64(sealed)], { type: 'text/plain' }))
+      parts.push({ id: a.id, iv: b64(iv) })
+      if (file.size === 0) break
+    }
+    return { key: b64(raw), type: file.type || 'application/octet-stream', size: file.size, parts }
   } catch {
     return undefined
   }
 }
 
-export async function fetchFile(assetId: string): Promise<Blob> {
-  const res = await fetch(`/_blob/${assetId}`)
-  if (!res.ok) throw new Error('The stored plan file could not be opened.')
+export async function fetchFile(round: Pick<Round, 'assetId' | 'file'>): Promise<Blob> {
+  const fail = () => new Error('The stored plan file could not be opened.')
+  if (round.file) {
+    const f = round.file
+    const key = await crypto.subtle.importKey('raw', unb64(f.key), 'AES-GCM', false, ['decrypt'])
+    const pieces: ArrayBuffer[] = []
+    for (const p of f.parts) {
+      const res = await fetch(`/_blob/${p.id}`)
+      if (!res.ok) throw fail()
+      const sealed = unb64(await res.text())
+      pieces.push(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(p.iv) }, key, sealed).catch(() => Promise.reject(fail())))
+    }
+    return new Blob(pieces, { type: f.type })
+  }
+  if (!round.assetId) throw new Error('The plan file for this review wasn’t stored. Upload it again to reopen it.')
+  const res = await fetch(`/_blob/${round.assetId}`)
+  if (!res.ok) throw fail()
   return res.blob()
 }
 

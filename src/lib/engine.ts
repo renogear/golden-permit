@@ -402,6 +402,81 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
     }
   }
 
+
+  // Common corrections that show up as missing notes
+  const itemRect = (re: RegExp) => {
+    const it = items.find((i) => re.test(i.str.toUpperCase()))
+    return it ? pad({ x: it.x, y: it.y, w: it.w, h: it.h }, Math.max(10, it.h)) : undefined
+  }
+
+  // R303.3 bathroom ventilation + CALGreen 4.506.1 humidity control
+  const baths = rooms.filter((r) => r.kind === 'bath')
+  if (baths.length) {
+    if (!/EXHAUST|EXH\.? ?FAN|\bE\.?F\.?\b|\bFAN\b|HUMIDISTAT/.test(text)) {
+      add({
+        id: `p${page}-r303-3`, topic: 'vent', severity: 'major',
+        title: `Bathroom exhaust fan not shown${baths.length > 1 ? ` (${baths.length} bathrooms)` : ''}`,
+        code: 'CRC R303.3', codeTitle: 'Bathroom ventilation',
+        measured: 'No exhaust fan symbol or note found',
+        required: 'An exhaust fan ducted to the outside in each bathroom with a tub or shower; in new construction, humidity-controlled (CALGreen 4.506.1)',
+        why: 'California requires bathrooms with a tub or shower to have an Energy Star exhaust fan ducted outside, humidity-controlled in new homes. Plan checkers ask for it when it isn’t shown.',
+        fix: 'Show an exhaust fan in each bathroom and note: “Energy Star exhaust fan ducted to the exterior, humidity-controlled (CALGreen 4.506.1).”',
+        regions: baths.map((r) => r.rect!).filter(Boolean),
+      })
+    } else pass({ id: `p${page}-r303-3`, title: 'Bathroom exhaust', code: 'CRC R303.3', detail: 'Exhaust fan noted' })
+  }
+
+  // R302.6 dwelling–garage separation
+  const garages = rooms.filter((r) => /GARAGE/i.test(r.name))
+  if (garages.length && rooms.some((r) => r.kind === 'habitable' || r.kind === 'sleeping')) {
+    if (!/TYPE ?.?X.?|5\/8"? ?(GYP|TYPE)|GYP(SUM)? BOARD|SELF.?CLOSING/.test(text)) {
+      add({
+        id: `p${page}-r302-6`, topic: 'garage', severity: 'major',
+        title: 'Garage separation from the house is not specified',
+        code: 'CRC R302.6', codeTitle: 'Dwelling–garage separation',
+        measured: 'No gypsum board or door rating note at the garage',
+        required: '½" gypsum board on the garage side of shared walls; ⅝" Type X under habitable rooms above; a solid-core or 20-minute, self-closing door to the house',
+        why: 'An attached garage must be separated from the house for fire. Reviewers return plans that don’t call out the wall board and the door.',
+        fix: 'Add a note at the garage: the gypsum board on shared walls and ceilings, and a self-closing, self-latching 1⅜" solid-core or 20-minute door into the house.',
+        regions: garages.map((r) => r.rect!).filter(Boolean),
+      })
+    } else pass({ id: `p${page}-r302-6`, title: 'Garage separation', code: 'CRC R302.6', detail: 'Separation noted' })
+  }
+
+  // R311.7 stairs
+  if (/\bSTAIRS?\b|\bSTAIRWAY\b/.test(text) || items.some((i) => /^(UP|DN|DOWN)$/.test(i.str.trim().toUpperCase()))) {
+    if (!/RISER|TREAD|\bR\s*=|\bT\s*=/.test(text)) {
+      const at = itemRect(/\bSTAIRS?\b|\bSTAIRWAY\b|^UP$|^DN$/)
+      add({
+        id: `p${page}-r311-7`, topic: 'stairs', severity: 'major',
+        title: 'Stair risers and treads are not dimensioned',
+        code: 'CRC R311.7', codeTitle: 'Stairways',
+        measured: 'Stair shown without riser, tread, headroom or handrail notes',
+        required: `Risers 7¾" max, treads 10" min, 6'-8" headroom, 36" width, handrail 34"–38" high`,
+        why: 'Reviewers can’t confirm a stair meets the code without riser and tread dimensions; it is one of the most common correction comments on two-story plans.',
+        fix: 'Dimension the stair and add a note: “Risers 7¾" max, treads 10" min, 6\'-8" min headroom, handrail 34"–38" above nosings.”',
+        regions: at ? [at] : [],
+      })
+    } else pass({ id: `p${page}-r311-7`, title: 'Stair dimensions', code: 'CRC R311.7', detail: 'Riser and tread noted' })
+  }
+
+  // CPC 507.2 water heater seismic strapping
+  if (/WATER HEATER|\bW\.?H\.?\b|TANKLESS/.test(text) && !/TANKLESS/.test(text)) {
+    if (!/STRAP|SEISMIC|EARTHQUAKE/.test(text)) {
+      const at = itemRect(/WATER HEATER|\bW\.?H\.?\b/)
+      add({
+        id: `p${page}-cpc-507-2`, topic: 'waterheater', severity: 'minor',
+        title: 'Water heater seismic strapping not noted',
+        code: 'CPC 507.2', codeTitle: 'Seismic provisions',
+        measured: 'Water heater shown with no strapping note',
+        required: 'Strapped in the upper and lower third of the tank, the lower strap at least 4" above the controls',
+        why: 'California requires water heaters to be braced against earthquakes, and reviewers ask for the note when it’s missing.',
+        fix: 'Add a note at the water heater: “Seismic straps at the upper and lower ⅓ of the tank; lower strap at least 4" above the controls (CPC 507.2).”',
+        regions: at ? [at] : [],
+      })
+    }
+  }
+
   // Schedules
   if (rooms.length) {
     if (/WINDOW SCHEDULE/.test(text)) pass({ id: `p${page}-win`, title: 'Window schedule', code: 'Submittal', detail: 'Present on the sheet' })

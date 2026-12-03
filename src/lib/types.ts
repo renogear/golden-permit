@@ -17,7 +17,7 @@ export type Room = {
 
 export type Topic =
   | 'area' | 'width' | 'ceiling' | 'smoke' | 'co' | 'egress' | 'titleblock' | 'schedule' | 'scale'
-  | 'waterheater' | 'attic' | 'sheets' | 'existing' | 'hall' | 'door' | 'vision' | 'other'
+  | 'waterheater' | 'attic' | 'sheets' | 'existing' | 'hall' | 'door' | 'vent' | 'garage' | 'stairs' | 'vision' | 'other'
 
 export type CityRef = { name: string; section: string; url: string }
 

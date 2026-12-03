@@ -70,7 +70,7 @@ export default function App() {
       void (async () => {
         const readable = sheets.some((s) => s.readable && !s.tooSmall)
         if (!readable) return
-        const assetId = await storeFile(file)
+        const stored = await storeFile(file)
         const findings = allFindings(sheets, review.jurisdiction, review.projectKind)
         const doc: Omit<SavedDoc, 'createdBy' | 'updatedAt'> = {
           name: review.name,
@@ -80,7 +80,7 @@ export default function App() {
           scope: 'private',
           statuses: {},
           comments: '',
-          rounds: [roundOf(findings, {}, { n: 1, at: Date.now(), fileName: file.name, fileKind: kind, assetId })],
+          rounds: [roundOf(findings, {}, { n: 1, at: Date.now(), fileName: file.name, fileKind: kind, file: stored })],
         }
         const ref = await createReview(doc).catch(() => null)
         if (!ref) return
@@ -94,9 +94,9 @@ export default function App() {
   async function onOpenSaved(item: SavedItem) {
     try {
       const last = item.doc.rounds[item.doc.rounds.length - 1]
-      if (!last?.assetId) throw new Error('The plan file for this review wasn’t stored. Upload it again to reopen it.')
+      if (!last) throw new Error('This review has no plan file.')
       progress('Opening the saved review…', 0.04)
-      const blob = await fetchFile(last.assetId)
+      const blob = await fetchFile(last)
       const { sheets, source } = await analyze(blob, last.fileName)
       const prevRound = item.doc.rounds.length > 1 ? item.doc.rounds[item.doc.rounds.length - 2] : undefined
       const review: Review = {
@@ -141,8 +141,8 @@ export default function App() {
       }
       let saved = before.saved
       if (saved) {
-        const assetId = await storeFile(file)
-        const round = roundOf(next, statuses, { n, at: Date.now(), fileName: file.name, fileKind: kind, assetId })
+        const stored = await storeFile(file)
+        const round = roundOf(next, statuses, { n, at: Date.now(), fileName: file.name, fileKind: kind, file: stored })
         const doc: SavedDoc = { ...saved.doc, statuses, ai: {}, jurisdiction: current.juris, projectKind: current.kind, rounds: [...saved.doc.rounds, round] }
         const total = Object.keys(round.items).length
         doc.open = round.open
