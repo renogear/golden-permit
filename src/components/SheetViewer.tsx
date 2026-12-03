@@ -75,8 +75,15 @@ export default function SheetViewer({ sheet, source, findings, numbers, statuses
   }, [fit, sheet.page])
 
   // Fly to the active finding
+  // No item selected (all sealed, or "0"): show the whole sheet again
+  const hadActive = useRef(false)
   useEffect(() => {
-    if (!activeId) return
+    if (!activeId) {
+      if (hadActive.current) fit(true)
+      hadActive.current = false
+      return
+    }
+    hadActive.current = true
     const f = findings.find((x) => x.id === activeId)
     const el = box.current
     if (!f || !el) return
