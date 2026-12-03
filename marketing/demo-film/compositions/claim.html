@@ -1,0 +1,42 @@
+<template>
+  <style>
+    @font-face { font-family: 'Geist'; font-weight: 600; src: url('assets/fonts/geist-sans-latin-600-normal.woff2') format('woff2'); }
+    @font-face { font-family: 'Instrument Serif'; font-style: italic; font-weight: 400; src: url('assets/fonts/instrument-serif-latin-400-italic.woff2') format('woff2'); }
+    #root { position: absolute; inset: 0; overflow: hidden; font-family: 'Geist', sans-serif; }
+    #cl-ground { position: absolute; inset: 0; background: #F6F3EC; }
+    #cl-line { position: absolute; left: 0; right: 0; top: 452px; text-align: center; font-size: 128px; font-weight: 600; letter-spacing: -0.045em; color: #14130F; white-space: nowrap; line-height: 1.1; }
+    #cl-line span { display: inline-block; }
+    #cl-w3 { font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400; color: #8A6410; letter-spacing: -0.01em; font-size: 146px; position: relative; }
+    #cl-under { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+  </style>
+  <div id="root" data-composition-id="claim" data-width="1920" data-height="1080">
+    <div id="cl-ground"></div>
+    <div id="cl-line" data-layout-allow-overflow>
+      <span id="cl-w1">Catch</span> <span id="cl-w2">it</span> <span id="cl-w3">before</span> <span id="cl-w4">the</span> <span id="cl-w5">city</span> <span id="cl-w6">does.</span>
+    </div>
+    <svg id="cl-under" viewBox="0 0 1920 1080" data-layout-ignore>
+      <path id="cl-u" d="" fill="none" stroke="#E9B824" stroke-width="9" stroke-linecap="round" pathLength="1" />
+    </svg>
+  </div>
+  <script>
+    (function () {
+      // Underline under "before": a gently waving stroke, measured from the word's box
+      var w = document.getElementById('cl-w3').getBoundingClientRect();
+      var root = document.getElementById('root').getBoundingClientRect();
+      var x0 = w.left - root.left + 6, x1 = w.right - root.left - 6, y = w.bottom - root.top - 14;
+      var d = 'M' + x0.toFixed(1) + ' ' + y.toFixed(1), n = 6, step = (x1 - x0) / n;
+      for (var i = 1; i <= n; i++) d += ' Q' + (x0 + step * (i - 0.5)).toFixed(1) + ' ' + (y + (i % 2 ? 9 : -9)).toFixed(1) + ' ' + (x0 + step * i).toFixed(1) + ' ' + y.toFixed(1);
+      document.getElementById('cl-u').setAttribute('d', d);
+
+      // Scene time = film time - 38.0
+      var tl = gsap.timeline({ paused: true });
+      tl.fromTo('#cl-ground', { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'power2.inOut' }, 0);
+      var at = { '#cl-w1': 0.27, '#cl-w2': 0.6, '#cl-w3': 0.78, '#cl-w4': 1.25, '#cl-w5': 1.48, '#cl-w6': 1.79 };
+      Object.keys(at).forEach(function (id) {
+        tl.fromTo(id, { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.18, ease: 'power3.out' }, at[id] - 0.04);
+      });
+      tl.fromTo('#cl-u', { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.45, ease: 'power2.out' }, 0.95);
+      window.__timelines['claim'] = tl;
+    })();
+  </script>
+</template>

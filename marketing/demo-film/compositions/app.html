@@ -1,0 +1,102 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #F6F3EC; }
+    #ap-cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+    .ap-media { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: contain; }
+    #ap-cursor { position: absolute; left: 0; top: 0; width: 46px; height: 46px; transform-origin: 0 0; z-index: 20; }
+    .ap-ring { position: absolute; left: 0; top: 0; width: 70px; height: 70px; margin: -35px 0 0 -35px; border-radius: 50%; border: 4px solid #E9B824; z-index: 19; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="app" data-width="1920" data-height="1080">
+    <div id="ap-cam" data-layout-allow-overflow>
+      <!-- Real screen recordings of The Golden Permit, 2x capture -->
+      <video id="ap-v1" class="clip ap-media" src="assets/footage/c1_upload.mp4" data-start="0" data-duration="4.97" data-media-start="1.26" data-track-index="1" muted playsinline style="z-index:1"></video>
+      <img id="ap-hold" class="clip ap-media" src="assets/img/c2_hold.jpg" data-start="4.97" data-duration="8.73" data-track-index="1" alt="Finding detail" style="z-index:2" />
+      <video id="ap-v2" class="clip ap-media" src="assets/footage/c2_fix.mp4" data-start="13.7" data-duration="2.6" data-media-start="2.62" data-track-index="1" muted playsinline style="z-index:3"></video>
+      <video id="ap-v3" class="clip ap-media" src="assets/footage/c3_revision.mp4" data-start="16.3" data-duration="4.53" data-media-start="0.67" data-track-index="1" muted playsinline style="z-index:4"></video>
+      <video id="ap-v4" class="clip ap-media" src="assets/footage/c4_seal.mp4" data-start="20.83" data-duration="3.95" data-media-start="0.83" data-playback-rate="2.4" data-track-index="1" muted playsinline style="z-index:5"></video>
+      <video id="ap-v5" class="clip ap-media" src="assets/footage/c5_report.mp4" data-start="24.78" data-duration="1.62" data-media-start="0.4" data-playback-rate="2" data-track-index="1" muted playsinline style="z-index:6"></video>
+      <div id="ap-ring" class="ap-ring"></div>
+      <svg id="ap-marks" viewBox="0 0 1920 1080" style="position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:visible;z-index:18" data-layout-ignore>
+        <path id="ap-m67" d="M1566 609 C1562 586 1640 582 1704 584 C1772 586 1784 604 1776 620 C1766 638 1684 640 1610 637 C1566 635 1554 622 1570 602" fill="none" stroke="#C2321F" stroke-width="3" stroke-linecap="round" pathLength="1" />
+        <path id="ap-m70" d="M1580 652 L1712 652" fill="none" stroke="#E9B824" stroke-width="4" stroke-linecap="round" pathLength="1" />
+      </svg>
+      <svg id="ap-cursor" viewBox="0 0 24 24" data-layout-ignore style="opacity:0">
+        <path d="M4 2.5 L4 19.5 L8.6 15.4 L11.6 21.8 L14.6 20.4 L11.7 14.2 L18 14.2 Z" fill="#14130F" stroke="#ffffff" stroke-width="1.4" stroke-linejoin="round" />
+      </svg>
+    </div>
+  </div>
+  <script>
+    (function () {
+      // Scene time = film time - 11.9. Footage px = film px (1600x900 viewport shown at 1920x1080).
+      var T0 = 11.9;
+      function L(t) { return t - T0; }
+      var tl = gsap.timeline({ paused: true });
+      function view(cx, cy, z) {
+        var x = 960 - cx * z, y = 540 - cy * z;
+        x = Math.min(0, Math.max(1920 - 1920 * z, x));
+        y = Math.min(0, Math.max(1080 - 1080 * z, y));
+        return { x: x, y: y, scale: z };
+      }
+      function move(t, cx, cy, z, d, ease) { tl.to('#ap-cam', Object.assign(view(cx, cy, z), { duration: d || 0.7, ease: ease || 'power2.inOut' }), L(t)); }
+      function cursorTo(t, x, y, d, s) { tl.to('#ap-cursor', { x: x - 4, y: y - 3, scale: s || 1, duration: d || 0.5, ease: 'power3.inOut' }, L(t)); }
+      function click(t, x, y) {
+        tl.to('#ap-cursor', { scale: '-=0.14', duration: 0.07, yoyo: true, repeat: 1, ease: 'power1.inOut' }, L(t) - 0.05);
+        tl.fromTo('#ap-ring', { x: x, y: y, scale: 0.3, opacity: 0.95 }, { scale: 1.25, opacity: 0, duration: 0.45, ease: 'power2.out' }, L(t));
+      }
+
+      tl.set('#ap-cam', view(960, 540, 1), 0);
+      tl.set('#ap-cursor', { x: 1180, y: 760, scale: 1 }, 0);
+      // 1. Drop in your plan set: click Upload (12.75)
+      tl.to('#ap-cursor', { opacity: 1, duration: 0.2 }, L(12.15));
+      cursorTo(12.2, 1673, 99, 0.5);
+      click(12.75, 1673, 99);
+      tl.to('#ap-cursor', { opacity: 0, duration: 0.2 }, L(13.2));
+      // 2. It reads every sheet: the review lands (13.75), slow push over the sheet
+      move(14.3, 700, 560, 1.18, 2.4, 'sine.inOut');
+      // 3. Bedroom 2 (17.49): push to the cloud
+      move(17.05, 700, 545, 1.85, 0.75);
+      // "67" (18.48): the measured row, at 2x
+      move(18.3, 1678, 625, 2.05, 0.75);
+      // "67 and a half" (18.48): circle the measurement; "says 70" (21.25): underline the requirement
+      tl.fromTo('#ap-m67', { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.55, ease: 'power2.out' }, L(18.75));
+      tl.fromTo('#ap-m70', { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.35, ease: 'power2.out' }, L(21.3));
+      tl.to('#ap-cam', Object.assign(view(1672, 628, 2.16), { duration: 4.0, ease: 'sine.inOut' }), L(19.1));
+      tl.to(['#ap-m67', '#ap-m70'], { opacity: 0, duration: 0.25 }, L(25.2));
+      // "code section" (23.49): the code chip
+      move(23.3, 1640, 590, 2.1, 0.6);
+      // "measured" (24.70): back to the measured row
+      move(24.45, 1678, 630, 2.05, 0.5);
+      // "fix" (25.73): the how-to-fix box, then the button
+      move(25.25, 1678, 790, 1.95, 0.55);
+      move(25.85, 1520, 900, 1.45, 0.45);
+      tl.set('#ap-cursor', { x: 1640 - 4, y: 1040, scale: 0.75 }, L(25.6));
+      tl.to('#ap-cursor', { opacity: 1, duration: 0.15 }, L(25.75));
+      cursorTo(25.85, 1518, 1018, 0.4, 0.75);
+      click(26.25, 1518, 1018);
+      tl.to('#ap-cursor', { opacity: 0, duration: 0.2 }, L(26.7));
+      // The sheet answers: the seal goes gold on Bedroom 2
+      move(26.4, 960, 540, 1, 0.85);
+      // 4. Upload the revision (28.95)
+      tl.set('#ap-cursor', { x: 1400, y: 300, scale: 1 }, L(28.2));
+      tl.to('#ap-cursor', { opacity: 1, duration: 0.15 }, L(28.25));
+      cursorTo(28.3, 1579, 39, 0.55);
+      click(28.95, 1579, 39);
+      tl.to('#ap-cursor', { opacity: 0, duration: 0.2 }, L(29.3));
+      // "cleared" (30.74), "new" (31.58): the round comparison
+      move(30.75, 1656, 531, 2.0, 0.6);
+      move(32.25, 960, 540, 1, 0.55);
+      // 5. Every cloud turns gold (2.4x), "ready" (35.24): Ready to submit
+      move(35.2, 1640, 200, 1.75, 0.55);
+      // Export (36.4)
+      tl.set('#ap-cursor', { x: 1780, y: 360, scale: 0.6 }, L(35.6));
+      tl.to('#ap-cursor', { opacity: 1, duration: 0.15 }, L(35.7));
+      cursorTo(35.75, 1586, 243, 0.45, 0.6);
+      click(36.4, 1586, 243);
+      tl.to('#ap-cursor', { opacity: 0, duration: 0.15 }, L(36.62));
+      // The report: full frame
+      tl.set('#ap-cam', view(960, 540, 1), L(36.68));
+      tl.to('#ap-cam', { scale: 1.06, x: -57.6, y: -20, duration: 1.6, ease: 'sine.out' }, L(36.68));
+      window.__timelines['app'] = tl;
+    })();
+  </script>
+</template>

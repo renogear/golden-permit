@@ -1,0 +1,56 @@
+<template>
+  <style>
+    @font-face { font-family: 'Geist'; font-weight: 500; src: url('assets/fonts/geist-sans-latin-500-normal.woff2') format('woff2'); }
+    @font-face { font-family: 'Geist'; font-weight: 600; src: url('assets/fonts/geist-sans-latin-600-normal.woff2') format('woff2'); }
+    @font-face { font-family: 'Instrument Serif'; font-style: italic; font-weight: 400; src: url('assets/fonts/instrument-serif-latin-400-italic.woff2') format('woff2'); }
+    #root { position: absolute; inset: 0; overflow: hidden; font-family: 'Geist', sans-serif; background: #F6F3EC; }
+    #ec-art { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+    #ec-word { position: absolute; left: 745px; top: 424px; font-size: 88px; font-weight: 600; letter-spacing: -0.04em; color: #14130F; white-space: nowrap; line-height: 1.1; }
+    #ec-word .the { font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400; color: #8A6410; margin-right: 12px; letter-spacing: -0.01em; }
+    #ec-cta { position: absolute; left: 0; right: 0; top: 640px; text-align: center; font-size: 40px; font-weight: 500; letter-spacing: -0.02em; color: #3D3A33; white-space: nowrap; }
+    #ec-cta b { color: #C2321F; font-weight: 600; }
+  </style>
+  <div id="root" data-composition-id="endcard" data-width="1920" data-height="1080">
+    <svg id="ec-art" viewBox="0 0 1920 1080" data-layout-ignore>
+      <defs>
+        <clipPath id="ec-rise"><rect id="ec-rise-r" x="560" y="620" width="300" height="0" /></clipPath>
+      </defs>
+      <path id="ec-cloud" d="" fill="none" stroke="#C2321F" stroke-width="7" stroke-linejoin="round" pathLength="1" />
+      <path id="ec-seal" d="" fill="#E9B824" clip-path="url(#ec-rise)" />
+      <circle id="ec-ring" cx="0" cy="0" r="0" fill="none" stroke="#14130F" pathLength="1" />
+    </svg>
+    <div id="ec-word"><span class="the">The</span>Golden Permit</div>
+    <div id="ec-cta">Clear every <b>redline</b> before plan check.</div>
+  </div>
+  <script>
+    (function () {
+      function sealPath(cx, cy, R, bump, n) {
+        n = n || 12; var pts = [];
+        for (var k = 0; k < n; k++) { var a = (2 * Math.PI * k) / n - Math.PI / 2; pts.push([cx + R * Math.cos(a), cy + R * Math.sin(a)]); }
+        var d = 'M' + pts[0][0].toFixed(2) + ' ' + pts[0][1].toFixed(2);
+        for (var k2 = 1; k2 <= n; k2++) { var q = pts[k2 % n]; d += 'A' + bump + ' ' + bump + ' 0 0 1 ' + q[0].toFixed(2) + ' ' + q[1].toFixed(2); }
+        return d + 'Z';
+      }
+      var SX = 603, SY = 476, R = 112, B = (R * 3.3 / 11.2).toFixed(2);
+      document.getElementById('ec-seal').setAttribute('d', sealPath(SX, SY, R, B));
+      // The red cloud is the same 12-scallop shape, a little looser, drawn by hand
+      document.getElementById('ec-cloud').setAttribute('d', sealPath(SX, SY, R * 1.04, (R * 1.04 * 3.6 / 11.2).toFixed(2)));
+      var ring = document.getElementById('ec-ring');
+      ring.setAttribute('cx', SX); ring.setAttribute('cy', SY); ring.setAttribute('r', (R * 6.4 / 11.2).toFixed(1)); ring.setAttribute('stroke-width', (R * 1.7 / 11.2).toFixed(1));
+      var rr = document.getElementById('ec-rise-r');
+      rr.setAttribute('x', SX - R * 1.4); rr.setAttribute('width', R * 2.8); rr.setAttribute('y', SY + R * 1.4);
+
+      // Scene time = film time - 41.2
+      var tl = gsap.timeline({ paused: true });
+      tl.fromTo('#ec-cloud', { strokeDasharray: 1, strokeDashoffset: 1, rotation: -40, transformOrigin: SX + 'px ' + SY + 'px' }, { strokeDashoffset: 0, rotation: 0, duration: 0.7, ease: 'power2.out' }, 0.1);
+      // "Golden" (42.03 -> 0.83): gold rises through the seal, the red line goes
+      tl.fromTo(rr, { attr: { y: SY + R * 1.4, height: 0 } }, { attr: { y: SY - R * 1.4, height: R * 2.8 }, duration: 0.5, ease: 'power2.inOut' }, 0.72);
+      tl.to('#ec-cloud', { opacity: 0, duration: 0.3 }, 1.0);
+      tl.fromTo('#ec-ring', { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.4, ease: 'power2.out' }, 1.05);
+      // "Permit" (42.16 -> 0.96): wordmark wipes in beside it
+      tl.fromTo('#ec-word', { clipPath: 'inset(0 100% 0 0)', x: -20 }, { clipPath: 'inset(0 0% 0 0)', x: 0, duration: 0.55, ease: 'power3.out' }, 0.95);
+      tl.fromTo('#ec-cta', { opacity: 0 }, { opacity: 1, duration: 0.4, ease: 'power2.out' }, 1.75);
+      window.__timelines['endcard'] = tl;
+    })();
+  </script>
+</template>
