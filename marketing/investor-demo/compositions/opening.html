@@ -1,0 +1,104 @@
+<template>
+  <style>
+    @font-face { font-family: 'Geist'; font-weight: 500; src: url('assets/fonts/geist-sans-latin-500-normal.woff2') format('woff2'); }
+    @font-face { font-family: 'Geist'; font-weight: 600; src: url('assets/fonts/geist-sans-latin-600-normal.woff2') format('woff2'); }
+    @font-face { font-family: 'Geist'; font-weight: 700; src: url('assets/fonts/geist-sans-latin-700-normal.woff2') format('woff2'); }
+    .wm { position: absolute; white-space: nowrap; line-height: 1.1; letter-spacing: -0.045em; color: #14130F; font-family: 'Geist', sans-serif; }
+    .wm .the { font-weight: 500; color: #5E5A50; }
+    .wm .name { font-weight: 700; }
+    .wm .i { position: relative; display: inline-block; }
+    #root { position: absolute; inset: 0; overflow: hidden; font-family: 'Geist', sans-serif; }
+    #op-ground { position: absolute; inset: 0; background: #F6F3EC; }
+    #op-sheet { position: absolute; left: 0; top: 0; width: 1224px; height: 792px; transform-origin: 0 0; }
+    #op-plan { position: absolute; left: 0; top: 0; width: 1224px; height: 792px; }
+    #op-svg { position: absolute; left: 0; top: 0; width: 1224px; height: 792px; overflow: visible; }
+    .op-cloud { fill: none; stroke: #C2321F; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: butt; }
+    .op-stamp { position: absolute; color: #C2321F; border: 6px double #C2321F; border-radius: 10px; padding: 14px 30px; font-weight: 600; letter-spacing: 0.06em; white-space: nowrap; mix-blend-mode: multiply; }
+    #op-stamp1 { left: 1040px; top: 180px; font-size: 60px; }
+    #op-stamp2 { left: 1260px; top: 352px; font-size: 52px; }
+    #op-src { position: absolute; left: 96px; bottom: 76px; font-size: 28px; font-weight: 500; color: #3D3A33; background: #F6F3ECEE; padding: 10px 16px; border-radius: 10px; }
+    #op-wm { left: 0; top: 0; font-size: 132px; transform-origin: 0 0; }
+    #op-tit { position: absolute; background: #E0A800; }
+    #op-sub { position: absolute; left: 0; right: 0; top: 640px; text-align: center; font-size: 44px; font-weight: 500; letter-spacing: -0.02em; color: #5E5A50; }
+  </style>
+  <div id="root" data-composition-id="opening" data-width="1920" data-height="1080">
+    <div id="op-ground"></div>
+    <div id="op-sheet">
+      <img id="op-plan" src="assets/img/planf.png" alt="San Diego County Plan F, sheet A1, floor plan" />
+      <svg id="op-svg" viewBox="0 0 1224 792">
+        <path id="op-c-str" class="op-cloud" pathLength="1" d="" />
+        <path id="op-c-all" class="op-cloud" pathLength="1" d="" opacity="0" />
+      </svg>
+    </div>
+    <div id="op-src">Sheet A1 · San Diego County standard plan F</div>
+    <div id="op-stamp1" class="op-stamp">CORRECTIONS REQUIRED</div>
+    <div id="op-stamp2" class="op-stamp">ROUND 2</div>
+    <div id="op-wm" class="wm" data-layout-allow-overflow><span class="the">The </span><span class="name">Golden Perm<span class="i">ı</span>t</span><div id="op-tit"></div></div>
+    <div id="op-sub">finds them before you submit</div>
+  </div>
+  <script>
+    (function () {
+      function cloudPath(r, step) {
+        var s = step || Math.max(9, Math.min(36, Math.min(r.w, r.h) / 5)), pts = [];
+        function edge(x0, y0, x1, y1) { var len = Math.hypot(x1 - x0, y1 - y0), n = Math.max(2, Math.round(len / s)); for (var i = 0; i < n; i++) pts.push([x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n]); }
+        edge(r.x, r.y, r.x + r.w, r.y); edge(r.x + r.w, r.y, r.x + r.w, r.y + r.h); edge(r.x + r.w, r.y + r.h, r.x, r.y + r.h); edge(r.x, r.y + r.h, r.x, r.y);
+        var d = 'M' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1);
+        for (var i = 1; i <= pts.length; i++) { var p = pts[i - 1], q = pts[i % pts.length], rad = (Math.hypot(q[0] - p[0], q[1] - p[1]) / 2) * 1.12; d += 'A' + rad.toFixed(1) + ' ' + rad.toFixed(1) + ' 0 0 1 ' + q[0].toFixed(1) + ' ' + q[1].toFixed(1); }
+        return d + 'Z';
+      }
+      // Gold tittle: a square sized to the i's stem, centred over the dotless i
+      function placeTittle(wmId, tId, fs) {
+        var wm = document.getElementById(wmId), node = wm.querySelector('.i').firstChild;
+        var r = document.createRange(); r.setStart(node, 0); r.setEnd(node, 1);
+        var g = r.getBoundingClientRect(), b = wm.getBoundingClientRect(), s = fs * 0.18;
+        var el = document.getElementById(tId);
+        el.style.width = s + 'px'; el.style.height = s + 'px';
+        el.style.left = (g.left - b.left + g.width / 2 - s / 2 + fs * 0.012) + 'px';
+        el.style.top = (g.top - b.top + fs * 0.115) + 'px';
+        return { x: g.left + g.width / 2 + fs * 0.012, y: g.top + fs * 0.115 + s / 2, s: s };
+      }
+      var STR = { x: 238, y: 532, w: 476, h: 24 }, ALL = { x: 458, y: 78, w: 36, h: 22 };
+      document.getElementById('op-c-str').setAttribute('d', cloudPath(STR, 12));
+      document.getElementById('op-c-all').setAttribute('d', cloudPath(ALL, 8));
+      // Wordmark centred in frame
+      var wm = document.getElementById('op-wm'), wr = wm.getBoundingClientRect();
+      var WX = (1920 - wr.width) / 2, WY = 430;
+      wm.style.left = WX + 'px'; wm.style.top = WY + 'px';
+      var tit = placeTittle('op-wm', 'op-tit', 132);
+      var tl = gsap.timeline({ paused: true });
+      function cam(cx, cy, s) { return { x: 960 - cx * s, y: 540 - cy * s, scale: s }; }
+      // The sheet: start on the building, drift in toward the bottom wall
+      tl.fromTo('#op-sheet', cam(476, 330, 2.0), Object.assign(cam(476, 400, 2.25), { duration: 8.82, ease: 'none' }), 0);
+      tl.fromTo('#op-src', { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.2);
+      // "draw one of these"
+      tl.fromTo('#op-c-str', { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.9, ease: 'power2.out' }, 4.76);
+      tl.set('#op-c-all', { opacity: 1 }, 5.86);
+      tl.fromTo('#op-c-all', { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.45, ease: 'power2.out' }, 5.86);
+      // "sends the whole set back" / "another round"
+      tl.fromTo('#op-stamp1', { opacity: 0, scale: 1.9, rotation: -8 }, { opacity: 0.92, scale: 1, rotation: -8, duration: 0.16, ease: 'power4.in' }, 9.24);
+      tl.fromTo('#op-stamp2', { opacity: 0, scale: 1.9, rotation: 6 }, { opacity: 0.92, scale: 1, rotation: 6, duration: 0.16, ease: 'power4.in' }, 10.24);
+      // Reveal: everything clears but the cloud, which collapses into the gold tittle
+      var R0 = 10.91;
+      tl.to(['#op-stamp1', '#op-stamp2', '#op-src', '#op-c-all'], { opacity: 0, duration: 0.3, ease: 'power2.in' }, R0);
+      tl.to('#op-plan', { opacity: 0, duration: 0.5, ease: 'power2.inOut' }, R0 + 0.1);
+      // Carry the string's cloud so its centre lands on the tittle, shrinking as it goes
+      var cx = STR.x + STR.w / 2, cy = STR.y + STR.h / 2, s1 = 2.25;
+      tl.to('#op-sheet', { x: tit.x - cx * s1, y: tit.y - cy * s1, scale: s1, duration: 0.55, ease: 'power3.inOut' }, R0 + 0.05);
+      tl.to('#op-c-str', { stroke: '#E0A800', duration: 0.3, ease: 'none' }, R0 + 0.35);
+      var sF = tit.s / (STR.w * 1.0);
+      tl.to('#op-sheet', { x: tit.x - cx * sF * 4, y: tit.y - cy * sF * 4, scale: sF * 4, duration: 0.45, ease: 'power3.in' }, R0 + 0.6);
+      tl.to('#op-sheet', { opacity: 0, duration: 0.12 }, R0 + 0.98);
+      tl.fromTo('#op-tit', { scale: 0, rotation: 45 }, { scale: 1, rotation: 0, duration: 0.4, ease: 'back.out(2.2)' }, R0 + 0.95);
+      // "The Golden Permit": the wordmark wipes in around its tittle
+      tl.fromTo('#op-wm .the, #op-wm .name', { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 0.6, ease: 'power3.out' }, 11.71);
+      tl.fromTo('#op-sub', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power3.out' }, 12.56);
+      // Carry: the wordmark shrinks into the app's sidebar logo as the app appears beneath
+      var C0 = 14.94, k = 21.6 / 132;
+      tl.to('#op-sub', { opacity: 0, duration: 0.25 }, C0 - 0.2);
+      tl.to('#op-wm', { x: 24 - WX, y: 26 - WY - 1, scale: k, duration: 0.75, ease: 'power3.inOut' }, C0);
+      tl.to('#op-ground', { opacity: 0, duration: 0.45, ease: 'power2.inOut' }, C0 + 0.3);
+      tl.to('#op-wm', { opacity: 0, duration: 0.1 }, C0 + 0.75);
+      window.__timelines['opening'] = tl;
+    })();
+  </script>
+</template>

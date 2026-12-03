@@ -1,0 +1,81 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #F6F3EC; }
+    #ap-cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+    .ap-media { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: contain; }
+    #ap-cursor { position: absolute; left: 0; top: 0; width: 46px; height: 46px; transform-origin: 0 0; z-index: 20; }
+    .ap-ring { position: absolute; left: 0; top: 0; width: 70px; height: 70px; margin: -35px 0 0 -35px; border-radius: 50%; border: 4px solid #E0A800; z-index: 19; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="app" data-width="1920" data-height="1080">
+    <div id="ap-cam" data-layout-allow-overflow>
+      <!-- Screen recordings of The Golden Permit reading San Diego County's Plan F (2x capture) -->
+      <video id="ap-v1" class="clip ap-media" src="assets/footage/r1_upload.mp4" data-start="0.25" data-duration="8.97" data-media-start="1.18" data-track-index="1" muted playsinline style="z-index:1"></video>
+      <img id="ap-h1" class="clip ap-media" src="assets/img/r1_upload_end.jpg" data-start="9.22" data-duration="7.95" data-track-index="1" alt="" style="z-index:2" />
+      <video id="ap-v2" class="clip ap-media" src="assets/footage/r2_dim.mp4" data-start="17.17" data-duration="4.05" data-media-start="0.3" data-track-index="1" muted playsinline style="z-index:3"></video>
+      <img id="ap-h2" class="clip ap-media" src="assets/img/r2_dim_end.jpg" data-start="21.22" data-duration="5.76" data-track-index="1" alt="" style="z-index:4" />
+      <video id="ap-v3" class="clip ap-media" src="assets/footage/r3_door.mp4" data-start="26.98" data-duration="3.47" data-media-start="0.3" data-track-index="1" muted playsinline style="z-index:5"></video>
+      <img id="ap-h3" class="clip ap-media" src="assets/img/r3_door_end.jpg" data-start="30.45" data-duration="0.1" data-track-index="1" alt="" style="z-index:6" />
+      <video id="ap-v4" class="clip ap-media" src="assets/footage/r4_egress.mp4" data-start="30.55" data-duration="3.917" data-media-start="0.3" data-track-index="1" muted playsinline style="z-index:7"></video>
+      <img id="ap-h4" class="clip ap-media" src="assets/img/r4_egress_end.jpg" data-start="34.467" data-duration="7.563" data-track-index="1" alt="" style="z-index:8" />
+      <video id="ap-v5" class="clip ap-media" src="assets/footage/r5_seal.mp4" data-start="42.03" data-duration="5.938" data-media-start="0.235" data-playback-rate="0.968" data-track-index="1" muted playsinline style="z-index:9"></video>
+      <img id="ap-h5" class="clip ap-media" src="assets/img/r5_seal_end.jpg" data-start="47.968" data-duration="2.491" data-track-index="1" alt="" style="z-index:10" />
+      <video id="ap-v6" class="clip ap-media" src="assets/footage/r6_report.mp4" data-start="50.459" data-duration="3.437" data-media-start="0.3" data-playback-rate="1.5" data-track-index="1" muted playsinline style="z-index:11"></video>
+      <div id="ap-ring" class="ap-ring"></div>
+      <svg id="ap-cursor" viewBox="0 0 24 24" data-layout-ignore style="opacity:0">
+        <path d="M4 2.5 L4 19.5 L8.6 15.4 L11.6 21.8 L14.6 20.4 L11.7 14.2 L18 14.2 Z" fill="#14130F" stroke="#ffffff" stroke-width="1.4" stroke-linejoin="round" />
+      </svg>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var tl = gsap.timeline({ paused: true });
+      function view(cx, cy, z) {
+        var x = 960 - cx * z, y = 540 - cy * z;
+        x = Math.min(0, Math.max(1920 - 1920 * z, x)); y = Math.min(0, Math.max(1080 - 1080 * z, y));
+        return { x: x, y: y, scale: z };
+      }
+      function move(t, cx, cy, z, d, ease) { tl.to('#ap-cam', Object.assign(view(cx, cy, z), { duration: d, ease: ease }), t); }
+      function click(t, x, y) {
+        tl.to('#ap-cursor', { scale: '-=0.14', duration: 0.07, yoyo: true, repeat: 1, ease: 'power1.inOut' }, t - 0.05);
+        tl.fromTo('#ap-ring', { x: x, y: y, scale: 0.3, opacity: 0.95 }, { scale: 1.25, opacity: 0, duration: 0.45, ease: 'power2.out' }, t);
+      }
+      tl.set('#ap-cam', view(960, 540, 1), 0);
+      move(6.36, 960, 540, 1, 0.3, 'power2.inOut');
+      move(6.71, 930, 560, 1.07, 7.34, 'sine.inOut');
+      move(14.2, 1656, 160, 1.9, 0.7, 'power2.inOut');
+      move(18.42, 960, 540, 1, 0.6, 'power2.inOut');
+      move(20.835, 1680, 667, 2.05, 0.6, 'power2.inOut');
+      move(22.18, 784, 300, 2.2, 0.7, 'power2.inOut');
+      move(24.5, 785, 805, 1.65, 0.75, 'power2.inOut');
+      move(28.08, 960, 540, 1, 0.5, 'power2.inOut');
+      move(29.4, 784, 544, 2.1, 0.6, 'power2.inOut');
+      move(31.65, 960, 540, 1, 0.5, 'power2.inOut');
+      move(33.661, 785, 544, 1.45, 0.7, 'power2.inOut');
+      move(34.411, 792, 552, 1.56, 3.15, 'sine.inOut');
+      move(37.607, 1680, 673, 2.0, 0.6, 'power2.inOut');
+      move(38.47, 1657, 584, 2.15, 0.5, 'power2.inOut');
+      move(40.708, 1680, 868, 2.0, 0.5, 'power2.inOut');
+      move(42.08, 1560, 980, 1.5, 0.5, 'power2.inOut');
+      move(42.98, 960, 540, 1, 0.8, 'power2.inOut');
+      move(47.33, 1656, 200, 1.75, 0.55, 'power2.inOut');
+      move(50.439, 960, 540, 1, 0.01, 'power2.inOut');
+      tl.set('#ap-cursor', { x: 1833, y: 239, scale: 1.0 }, 0.35);
+      tl.to('#ap-cursor', { opacity: 1, duration: 0.15 }, 0.4);
+      tl.to('#ap-cursor', { x: 1669, y: 96, duration: 0.55, ease: 'power3.inOut' }, 0.6);
+      click(1.15, 1673, 99);
+      tl.to('#ap-cursor', { opacity: 0, duration: 0.2 }, 1.55);
+      tl.set('#ap-cursor', { x: 1678, y: 1169, scale: 0.7 }, 41.98);
+      tl.to('#ap-cursor', { opacity: 1, duration: 0.15 }, 42.03);
+      tl.to('#ap-cursor', { x: 1514, y: 1026, duration: 0.4, ease: 'power3.inOut' }, 42.23);
+      click(42.63, 1518, 1029);
+      tl.to('#ap-cursor', { opacity: 0, duration: 0.2 }, 43.03);
+      tl.set('#ap-cursor', { x: 1747, y: 383, scale: 0.6 }, 49.409);
+      tl.to('#ap-cursor', { opacity: 1, duration: 0.15 }, 49.459);
+      tl.to('#ap-cursor', { x: 1583, y: 240, duration: 0.45, ease: 'power3.inOut' }, 49.659);
+      click(50.109, 1587, 243);
+      tl.to('#ap-cursor', { opacity: 0, duration: 0.2 }, 50.509);
+      tl.to('#ap-cam', { scale: 1.05, x: -48, y: -10, duration: 3.44, ease: 'sine.out' }, 50.459);
+      window.__timelines['app'] = tl;
+    })();
+  </script>
+</template>

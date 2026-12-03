@@ -1,0 +1,61 @@
+<template>
+  <style>
+    @font-face { font-family: 'Geist'; font-weight: 500; src: url('assets/fonts/geist-sans-latin-500-normal.woff2') format('woff2'); }
+    @font-face { font-family: 'Geist'; font-weight: 600; src: url('assets/fonts/geist-sans-latin-600-normal.woff2') format('woff2'); }
+    @font-face { font-family: 'Geist'; font-weight: 700; src: url('assets/fonts/geist-sans-latin-700-normal.woff2') format('woff2'); }
+    .wm { position: absolute; white-space: nowrap; line-height: 1.1; letter-spacing: -0.045em; color: #14130F; font-family: 'Geist', sans-serif; }
+    .wm .the { font-weight: 500; color: #5E5A50; }
+    .wm .name { font-weight: 700; }
+    .wm .i { position: relative; display: inline-block; }
+    #root { position: absolute; inset: 0; overflow: hidden; font-family: 'Geist', sans-serif; background: #F6F3EC; }
+    #ec-wm { left: 0; top: 0; font-size: 120px; }
+    #ec-tit { position: absolute; background: #E0A800; }
+    #ec-svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+    #ec-cta { position: absolute; left: 0; right: 0; top: 640px; text-align: center; font-size: 40px; font-weight: 500; letter-spacing: -0.02em; color: #3D3A33; white-space: nowrap; }
+    #ec-cta b { color: #C2321F; font-weight: 600; }
+  </style>
+  <div id="root" data-composition-id="endcard" data-width="1920" data-height="1080">
+    <svg id="ec-svg" viewBox="0 0 1920 1080" data-layout-ignore>
+      <path id="ec-cloud" d="" fill="none" stroke="#C2321F" stroke-width="6" stroke-linejoin="round" pathLength="1" />
+    </svg>
+    <div id="ec-wm" class="wm" data-layout-allow-overflow><span class="the">The </span><span class="name">Golden Perm<span class="i">ı</span>t</span><div id="ec-tit"></div></div>
+    <div id="ec-cta">Clear every <b>redline</b> before plan check.</div>
+  </div>
+  <script>
+    (function () {
+      function cloudPath(r, step) {
+        var s = step || Math.max(9, Math.min(36, Math.min(r.w, r.h) / 5)), pts = [];
+        function edge(x0, y0, x1, y1) { var len = Math.hypot(x1 - x0, y1 - y0), n = Math.max(2, Math.round(len / s)); for (var i = 0; i < n; i++) pts.push([x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n]); }
+        edge(r.x, r.y, r.x + r.w, r.y); edge(r.x + r.w, r.y, r.x + r.w, r.y + r.h); edge(r.x + r.w, r.y + r.h, r.x, r.y + r.h); edge(r.x, r.y + r.h, r.x, r.y);
+        var d = 'M' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1);
+        for (var i = 1; i <= pts.length; i++) { var p = pts[i - 1], q = pts[i % pts.length], rad = (Math.hypot(q[0] - p[0], q[1] - p[1]) / 2) * 1.12; d += 'A' + rad.toFixed(1) + ' ' + rad.toFixed(1) + ' 0 0 1 ' + q[0].toFixed(1) + ' ' + q[1].toFixed(1); }
+        return d + 'Z';
+      }
+      // Gold tittle: a square sized to the i's stem, centred over the dotless i
+      function placeTittle(wmId, tId, fs) {
+        var wm = document.getElementById(wmId), node = wm.querySelector('.i').firstChild;
+        var r = document.createRange(); r.setStart(node, 0); r.setEnd(node, 1);
+        var g = r.getBoundingClientRect(), b = wm.getBoundingClientRect(), s = fs * 0.18;
+        var el = document.getElementById(tId);
+        el.style.width = s + 'px'; el.style.height = s + 'px';
+        el.style.left = (g.left - b.left + g.width / 2 - s / 2 + fs * 0.012) + 'px';
+        el.style.top = (g.top - b.top + fs * 0.115) + 'px';
+        return { x: g.left + g.width / 2 + fs * 0.012, y: g.top + fs * 0.115 + s / 2, s: s };
+      }
+      var wm = document.getElementById('ec-wm'), wr = wm.getBoundingClientRect();
+      var WX = (1920 - wr.width) / 2, WY = 446;
+      wm.style.left = WX + 'px'; wm.style.top = WY + 'px';
+      var t = placeTittle('ec-wm', 'ec-tit', 120);
+      // A revision cloud drawn round the spot where the tittle will sit
+      var C = { x: t.x - 90, y: t.y - 58, w: 180, h: 116 };
+      document.getElementById('ec-cloud').setAttribute('d', cloudPath(C, 22));
+      var tl = gsap.timeline({ paused: true });
+      tl.fromTo('#ec-cloud', { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.65, ease: 'power2.out' }, 0.1);
+      tl.to('#ec-cloud', { scale: 0.08, opacity: 0, stroke: '#E0A800', transformOrigin: t.x + 'px ' + t.y + 'px', duration: 0.45, ease: 'power3.in' }, 0.938 - 0.45);
+      tl.fromTo('#ec-tit', { scale: 0, rotation: 45 }, { scale: 1, rotation: 0, duration: 0.4, ease: 'back.out(2.2)' }, 0.938 - 0.05);
+      tl.fromTo('#ec-wm .the, #ec-wm .name', { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 0.6, ease: 'power3.out' }, 0.938 + 0.05);
+      tl.fromTo('#ec-cta', { opacity: 0 }, { opacity: 1, duration: 0.4, ease: 'power2.out' }, 0.938 + 0.9);
+      window.__timelines['endcard'] = tl;
+    })();
+  </script>
+</template>

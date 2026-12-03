@@ -1,0 +1,35 @@
+<!doctype html><html><head><style>
+@font-face{font-family:G;font-weight:500;src:url(geist-sans-latin-500-normal.woff2)}
+@font-face{font-family:G;font-weight:600;src:url(geist-sans-latin-600-normal.woff2)}
+@font-face{font-family:G;font-weight:700;src:url(geist-sans-latin-700-normal.woff2)}
+body{margin:0;font-family:G}
+.row{height:210px;display:flex;align-items:center;justify-content:center;position:relative}
+.wm{position:relative;font-size:96px;letter-spacing:-0.045em;line-height:1;color:#14130F;white-space:nowrap}
+.lab{position:absolute;left:18px;top:12px;font:500 15px G;color:#6b675e;letter-spacing:0}
+.t{position:absolute}
+</style></head><body>
+<div class="row" style="background:#C6C3BD"><span class="lab">Yours (attached)</span><div class="wm" style="font-weight:700" id="w0">Golden Permıt</div></div>
+<div class="row" style="background:#C6C3BD"><span class="lab">A · faithful + “The”</span><div class="wm" style="font-weight:700" id="w1">The Golden Permıt</div></div>
+<div class="row" style="background:#F6F3EC"><span class="lab">B · “The” lighter, true-gold square tittle</span><div class="wm" id="w2"><span style="font-weight:500;color:#5E5A50">The </span><span style="font-weight:700">Golden Permıt</span></div></div>
+<div class="row" style="background:#F6F3EC"><span class="lab">C · B with a seal tittle</span><div class="wm" id="w3"><span style="font-weight:500;color:#5E5A50">The </span><span style="font-weight:700">Golden Permıt</span></div></div>
+<div class="row" style="background:#14130F"><span class="lab" style="color:#a9a49a">B on dark</span><div class="wm" id="w4" style="color:#F6F3EC"><span style="font-weight:500;color:#A9A49A">The </span><span style="font-weight:700">Golden Permıt</span></div></div>
+<script>
+function seal(cx,cy,R,b,n){n=n||12;let p=[];for(let k=0;k<n;k++){let a=2*Math.PI*k/n-Math.PI/2;p.push([cx+R*Math.cos(a),cy+R*Math.sin(a)])}let d='M'+p[0][0]+' '+p[0][1];for(let k=1;k<=n;k++){let q=p[k%n];d+='A'+b+' '+b+' 0 0 1 '+q[0]+' '+q[1]}return d+'Z'}
+document.fonts.ready.then(()=>{
+ const cfg={w0:{c:'#8A6A1E',shape:'sq',s:1.0},w1:{c:'#8A6A1E',shape:'sq',s:1.0},w2:{c:'#E0A800',shape:'sq',s:1.15},w3:{c:'#E9B824',shape:'seal',s:1.7},w4:{c:'#E9B824',shape:'sq',s:1.15}};
+ for(const id in cfg){
+  const el=document.getElementById(id); const tn=[...el.querySelectorAll('*')].concat([el]);
+  // find the dotless i
+  const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT); let node,off=-1;
+  while(node=walker.nextNode()){off=node.data.indexOf('ı'); if(off>=0)break}
+  const r=document.createRange(); r.setStart(node,off); r.setEnd(node,off+1); const rc=r.getBoundingClientRect(); const box=el.getBoundingClientRect();
+  // stem: glyph ink is roughly centred in its advance; stem width ≈ 0.155em at 700
+  const fs=96, stem=fs*0.155*cfg[id].s, cx=rc.left+rc.width/2-box.left, top=rc.top-box.top + fs*0.06;
+  const d=document.createElement('div'); d.className='t';
+  if(cfg[id].shape==='sq'){Object.assign(d.style,{left:(cx-stem/2)+'px',top:(top+fs*0.04)+'px',width:stem+'px',height:stem+'px',background:cfg[id].c})}
+  else{ const R=stem*0.62; d.innerHTML=`<svg width="${R*3}" height="${R*3}" viewBox="0 0 ${R*3} ${R*3}" style="display:block"><path d="${seal(R*1.5,R*1.5,R,(R*3.3/11.2*1.15).toFixed(2))}" fill="${cfg[id].c}"/></svg>`; Object.assign(d.style,{left:(cx-R*1.5)+'px',top:(top+fs*0.04+stem/2-R*1.5)+'px'})}
+  el.appendChild(d);
+ }
+ document.title='ready';
+});
+</script></body></html>
