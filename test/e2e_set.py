@@ -8,7 +8,7 @@ async def main():
         pg.on('pageerror', lambda e: errs.append('ERR: '+str(e)[:300]))
         await pg.goto('http://localhost:8771/index.html'); await pg.wait_for_timeout(1000)
         await pg.set_input_files('input[type=file]', 'test/three-sheet-set.pdf'); await pg.wait_for_selector('aside', timeout=30000); await pg.wait_for_timeout(800)
-        await pg.get_by_text('checks passed').first.click(); await pg.wait_for_timeout(300)
+        await pg.get_by_role('tab', name='Passed').click(); await pg.wait_for_timeout(300)
         print((await pg.inner_text('aside')).replace('\n',' | ')[:2500])
         await pg.screenshot(path='/tmp/set.png')
         print('\n'.join(errs)); await b.close()

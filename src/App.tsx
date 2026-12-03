@@ -65,6 +65,13 @@ export default function App() {
       /* sandboxed history */
     }
   }
+  const demoSeen = (() => {
+    try {
+      return localStorage.getItem('gp:demo-seen') === '1'
+    } catch {
+      return false
+    }
+  })()
   const backToApp = () => (ws.me?.id ? go(route) : setState({ screen: 'home' }))
   const progress = (label: string, p: number) => setState({ screen: 'processing', label, progress: p })
 
@@ -208,6 +215,11 @@ export default function App() {
 
   async function onDemo() {
     try {
+      try {
+        localStorage.setItem('gp:demo-seen', '1')
+      } catch {
+        /* storage unavailable */
+      }
       progress('Opening the demo plan…', 0.05)
       const res = await fetch('samples/synthetic-test-plan.pdf')
       const blob = await res.blob()
@@ -228,10 +240,29 @@ export default function App() {
         <div className="proc-card">
           <Logo size={44} />
           <h2 style={{ margin: '14px 0 4px', letterSpacing: '-0.03em', fontWeight: 600 }}>{state.label}</h2>
-          <p style={{ margin: 0, color: 'var(--ink-3)' }}>Reading rooms, dimensions, schedules and the title block.</p>
           <div className="proc-bar">
             <i style={{ width: `${Math.round(state.progress * 100)}%` }} />
           </div>
+          <ol className="proc-steps">
+            {(
+              [
+                ['Open the file', 0.08],
+                ['Read every sheet: rooms, dimensions, schedules, title block', 0.95],
+                ['Cross-check the set against the code', 0.99],
+                ['Mark up each sheet', 1.01],
+              ] as [string, number][]
+            ).map(([t, until], i, arr) => {
+              const from = i ? arr[i - 1][1] : 0
+              const st = state.progress >= until ? 'done' : state.progress >= from ? 'now' : 'next'
+              return (
+                <li key={t} className={st}>
+                  <span className="ps-dot">{st === 'done' ? '✓' : ''}</span>
+                  {t}
+                </li>
+              )
+            })}
+          </ol>
+          <p className="proc-note">Plans are read in your browser. Saved copies are encrypted before storage.</p>
         </div>
       </div>
     )
@@ -281,7 +312,7 @@ export default function App() {
             </button>
           </div>
         ) : null}
-        {route === 'dashboard' ? <Dashboard ws={ws} onOpen={onOpenSaved} onUpload={onUpload} onDemo={onDemo} go={go} /> : null}
+        {route === 'dashboard' ? <Dashboard ws={ws} onOpen={onOpenSaved} onUpload={onUpload} onDemo={onDemo} go={go} demoSeen={demoSeen} /> : null}
         {route === 'reviews' ? <ReviewsPage ws={ws} onOpen={onOpenSaved} onUpload={onUpload} /> : null}
         {route === 'assigned' ? <AssignedPage ws={ws} onOpen={onOpenSaved} /> : null}
         {route === 'team' ? <TeamPage ws={ws} /> : null}

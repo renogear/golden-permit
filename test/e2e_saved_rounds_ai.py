@@ -23,7 +23,7 @@ async def main():
         print('ai card:', await pg.locator('.ai-tag').count())
         await pg.screenshot(path='/tmp/s10_ai.png')
         # share
-        await pg.get_by_role('button', name='Share with team').click(); await pg.wait_for_timeout(1500)
+        await pg.locator('.savechip').click(); await pg.wait_for_timeout(1500)
         print('chip2:', await pg.inner_text('.savechip'))
         print('db:', await pg.evaluate('JSON.stringify([...window.__mock.docs.keys()])'), 'writes', await pg.evaluate('window.__mock.writes'))
         d = json.loads(await pg.evaluate('JSON.stringify([...window.__mock.docs.values()][0])'))
@@ -35,7 +35,7 @@ async def main():
         await pg.get_by_text('What the revision cleared').click(); await pg.wait_for_timeout(300)
         print('cleared list:', (await pg.inner_text('.rounds')).replace('\n',' | '))
         # home list then reopen
-        await pg.get_by_role('button', name='Back to home').click(); await pg.wait_for_timeout(1000)
+        await pg.get_by_role('button', name='Back to reviews').click(); await pg.wait_for_timeout(1000)
         print('LIST:', (await pg.inner_text('.page')).replace('\n',' | ')[:300])
         await pg.screenshot(path='/tmp/s10_home.png')
         await pg.locator('.rows button').first.click(); await pg.wait_for_timeout(5000)
