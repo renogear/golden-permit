@@ -1,0 +1,75 @@
+{
+ "lines": {
+  "1": {
+   "start": 0.5,
+   "dur": 6.169,
+   "real": false
+  },
+  "2": {
+   "start": 6.969,
+   "dur": 3.84,
+   "real": true
+  },
+  "3": {
+   "start": 11.359,
+   "dur": 3.477,
+   "real": false
+  },
+  "4": {
+   "start": 15.586,
+   "dur": 5.6,
+   "real": true
+  },
+  "5": {
+   "start": 21.436,
+   "dur": 5.2,
+   "real": true
+  },
+  "6": {
+   "start": 26.986,
+   "dur": 5.12,
+   "real": true
+  },
+  "7": {
+   "start": 32.556,
+   "dur": 9.36,
+   "real": true
+  },
+  "8": {
+   "start": 42.366,
+   "dur": 3.12,
+   "real": true
+  },
+  "9": {
+   "start": 45.936,
+   "dur": 4.631,
+   "real": false
+  },
+  "10": {
+   "start": 50.917,
+   "dur": 6.169,
+   "real": false
+  },
+  "11": {
+   "start": 57.536,
+   "dur": 6.0,
+   "real": true
+  },
+  "12": {
+   "start": 63.936,
+   "dur": 4.246,
+   "real": false
+  },
+  "13": {
+   "start": 68.882,
+   "dur": 1.68,
+   "real": true
+  },
+  "14": {
+   "start": 71.312,
+   "dur": 1.554,
+   "real": false
+  }
+ },
+ "total": 75.27
+}
