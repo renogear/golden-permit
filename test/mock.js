@@ -34,7 +34,7 @@
   });
   const ns = {
     db: { doc: docRef, collection: (p) => query(p) },
-    user: { id: async () => 'u_reno', profiles: async (ids) => Object.fromEntries(ids.map((i) => [i, { name: i === 'u_reno' ? 'Reno' : 'Maya' }])), can: async () => true, canEdit: async () => true, isOwner: async () => true },
+    user: { id: async () => 'u_reno', me: async () => ({ id: 'u_reno', name: 'Reno' }), search: async () => [{ id: 'u_reno', name: 'Reno' }, { id: 'u_maya', name: 'Maya Chen' }], profiles: async (ids) => Object.fromEntries(ids.map((i) => [i, { name: i === 'u_reno' ? 'Reno' : 'Maya Chen' }])), can: async () => true, canEdit: async () => true, isOwner: async () => true },
     assets: { upload: async (b) => { const id = 'a' + Math.random().toString(36).slice(2, 9); blobs.set(id, b); return { id, url: '/_blob/' + id }; } },
     downloads: { save: async (r) => { window.__mock.lastDownload = r; } },
   };

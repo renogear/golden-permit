@@ -48,6 +48,8 @@ export type Coll = Query & { doc(id?: string): DocRef }
 export type DB = { doc(p: string): DocRef; collection(p: string): Coll }
 export type User = {
   id(): Promise<string | null>
+  me(): Promise<{ id?: string; name?: string; avatar?: string; guest?: boolean }>
+  search?(q: string): Promise<{ id: string; name: string; avatar?: string }[]>
   profiles(ids: string[]): Promise<Record<string, { name: string }>>
   can(name: string): Promise<boolean | null>
   canEdit(): Promise<boolean>

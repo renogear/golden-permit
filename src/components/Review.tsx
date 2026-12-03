@@ -6,7 +6,7 @@ import { buildReport, saveFile } from '../lib/report'
 import { applyJurisdiction, JURISDICTIONS, PROJECT_KINDS, type Jurisdiction } from '../lib/city'
 import { compare, SAMPLE_COMMENTS } from '../lib/compare'
 import { ArrowLeft, Brand, PrintIcon, SealIcon } from './ui'
-import { findingKey, moveReview, patchReview, platform, type SavedDoc, type SavedRef } from '../lib/store'
+import { findingKey, moveReview, patchReview, platform, type SavedDoc, type SavedRef, type Settings } from '../lib/store'
 import { claudeReview, visionAvailable } from '../lib/vision'
 import type { DocSnap } from '../lib/platform'
 import { Assignee, Notes, ProjectDialog, ShortcutHelp } from './Collab'
@@ -42,11 +42,12 @@ type Props = {
   onHome: () => void
   onRevision: (file: File, current: { findings: Finding[]; statuses: Record<string, Status>; juris: string; kind: ProjectKind }) => void
   onSavedChange: (saved: Saved) => void
+  firm?: Settings
 }
 
 const asJuris = (j: string): Jurisdiction => ((JURISDICTIONS as readonly string[]).includes(j) ? (j as Jurisdiction) : 'California')
 
-export default function ReviewView({ review, source, saved, prior, initialFlash, initialStatuses, onHome, onRevision, onSavedChange }: Props) {
+export default function ReviewView({ review, source, saved, prior, initialFlash, initialStatuses, onHome, onRevision, onSavedChange, firm }: Props) {
   const [statuses, setStatuses] = useState<Record<string, Status>>(() => saved?.doc.statuses ?? initialStatuses ?? load(`gp:status:${review.id}`, {}))
   const [juris, setJuris] = useState<Jurisdiction>(() => asJuris(saved?.doc.jurisdiction ?? load(`gp:juris:${review.id}`, review.jurisdiction)))
   const [kind, setKind] = useState<ProjectKind>(() => saved?.doc.projectKind ?? load(`gp:kind:${review.id}`, review.projectKind))
@@ -121,7 +122,9 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
     const t = window.setTimeout(() => {
       const fs = [...derived.setFindings, ...derived.sheets.flatMap((s) => s.findings)].filter((f) => !f.ai)
       const open = fs.filter((f) => (statuses[f.id] ?? 'open') === 'open').length
-      const body = { statuses, comments, jurisdiction: juris, projectKind: kind, ai, notes, assignees, project, name, open, total: fs.length }
+      const sev = (g: Severity) => fs.filter((f) => f.severity === g && (statuses[f.id] ?? 'open') === 'open').length
+      const counts = { critical: sev('critical'), major: sev('major'), minor: sev('minor') }
+      const body = { statuses, comments, jurisdiction: juris, projectKind: kind, ai, notes, assignees, project, name, open, total: fs.length, counts }
       void patchReview(saved.ref, body)
       onSavedChange({ ref: saved.ref, doc: { ...saved.doc, ...body } })
     }, 700)
@@ -195,7 +198,7 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
   async function exportReport() {
     setExporting(true)
     try {
-      const html = await buildReport(view, source, statuses, derived.setFindings, { notes, prior, round: roundNo })
+      const html = await buildReport(view, source, statuses, derived.setFindings, { notes, prior, round: roundNo, firm })
       const safe = name.replace(/[^A-Za-z0-9 _-]+/g, '').trim().replace(/\s+/g, '-') || 'plan'
       const res = await saveFile(`Golden-Permit-report-${safe}.html`, html)
       if (res === 'saved') flash('Report saved')
@@ -298,7 +301,7 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
       <header className="rbar no-print">
         <button className="btn btn-quiet" onClick={onHome} aria-label="Back to home">
           <ArrowLeft />
-          <span className="hide-sm">Home</span>
+          <span className="hide-sm">Back</span>
         </button>
         <span className="sep" />
         <span className="sheet-tag">{sheet.sheetNumber ?? `P${sheet.page}`}</span>

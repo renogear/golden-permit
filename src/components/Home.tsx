@@ -1,11 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { cloudPath } from '../lib/cloud'
 import { Brand, PlayIcon, UploadIcon } from './ui'
-import { deleteReview, platform, subscribeReviews, type ListState, type SavedItem } from '../lib/store'
 
 const BED2 = { x: 414, y: 472, w: 150, h: 123 }
 
-export default function Home({ onFile, onDemo, onOpenSaved, error }: { onFile: (f: File) => void; onDemo: () => void; onOpenSaved: (i: SavedItem) => void; error?: string | null }) {
+export default function Home({ onFile, onDemo, onOpenApp, signedIn, error }: { onFile: (f: File) => void; onDemo: () => void; onOpenApp: () => void; signedIn: boolean; error?: string | null }) {
   const input = useRef<HTMLInputElement>(null)
   const [over, setOver] = useState(false)
 
@@ -28,9 +27,14 @@ export default function Home({ onFile, onDemo, onOpenSaved, error }: { onFile: (
     >
       <nav className="topnav">
         <Brand />
-        <button className="btn btn-ghost btn-sm" onClick={() => input.current?.click()}>
-          Upload plans
-        </button>
+        <div className="row">
+          <button className="btn btn-quiet btn-sm hide-sm" onClick={onDemo}>
+            Demo
+          </button>
+          <button className="btn btn-primary btn-sm" onClick={onOpenApp}>
+            {signedIn ? 'Open dashboard' : 'Open the app'}
+          </button>
+        </div>
       </nav>
 
       <section className="hero">
@@ -98,8 +102,6 @@ export default function Home({ onFile, onDemo, onOpenSaved, error }: { onFile: (
         </div>
       </section>
 
-      <SavedList onOpen={onOpenSaved} />
-
       <section className="strip">
         <div className="strip-in">
           <div>
@@ -152,112 +154,3 @@ export default function Home({ onFile, onDemo, onOpenSaved, error }: { onFile: (
   )
 }
 
-function ago(t: number) {
-  const m = Math.round((Date.now() - t) / 60000)
-  if (m < 1) return 'just now'
-  if (m < 60) return `${m} min ago`
-  const h = Math.round(m / 60)
-  if (h < 24) return `${h} hr ago`
-  const d = Math.round(h / 24)
-  return d < 30 ? `${d} day${d > 1 ? 's' : ''} ago` : new Date(t).toLocaleDateString()
-}
-
-function SavedList({ onOpen }: { onOpen: (i: SavedItem) => void }) {
-  const [items, setItems] = useState<SavedItem[]>([])
-  const [state, setState] = useState<ListState>('loading')
-  const [names, setNames] = useState<Record<string, string>>({})
-  const [me, setMe] = useState<string | null>(null)
-  const [confirm, setConfirm] = useState<string | null>(null)
-  const [filter, setFilter] = useState<'all' | 'team' | 'private'>('all')
-
-  useEffect(() => subscribeReviews((list, st) => {
-    setItems(list)
-    setState(st)
-  }), [])
-
-  useEffect(() => {
-    let live = true
-    void platform().then(async (ctx) => {
-      if (!ctx || !live) return
-      setMe(ctx.uid)
-      const ids = [...new Set(items.map((i) => i.doc.createdBy).filter((x): x is string => !!x))]
-      if (!ids.length || !ctx.user) return
-      const ps = await ctx.user.profiles(ids).catch(() => ({}) as Record<string, { name: string }>)
-      if (live) setNames(Object.fromEntries(ids.map((id) => [id, ps[id]?.name || ''])))
-    })
-    return () => {
-      live = false
-    }
-  }, [items])
-
-  if (state === 'off') return null
-  if (state === 'loading' && !items.length) return null
-  if (state !== 'slow' && !items.length) return null
-  const shown = items.filter((i) => filter === 'all' || i.ref.scope === filter)
-  const teamCount = items.filter((i) => i.ref.scope === 'team').length
-
-  return (
-    <section className="saved" aria-label="Saved reviews">
-      <div className="saved-h">
-        <h2>Reviews</h2>
-        {teamCount && teamCount < items.length ? (
-          <div className="seg" role="tablist">
-            {(['all', 'team', 'private'] as const).map((f) => (
-              <button key={f} role="tab" aria-selected={filter === f} onClick={() => setFilter(f)}>
-                {f === 'all' ? 'All' : f === 'team' ? 'Team' : 'Private'}
-              </button>
-            ))}
-          </div>
-        ) : null}
-      </div>
-      {state === 'slow' && !items.length ? <p className="note">Saved reviews can’t be reached right now.</p> : null}
-      <ul className="saved-list">
-        {shown.map((i) => {
-          const last = i.doc.rounds[i.doc.rounds.length - 1]
-          const total = i.doc.total ?? Object.keys(last?.items ?? {}).length
-          const open = i.doc.open ?? last?.open ?? total
-          const by = i.ref.scope === 'team' && i.doc.createdBy ? (i.doc.createdBy === me ? 'You' : names[i.doc.createdBy] || 'Someone') : null
-          const canRemove = i.ref.scope === 'private' || i.doc.createdBy === me
-          return (
-            <li key={i.ref.path}>
-              <button className="saved-open" onClick={() => onOpen(i)}>
-                <span className={`pill ${open ? 'open' : 'clear'}`}>{open ? `${open} open` : 'Cleared'}</span>
-                <span className="saved-main">
-                  <b>{i.doc.name}</b>
-                  <span>
-                    {i.doc.jurisdiction}
-                    {i.doc.rounds.length > 1 ? ` · Round ${i.doc.rounds.length}` : ''} · {total} item{total === 1 ? '' : 's'} found · {ago(i.doc.updatedAt)}
-                    {by ? ` · ${by}` : ''}
-                  </span>
-                </span>
-                <span className={`scope-tag ${i.ref.scope}`}>{i.ref.scope === 'team' ? 'Team' : 'Private'}</span>
-              </button>
-              {canRemove ? (
-                confirm === i.ref.path ? (
-                  <span className="saved-confirm">
-                    <button className="btn btn-sm btn-ghost" onClick={() => setConfirm(null)}>
-                      Keep
-                    </button>
-                    <button
-                      className="btn btn-sm btn-danger"
-                      onClick={() => {
-                        setConfirm(null)
-                        void deleteReview(i.ref)
-                      }}
-                    >
-                      Remove
-                    </button>
-                  </span>
-                ) : (
-                  <button className="saved-x" aria-label={`Remove ${i.doc.name}`} onClick={() => setConfirm(i.ref.path)}>
-                    ×
-                  </button>
-                )
-              ) : null}
-            </li>
-          )
-        })}
-      </ul>
-    </section>
-  )
-}

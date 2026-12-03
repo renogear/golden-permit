@@ -63,7 +63,7 @@ async function sheetImage(review: Review, source: Source, page: number, statuses
   return c.toDataURL('image/jpeg', 0.86)
 }
 
-export type ReportExtra = { notes?: Record<string, Note[]>; prior?: { n: number; items: Record<string, [string, Severity]> }; round?: number }
+export type ReportExtra = { notes?: Record<string, Note[]>; prior?: { n: number; items: Record<string, [string, Severity]> }; round?: number; firm?: { firm?: string; license?: string; phone?: string } }
 
 const keyOf = (f: Finding) => f.id.replace(/^p\d+-/, '')
 
@@ -130,7 +130,9 @@ header{display:flex;align-items:center;gap:10px;border-bottom:1px solid #E6E0D3;
 .facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px 18px;margin:16px 0}.facts dt{font-size:11.5px;color:#5E5A50;text-transform:uppercase;letter-spacing:.05em}.facts dd{margin:0;font-weight:600}.notes{margin-top:6px;padding-left:10px;border-left:2px solid #EBD28A;font-size:13.5px}.counts{display:flex;gap:12px;margin:18px 0}.counts div{border:1px solid #E6E0D3;border-radius:10px;padding:8px 14px}.counts b{display:block;font-size:22px}
 img{width:100%;border:1px solid #E6E0D3;border-radius:6px}table{width:100%;border-collapse:collapse;margin-top:14px}th{text-align:left;font-size:12px;color:#5E5A50;border-bottom:1px solid #D1C9B7;padding:6px}td{vertical-align:top;border-bottom:1px solid #E6E0D3;padding:10px 6px}td.n{font-weight:700;width:28px}
 footer{margin-top:40px;color:#5E5A50;font-size:12.5px;border-top:1px solid #E6E0D3;padding-top:14px}@media print{body{background:#fff}main{padding:0}section{break-inside:avoid-page}}</style></head><body><main>
-<header><svg width="30" height="30" viewBox="0 0 32 32"><path d="${seal}" fill="#E9B824"/><circle cx="16" cy="16" r="6.4" fill="none" stroke="#14130F" stroke-width="1.7"/></svg><b style="font-size:17px;letter-spacing:-.02em"><i style="font-family:Georgia,serif;color:#8A6410;font-weight:400">The</i> Golden Permit</b></header>
+<header><svg width="30" height="30" viewBox="0 0 32 32"><path d="${seal}" fill="#E9B824"/><circle cx="16" cy="16" r="6.4" fill="none" stroke="#14130F" stroke-width="1.7"/></svg><b style="font-size:17px;letter-spacing:-.02em"><i style="font-family:Georgia,serif;color:#8A6410;font-weight:400">The</i> Golden Permit</b>${
+    extra.firm?.firm ? `<span style="margin-left:auto;text-align:right"><b>${esc(extra.firm.firm)}</b><br><span class="muted">${[extra.firm.license && `Lic. ${extra.firm.license}`, extra.firm.phone].filter(Boolean).map((x) => esc(x as string)).join(' · ')}</span></span>` : ''
+  }</header>
 <h1>Pre-check report: ${esc(review.name)}</h1><div class="muted">${esc(date)}${extra.round && extra.round > 1 ? ` · Round ${extra.round}` : ''}</div>${factHtml}
 <div class="counts"><div><b style="color:#C2321F">${open.filter((f) => f.severity === 'critical').length}</b><span class="muted">Critical open</span></div><div><b style="color:#B04A12">${
     open.filter((f) => f.severity === 'major').length
