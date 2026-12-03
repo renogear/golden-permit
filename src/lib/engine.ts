@@ -22,7 +22,7 @@ const ROOM_PATTERNS: [RegExp, Room['kind']][] = [
 
 const DIM_RE = /(\d+)\s*'\s*-?\s*(\d+(?:\.\d+)?)?\s*"?\s*[xX×]\s*(\d+)\s*'\s*-?\s*(\d+(?:\.\d+)?)?\s*"?/
 const CLG_RE = /(\d+)\s*'\s*-?\s*(\d+(?:\.\d+)?)?\s*"?\s*(CLG|CEILING|C\.H\.|CLG\.?\s*HT)/i
-const SCALE_RE = /SCALE\s*:?\s*(\d+)(?:\/(\d+))?\s*"\s*=\s*1\s*'\s*-?\s*0?\s*"?/i
+const SCALE_RE = /(?:SCALE\s*:?\s*)?\b(\d+)(?:\/(\d+))?\s*"\s*=\s*1\s*'\s*-?\s*0?\s*"?/i
 
 const ft = (f: string, i?: string) => Number(f) + (i ? Number(i) / 12 : 0)
 const fmtFt = (v: number) => {
@@ -63,10 +63,13 @@ export function normalize(str: string): string {
 
 /* ---------- schedules ---------- */
 
-function parseSchedule(items: TextItem[], header: RegExp, stopAt: number): { rows: SchedRow[]; box?: Rect } {
+export type MissingRow = { mark: string; type: string; rect: Rect }
+const OP_RE = /SLID|SWING|BI-?FOLD|POCKET|CASEMENT|HUNG|FIXED|BARN|FRENCH|AWNING|PICTURE|BYPASS/
+
+function parseSchedule(items: TextItem[], header: RegExp, stopAt: number): { rows: SchedRow[]; box?: Rect; missing: MissingRow[] } {
   const h = items.find((i) => header.test(i.str.trim().toUpperCase()))
-  if (!h) return { rows: [] }
-  const band = items.filter((i) => i.y > h.y + h.h * 0.5 && i.y < h.y + stopAt && i.x > h.x - h.h * 2 && i.x < h.x + h.h * 40)
+  if (!h) return { rows: [], missing: [] }
+  const band = items.filter((i) => !i.vertical && i.y > h.y + h.h * 0.5 && i.y < h.y + stopAt && i.x > h.x - Math.max(h.h * 2, h.w * 1.1) && i.x < h.x + Math.max(h.h * 25, h.w * 2.6))
   // group into lines by y
   const lines: TextItem[][] = []
   for (const it of [...band].sort((a, b) => a.y - b.y)) {
@@ -75,12 +78,36 @@ function parseSchedule(items: TextItem[], header: RegExp, stopAt: number): { row
     else lines.push([it])
   }
   const rows: SchedRow[] = []
+  const missing: MissingRow[] = []
   let started = false
-  for (const l of lines) {
+  const SIZE = `(\\d+)\\s*'\\s*-?\\s*(\\d+)?\\s*"?\\s*[xX×]\\s*(\\d+)\\s*'\\s*-?\\s*(\\d+)?\\s*"?\\s*(.*)$`
+  const withMark = new RegExp(`^([A-Z0-9]{1,3})\\s+${SIZE}`)
+  const noMark = new RegExp(`^${SIZE}`)
+  const strOf = (l: TextItem[]) => [...l].sort((a, b) => a.x - b.x).map((i) => i.str.trim()).join(' ').replace(/\s+/g, ' ')
+  for (let li = 0; li < lines.length; li++) {
+    const l = lines[li]
     l.sort((a, b) => a.x - b.x)
-    const str = l.map((i) => i.str.trim()).join(' ').replace(/\s+/g, ' ')
+    const str = strOf(l)
     if (/^MARK\b/i.test(str)) { started = true; continue }
-    const m = str.match(/^([A-Z0-9]{1,3})\s+(\d+)\s*'\s*-?\s*(\d+)?\s*"?\s*[xX×]\s*(\d+)\s*'\s*-?\s*(\d+)?\s*"?\s*(.*)$/)
+    let m: RegExpMatchArray | null = str.match(withMark)
+    if (!m && started) {
+      // A size row whose mark was plotted a hair lower, on its own line
+      const nm = str.match(noMark)
+      const next = lines[li + 1]
+      if (nm && next && /^[A-Z0-9]{1,3}$/.test(strOf(next)) && next[0].x < l[0].x) {
+        m = [str, strOf(next), nm[1], nm[2], nm[3], nm[4], nm[5]] as unknown as RegExpMatchArray
+        li++
+      }
+    }
+    if (!m && started) {
+      // A row with a mark and a type but no size
+      const mm = str.match(/^([A-Z0-9]{1,3})\s+(.+)$/)
+      if (mm && OP_RE.test(mm[2].toUpperCase()) && !/\d+\s*'/.test(mm[2])) {
+        const x = Math.min(...l.map((i) => i.x)), y = Math.min(...l.map((i) => i.y))
+        missing.push({ mark: mm[1], type: mm[2].trim().toUpperCase(), rect: { x, y, w: Math.max(...l.map((i) => i.x + i.w)) - x, h: Math.max(...l.map((i) => i.y + i.h)) - y } })
+        continue
+      }
+    }
     if (!m) { if (started && rows.length) break; continue }
     started = true
     const x = Math.min(...l.map((i) => i.x)), y = Math.min(...l.map((i) => i.y))
@@ -90,11 +117,11 @@ function parseSchedule(items: TextItem[], header: RegExp, stopAt: number): { row
       rect: { x, y, w: Math.max(...l.map((i) => i.x + i.w)) - x, h: Math.max(...l.map((i) => i.y + i.h)) - y },
     })
   }
-  if (!rows.length) return { rows }
-  const all = [h, ...rows.map((r) => ({ x: r.rect.x, y: r.rect.y, w: r.rect.w, h: r.rect.h }))]
+  if (!rows.length && !missing.length) return { rows, missing }
+  const all = [h, ...rows.map((r) => r.rect), ...missing.map((r) => r.rect)]
   const x0 = Math.min(...all.map((r) => r.x)), y0 = Math.min(...all.map((r) => r.y))
   const box = { x: x0, y: y0, w: Math.max(...all.map((r) => r.x + r.w)) - x0, h: Math.max(...all.map((r) => r.y + r.h)) - y0 }
-  return { rows, box }
+  return { rows, box, missing }
 }
 
 /* Estimated net clear opening from the rough size and operation type.
@@ -169,6 +196,9 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
     }
     rooms.push(room)
   }
+
+  // Room names also appear on sections and elevations; only a floor plan has rooms to check
+  if (!rooms.some((r) => r.areaSqFt != null || r.widthFt != null) && !/FLOOR PLAN/.test(text)) rooms.length = 0
 
   // Title block: the column holding SHEET / PROJECT labels
   const tbItems = items.filter((i) => /^(SHEET (NUMBER|NO\.?|TITLE)|PROJECT|DRAWN BY|DATE)$/i.test(i.str.trim()))
@@ -341,8 +371,8 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
   const ownDoor = parseSchedule(items, /^DOOR SCHEDULE$/, stop)
   // A schedule on another sheet of the set (often A7) applies to this floor plan
   const extWin = !ownWin.rows.length && !!opts.ext?.win.length
-  const win = extWin ? { rows: opts.ext!.win, box: undefined } : ownWin
-  const door = !ownDoor.rows.length && opts.ext?.door.length ? { rows: opts.ext.door, box: undefined } : ownDoor
+  const win = extWin ? { rows: opts.ext!.win, box: undefined, missing: [] as MissingRow[] } : ownWin
+  const door = !ownDoor.rows.length && opts.ext?.door.length ? { rows: opts.ext.door, box: undefined, missing: [] as MissingRow[] } : ownDoor
   const schedNote = (own: boolean) => (own ? '' : ` (schedule on sheet ${opts.ext!.from})`)
   if (win.rows.length && sleeping.length) {
     const marks = new Map(win.rows.map((w) => [w.mark, w]))
@@ -481,6 +511,69 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
     }
   }
 
+
+  // Schedule rows that name a window or door but give no size
+  for (const [kind, sched] of [['Window', ownWin], ['Door', ownDoor]] as const) {
+    for (const mrow of sched.missing) {
+      add({
+        id: `p${page}-sched-${kind.toLowerCase()}-${mrow.mark}`, topic: 'schedule', severity: 'minor',
+        title: `${kind} ${mrow.mark} is in the schedule with no size`,
+        code: 'Plan submittal', codeTitle: `${kind} schedule`,
+        measured: `${kind} ${mrow.mark}: ${mrow.type.toLowerCase()}, size blank`,
+        required: `Every ${kind.toLowerCase()} in the schedule has its width and height`,
+        why: `A reviewer can't check clearances${kind === 'Window' ? ', light, ventilation or egress' : ' or egress'} for an opening with no size, so the schedule comes back as incomplete.`,
+        fix: `Add the size of ${kind.toLowerCase()} ${mrow.mark} to the ${kind.toLowerCase()} schedule.`,
+        regions: [pad(mrow.rect, 4)],
+      })
+    }
+  }
+
+  // Dimension strings: the pieces along a wall should add up to the overall dimension
+  const DIMV = /^(\d{1,3})'\s*-\s*(\d{1,2})(?:\s+(\d)\/(\d))?"$/
+  const dims = items
+    .filter((i) => !i.vertical && DIMV.test(i.str.trim()))
+    .map((i) => {
+      const m = i.str.trim().match(DIMV)!
+      return { it: i, v: Number(m[1]) * 12 + Number(m[2]) + (m[3] ? Number(m[3]) / Number(m[4]) : 0), cx: i.x + i.w / 2, cy: i.y + i.h / 2 }
+    })
+  const dimRows: (typeof dims)[] = []
+  for (const d of [...dims].sort((a, b) => a.cy - b.cy)) {
+    const r = dimRows.find((row) => Math.abs(row[0].cy - d.cy) < Math.max(2.5, d.it.h * 0.35))
+    if (r) r.push(d)
+    else dimRows.push([d])
+  }
+  const fmtIn = (v: number) => `${Math.floor(v / 12)}'-${Math.round(v % 12)}"`
+  const singles = dimRows.filter((r) => r.length === 1).map((r) => r[0])
+  for (const row of rooms.length ? dimRows.filter((r) => r.length >= 3) : []) {
+    row.sort((a, b) => a.cx - b.cx)
+    const x0 = row[0].it.x, x1 = row[row.length - 1].it.x + row[row.length - 1].it.w
+    const sum = row.reduce((t, d) => t + d.v, 0)
+    const biggest = Math.max(...row.map((d) => d.v))
+    const overall = singles
+      .filter((o) => o.cx > x0 && o.cx < x1 && o.v > biggest && o.v > sum * 0.8 && o.v < sum * 1.25)
+      .sort((a, b) => Math.abs(a.cy - row[0].cy) - Math.abs(b.cy - row[0].cy))[0]
+    if (!overall) continue
+    // The string must physically run along a wall that long, at the drawing's scale
+    if (scaleFtPerPt && opts.units !== 'px') {
+      const spanIn = (x1 - x0) * scaleFtPerPt * 12
+      if (spanIn < overall.v * 0.55 || spanIn > overall.v * 1.1) continue
+    }
+    const where = `${row.map((d) => d.it.str.trim()).join(' + ')}`
+    if (Math.abs(sum - overall.v) >= 1) {
+      const rowRect = { x: x0, y: Math.min(...row.map((d) => d.it.y)), w: x1 - x0, h: Math.max(...row.map((d) => d.it.y + d.it.h)) - Math.min(...row.map((d) => d.it.y)) }
+      add({
+        id: `p${page}-dimstring-${Math.round(row[0].cy)}`, topic: 'other', severity: 'major',
+        title: `A dimension string adds up to ${fmtIn(sum)}, but the wall is ${fmtIn(overall.v)}`,
+        code: 'Plan submittal', codeTitle: 'Dimensions',
+        measured: `${where} = ${fmtIn(sum)}`,
+        required: `Pieces add up to the overall ${overall.it.str.trim()}`,
+        why: `The pieces along this wall total ${fmtIn(Math.abs(overall.v - sum))} ${sum < overall.v ? 'less' : 'more'} than the overall dimension. Either a piece was never dimensioned or one of the numbers is wrong, and a plan checker will ask which.`,
+        fix: `Find the missing or wrong segment and correct the string so it totals ${overall.it.str.trim()}.`,
+        regions: [pad(rowRect, 6), pad({ x: overall.it.x, y: overall.it.y, w: overall.it.w, h: overall.it.h }, 6)],
+      })
+    } else pass({ id: `p${page}-dimstring-${Math.round(row[0].cy)}`, title: 'Dimension string adds up', code: 'Plan submittal', detail: `${where} = ${overall.it.str.trim()}` })
+  }
+
   // Schedules
   if (rooms.length) {
     if (/WINDOW SCHEDULE/.test(text)) pass({ id: `p${page}-win`, title: 'Window schedule', code: 'Submittal', detail: 'Present on the sheet' })
@@ -494,7 +587,7 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
 
   // Title block: preparer
   const tbText = titleBlock ? items.filter((i) => i.x >= titleBlock!.x).map((i) => i.str).join('\n').toUpperCase() : ''
-  if (titleBlock && !/PREPARED BY|DESIGNED BY|DESIGNER|ARCHITECT|ENGINEER|LICEN[SC]E|LIC\.|SIGNATURE|STAMP/.test(tbText)) {
+  if (titleBlock && !/PREPARED BY|DESIGNED BY|DESIGNER|ARCHITECT|ENGINEER|LICEN[SC]E|LIC\.|SIGNATURE|STAMP|COUNTY OF|CITY OF|DEVELOPMENT SERVICES|STANDARD PLANS?/.test(tbText)) {
     add({
       id: `p${page}-titleblock`,
       topic: 'titleblock',

@@ -1,6 +1,7 @@
 @import '@fontsource/geist-sans/400.css';
 @import '@fontsource/geist-sans/500.css';
 @import '@fontsource/geist-sans/600.css';
+@import '@fontsource/geist-sans/700.css';
 @import '@fontsource/instrument-serif/400-italic.css';
 
 :root {
@@ -622,3 +623,12 @@ button.savechip:hover { border-color: var(--line-strong); background: var(--surf
   .cta { margin: 32px 16px; }
   .cta h2 { font-size: 32px; }
 }
+
+/* ---------- Wordmark ---------- */
+.wordmark { display: inline-block; font-size: 19px; line-height: 1.1; letter-spacing: -0.045em; white-space: nowrap; color: var(--ink); }
+.wm-the { font-weight: 500; color: #5e5a50; }
+.wm-name { font-weight: 700; }
+.wm-i { position: relative; display: inline-block; }
+.wm-i i { position: absolute; left: 50%; top: 0.115em; width: 0.18em; height: 0.18em; margin-left: -0.082em; background: #e0a800; }
+.side-brand .wordmark { font-size: 18px; }
+.mobilebar .wordmark { font-size: 16px; }

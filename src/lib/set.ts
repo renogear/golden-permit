@@ -9,10 +9,10 @@ import type { Finding, Passed, SchedRow, SheetResult } from './types'
 */
 
 const NOTE_CHECKS: { suffix: RegExp; re: RegExp; what: string }[] = [
-  { suffix: /^r314$/, re: /SMOKE (ALARM|DETECTOR)|\bS\.?D\.?\b/, what: 'Smoke alarms' },
+  { suffix: /^r314$/, re: /SMOKE (ALARM|DETECTOR)/, what: 'Smoke alarms' },
   { suffix: /^r315$/, re: /CARBON MONOXIDE|\bC\.?O\.? (ALARM|DETECTOR)/, what: 'CO alarms' },
   { suffix: /^r310$/, re: /EGRESS|E\.?E\.?R\.?O|EMERGENCY ESCAPE/, what: 'Escape openings' },
-  { suffix: /^r303-3$/, re: /EXHAUST|EXH\.? ?FAN|HUMIDISTAT/, what: 'Bathroom exhaust' },
+  { suffix: /^r303-3$/, re: /EXHAUST|EXH\.? ?FAN|HUMIDISTAT|\bFAN\b/, what: 'Bathroom exhaust' },
   { suffix: /^r302-6$/, re: /TYPE ?.?X.?|5\/8"? ?(GYP|TYPE)|SELF.?CLOSING/, what: 'Garage separation' },
   { suffix: /^cpc-507-2$/, re: /STRAP|SEISMIC|EARTHQUAKE/, what: 'Water heater strapping' },
   { suffix: /^win$/, re: /WINDOW SCHEDULE/, what: 'Window schedule' },

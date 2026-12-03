@@ -3,7 +3,7 @@ import { deleteReview, findingKey, loadSettings, platform, saveSettings, subscri
 import { JURISDICTIONS, PROJECT_KINDS } from '../lib/city'
 import type { ProjectKind, Severity, Status } from '../lib/types'
 import { ago } from './Collab'
-import { CheckUserIcon, GearIcon, GridIcon, ListIcon, Logo, MenuIcon, PlayIcon, SearchIcon, UploadIcon, UsersIcon } from './ui'
+import { CheckUserIcon, GearIcon, GridIcon, ListIcon, MenuIcon, PlayIcon, SearchIcon, UploadIcon, UsersIcon, Wordmark } from './ui'
 
 export type Route = 'dashboard' | 'reviews' | 'assigned' | 'team' | 'settings'
 
@@ -150,10 +150,7 @@ export function Shell({
     <div className={`shell${menu ? ' menu-open' : ''}`}>
       <aside className="side" aria-label="Main">
         <button className="side-brand" onClick={onLanding} aria-label="The Golden Permit">
-          <Logo size={28} />
-          <span className="brand-name">
-            <span className="serif">The</span>Golden Permit
-          </span>
+          <Wordmark />
         </button>
         <button className="btn btn-primary side-new" onClick={onUpload}>
           <UploadIcon /> New review
@@ -194,9 +191,7 @@ export function Shell({
           <button className="btn btn-quiet" onClick={() => setMenu(!menu)} aria-label="Menu" aria-expanded={menu}>
             <MenuIcon />
           </button>
-          <span className="brand-name">
-            <span className="serif">The</span>Golden Permit
-          </span>
+          <Wordmark />
           <button className="btn btn-primary btn-sm" onClick={onUpload}>
             New
           </button>
