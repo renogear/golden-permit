@@ -1,6 +1,6 @@
 export type Rect = { x: number; y: number; w: number; h: number }
 
-export type TextItem = { str: string; x: number; y: number; w: number; h: number }
+export type TextItem = { str: string; x: number; y: number; w: number; h: number; vertical?: boolean }
 
 export type Severity = 'critical' | 'major' | 'minor'
 

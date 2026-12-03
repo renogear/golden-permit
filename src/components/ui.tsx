@@ -12,13 +12,22 @@ export function Logo({ size = 30 }: { size?: number }) {
   )
 }
 
+/* The wordmark: "The" set lighter, "Golden Permit" bold, a gold square as the tittle of the i */
+export function Wordmark({ className = '' }: { className?: string }) {
+  return (
+    <span className={`wordmark ${className}`} aria-label="The Golden Permit" role="img">
+      <span className="wm-the" aria-hidden="true">The </span>
+      <span className="wm-name" aria-hidden="true">
+        Golden Perm<span className="wm-i">ı<i /></span>t
+      </span>
+    </span>
+  )
+}
+
 export function Brand({ onClick }: { onClick?: () => void }) {
   return (
     <button className="brand" onClick={onClick} aria-label="The Golden Permit, home">
-      <Logo size={30} />
-      <span className="brand-name">
-        <span className="serif">The</span>Golden Permit
-      </span>
+      <Wordmark />
     </button>
   )
 }
