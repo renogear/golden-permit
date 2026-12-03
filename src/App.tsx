@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Home from './components/Home'
 import ReviewView, { type Prior } from './components/Review'
 import { Logo } from './components/ui'
+import { AssignedPage, Dashboard, ReviewsPage, SettingsPage, Shell, TeamPage, useWorkspace, type Route } from './components/Workspace'
 import { analyzeSheet } from './lib/engine'
 import { analyzeSet } from './lib/set'
 import { loadImage, MAX_PAGES, openPdf, readPage, type Source } from './lib/pdf'
@@ -12,7 +13,7 @@ import { applyJurisdiction } from './lib/city'
 
 type Loaded = { review: Review; source: Source; saved?: { ref: SavedRef; doc: SavedDoc }; prior?: Prior; flash?: string; initialStatuses?: Record<string, Status> }
 
-type State = { screen: 'home'; error?: string | null } | { screen: 'processing'; label: string; progress: number } | ({ screen: 'review' } & Loaded)
+type State = { screen: 'home'; error?: string | null } | { screen: 'app'; error?: string | null } | { screen: 'processing'; label: string; progress: number } | ({ screen: 'review' } & Loaded)
 
 const MAX_BYTES = 40 * 1024 * 1024
 
@@ -23,8 +24,48 @@ function guessName(fileName: string) {
 
 const isPdf = (b: Blob, name: string) => b.type === 'application/pdf' || /\.pdf$/i.test(name)
 
+const ROUTES: Route[] = ['dashboard', 'reviews', 'assigned', 'team', 'settings']
+const routeFromHash = (): Route | null => {
+  const h = location.hash.replace(/^#\/?/, '') as Route
+  return ROUTES.includes(h) ? h : null
+}
+
 export default function App() {
-  const [state, setState] = useState<State>({ screen: 'home' })
+  const ws = useWorkspace()
+  const [route, setRoute] = useState<Route>(() => routeFromHash() ?? 'dashboard')
+  const [state, setState] = useState<State>(() => (routeFromHash() ? { screen: 'app' } : { screen: 'home' }))
+  const upload = useRef<HTMLInputElement>(null)
+  const decided = useRef(!!routeFromHash())
+
+  // Signed in with saved work: open on the dashboard. Signed out: the landing page.
+  useEffect(() => {
+    if (decided.current || !ws.me) return
+    decided.current = true
+    if (ws.me.id) setState((s) => (s.screen === 'home' ? { screen: 'app' } : s))
+  }, [ws.me])
+
+  useEffect(() => {
+    const on = () => {
+      const r = routeFromHash()
+      if (r) {
+        setRoute(r)
+        setState((s) => (s.screen === 'processing' ? s : { screen: 'app' }))
+      }
+    }
+    window.addEventListener('hashchange', on)
+    return () => window.removeEventListener('hashchange', on)
+  }, [])
+
+  const go = (r: Route) => {
+    setRoute(r)
+    setState({ screen: 'app' })
+    try {
+      history.replaceState(null, '', `#/${r}`)
+    } catch {
+      /* sandboxed history */
+    }
+  }
+  const backToApp = () => (ws.me?.id ? go(route) : setState({ screen: 'home' }))
   const progress = (label: string, p: number) => setState({ screen: 'processing', label, progress: p })
 
   /** Read a plan file into sheets. */
@@ -67,7 +108,7 @@ export default function App() {
   async function onFile(file: File) {
     try {
       const { sheets, source, kind } = await analyze(file, file.name)
-      const review: Review = { id: `r-${Date.now()}`, name: guessName(file.name), fileName: file.name, jurisdiction: 'California', createdAt: Date.now(), sheets, projectKind: 'new' }
+      const review: Review = { id: `r-${Date.now()}`, name: guessName(file.name), fileName: file.name, jurisdiction: ws.settings.defaultJurisdiction ?? 'California', createdAt: Date.now(), sheets, projectKind: ws.settings.defaultKind ?? 'new' }
       setState({ screen: 'review', review, source })
       // Save in the background: the review is usable right away
       void (async () => {
@@ -84,13 +125,16 @@ export default function App() {
           statuses: {},
           comments: '',
           rounds: [roundOf(findings, {}, { n: 1, at: Date.now(), fileName: file.name, fileKind: kind, file: stored })],
+          open: findings.filter((f) => !f.ai).length,
+          total: findings.filter((f) => !f.ai).length,
+          counts: { critical: findings.filter((f) => f.severity === 'critical').length, major: findings.filter((f) => f.severity === 'major').length, minor: findings.filter((f) => f.severity === 'minor').length },
         }
         const ref = await createReview(doc).catch(() => null)
         if (!ref) return
         setState((s) => (s.screen === 'review' && s.review.id === review.id ? { ...s, saved: { ref, doc: { ...doc, createdBy: undefined, updatedAt: Date.now(), scope: ref.scope } } } : s))
       })()
     } catch (e) {
-      setState({ screen: 'home', error: e instanceof Error ? e.message : 'That file could not be read.' })
+      setState({ screen: ws.me?.id ? 'app' : 'home', error: e instanceof Error ? e.message : 'That file could not be read.' })
     }
   }
 
@@ -113,7 +157,7 @@ export default function App() {
       }
       setState({ screen: 'review', review, source, saved: item, prior: prevRound ? { n: prevRound.n, items: prevRound.items } : undefined })
     } catch (e) {
-      setState({ screen: 'home', error: e instanceof Error ? e.message : 'That review could not be opened.' })
+      setState({ screen: ws.me?.id ? 'app' : 'home', error: e instanceof Error ? e.message : 'That review could not be opened.' })
     }
   }
 
@@ -148,9 +192,12 @@ export default function App() {
         const round = roundOf(next, statuses, { n, at: Date.now(), fileName: file.name, fileKind: kind, file: stored })
         const doc: SavedDoc = { ...saved.doc, statuses, ai: {}, jurisdiction: current.juris, projectKind: current.kind, rounds: [...saved.doc.rounds, round] }
         const total = Object.keys(round.items).length
+        const sevOpen = (g: Finding['severity']) => next.filter((f) => f.severity === g && statuses[f.id] !== 'dismissed').length
+        const counts = { critical: sevOpen('critical'), major: sevOpen('major'), minor: sevOpen('minor') }
         doc.open = round.open
         doc.total = total
-        void patchReview(saved.ref, { statuses, ai: {}, jurisdiction: current.juris, projectKind: current.kind, rounds: doc.rounds, open: round.open, total })
+        doc.counts = counts
+        void patchReview(saved.ref, { statuses, ai: {}, jurisdiction: current.juris, projectKind: current.kind, rounds: doc.rounds, open: round.open, total, counts })
         saved = { ref: saved.ref, doc }
       }
       setState({ screen: 'review', review, source, saved, prior: { n: prevN, items: prevItems }, flash: `Round ${n} checked against round ${prevN}`, initialStatuses: statuses })
@@ -171,7 +218,7 @@ export default function App() {
         source,
       })
     } catch {
-      setState({ screen: 'home', error: 'The demo plan could not be opened.' })
+      setState({ screen: ws.me?.id ? 'app' : 'home', error: 'The demo plan could not be opened.' })
     }
   }
 
@@ -199,11 +246,48 @@ export default function App() {
         prior={state.prior}
         initialFlash={state.flash}
         initialStatuses={state.initialStatuses}
-        onHome={() => setState({ screen: 'home' })}
+        onHome={backToApp}
+        firm={ws.settings}
         onRevision={onRevision}
         onSavedChange={(saved) => setState((s) => (s.screen === 'review' ? { ...s, saved } : s))}
       />
     )
   }
-  return <Home onFile={onFile} onDemo={onDemo} onOpenSaved={onOpenSaved} error={state.error} />
+  const fileInput = (
+    <input
+      ref={upload}
+      type="file"
+      accept="application/pdf,image/png,image/jpeg,image/webp"
+      className="sr-only"
+      aria-hidden="true"
+      tabIndex={-1}
+      onChange={(e) => {
+        const f = e.target.files?.[0]
+        e.target.value = ''
+        if (f) void onFile(f)
+      }}
+    />
+  )
+  if (state.screen === 'app') {
+    const onUpload = () => upload.current?.click()
+    return (
+      <Shell route={route} go={go} ws={ws} onUpload={onUpload} onDemo={onDemo} onLanding={() => setState({ screen: 'home' })}>
+        {fileInput}
+        {state.error ? (
+          <div className="banner" role="alert">
+            {state.error}
+            <button className="linkish" onClick={() => setState({ screen: 'app' })}>
+              Dismiss
+            </button>
+          </div>
+        ) : null}
+        {route === 'dashboard' ? <Dashboard ws={ws} onOpen={onOpenSaved} onUpload={onUpload} onDemo={onDemo} go={go} /> : null}
+        {route === 'reviews' ? <ReviewsPage ws={ws} onOpen={onOpenSaved} onUpload={onUpload} /> : null}
+        {route === 'assigned' ? <AssignedPage ws={ws} onOpen={onOpenSaved} /> : null}
+        {route === 'team' ? <TeamPage ws={ws} /> : null}
+        {route === 'settings' ? <SettingsPage ws={ws} /> : null}
+      </Shell>
+    )
+  }
+  return <Home onFile={onFile} onDemo={onDemo} onOpenApp={() => go(ws.me?.id ? 'dashboard' : 'dashboard')} signedIn={!!ws.me?.id} error={state.error} />
 }

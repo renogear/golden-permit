@@ -43,6 +43,8 @@ export type SavedDoc = {
   /** open items in the latest round, kept for the list view */
   open?: number
   total?: number
+  /** open items by severity, for lists and the dashboard */
+  counts?: { critical: number; major: number; minor: number }
 }
 
 export type SavedRef = { id: string; scope: Scope; path: string }
@@ -293,4 +295,30 @@ export function roundOf(findings: Finding[], statuses: Record<string, Status>, b
   for (const f of findings) if (!f.ai) items[findingKey(f)] = [f.title, f.severity]
   const open = findings.filter((f) => !f.ai && (statuses[f.id] ?? 'open') === 'open').length
   return { ...base, items, open }
+}
+
+/* Per-person settings, private to each viewer */
+export type Settings = { firm?: string; license?: string; phone?: string; defaultJurisdiction?: string; defaultKind?: ProjectKind }
+
+export async function loadSettings(): Promise<Settings> {
+  const ctx = await platform()
+  if (!ctx?.uid) {
+    try {
+      return JSON.parse(localStorage.getItem('gp:settings') || '{}') as Settings
+    } catch {
+      return {}
+    }
+  }
+  const snap = await ctx.db.doc(`data/users/${ctx.uid}/settings`).get().catch(() => null)
+  return ((snap?.exists && snap.data()) || {}) as Settings
+}
+
+export async function saveSettings(s: Settings): Promise<void> {
+  const ctx = await platform()
+  try {
+    localStorage.setItem('gp:settings', JSON.stringify(s))
+  } catch {
+    /* storage unavailable */
+  }
+  if (ctx?.uid) await ctx.db.doc(`data/users/${ctx.uid}/settings`).set(clean(s))
 }

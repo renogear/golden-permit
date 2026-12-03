@@ -37,6 +37,6 @@ async def main():
         open('/tmp/team-report.html','w').write(html)
         print('report has address/notes/preparer:', '410 Elm St' in html, 'ordered from supplier' in html, 'Lic. C-12345' in html)
         await pg.get_by_role('button', name='Back to home').click(); await pg.wait_for_timeout(800)
-        print('list:', (await pg.inner_text('.saved')).replace('\n',' | '))
+        print('list:', (await pg.inner_text('.page')).replace('\n',' | ')[:300])
         print('\n'.join(errs)); await b.close()
 asyncio.run(main())
