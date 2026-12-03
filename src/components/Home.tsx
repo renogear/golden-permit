@@ -128,6 +128,7 @@ export default function Home({ onFile, onDemo, onOpenSaved, error }: { onFile: (
             ['Ceiling height', 'Every habitable room, hall, bath and laundry · CRC R305'],
             ['Emergency escape', 'Each bedroom’s window sized from the schedule · CRC R310'],
             ['Hallways and exit door', 'Hall width and the egress door · CRC R311'],
+            ['Bath fans, garage, stairs', 'Exhaust fans, garage fire separation, stair dimensions, water heater straps'],
             ['Smoke alarms', 'Bedrooms, outside sleeping areas · CRC R314'],
             ['CO alarms', 'Outside sleeping areas · CRC R315'],
             ['Submittal basics', 'Scale, schedules, title block and preparer'],

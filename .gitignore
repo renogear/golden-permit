@@ -1,4 +1,4 @@
-node_modules/
+node_modules
 dist/
 public/ocr/eng.traineddata.txt
 public/ocr/*.wasm.js
