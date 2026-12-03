@@ -1,0 +1,133 @@
+import type { Finding, Review, Severity, Status } from './types'
+import type { Source } from './pdf'
+import { renderPage } from './pdf'
+import { cloudPath, sealPath } from './cloud'
+
+const COLOR: Record<Severity, string> = { critical: '#C2321F', major: '#B04A12', minor: '#8C8578' }
+const LABEL: Record<Severity, string> = { critical: 'Critical', major: 'Major', minor: 'Minor' }
+
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
+
+async function sheetImage(review: Review, source: Source, page: number, statuses: Record<string, Status>) {
+  const sheet = review.sheets.find((s) => s.page === page)!
+  const scale = 1.4
+  const c = document.createElement('canvas')
+  if (source.kind === 'pdf') {
+    await renderPage(source.doc, page, c, scale)
+  } else {
+    c.width = Math.round(sheet.width * scale)
+    c.height = Math.round(sheet.height * scale)
+    const img = new Image()
+    img.src = source.url
+    await img.decode()
+    c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height)
+  }
+  const ctx = c.getContext('2d')!
+  ctx.save()
+  ctx.scale(c.width / sheet.width, c.height / sheet.height)
+  const used = new Map<string, number>()
+  const u = sheet.width / 1224
+  sheet.findings.filter((f) => f.regions.length).forEach((f, i) => {
+    const st = statuses[f.id] ?? 'open'
+    if (st === 'dismissed') return
+    f.regions.forEach((r, k) => {
+      const p = new Path2D(cloudPath(r))
+      ctx.lineWidth = 2.4 * u
+      ctx.strokeStyle = st === 'fixed' ? '#E9B824' : COLOR[f.severity]
+      ctx.setLineDash(f.severity === 'minor' && st !== 'fixed' ? [5 * u, 4 * u] : [])
+      ctx.stroke(p)
+      if (k === 0) {
+        const key = `${Math.round(r.x)}:${Math.round(r.y)}`
+        const slot = used.get(key) ?? 0
+        used.set(key, slot + 1)
+        const cx = r.x + 2 + slot * 24 * u
+        const cy = r.y + 2
+        if (st === 'fixed') {
+          ctx.fillStyle = '#E9B824'
+          ctx.fill(new Path2D(sealPath(cx, cy, 11 * u, 3.6 * u)))
+        } else {
+          ctx.setLineDash([])
+          ctx.beginPath()
+          ctx.arc(cx, cy, 10 * u, 0, Math.PI * 2)
+          ctx.fillStyle = COLOR[f.severity]
+          ctx.fill()
+          ctx.fillStyle = '#fff'
+          ctx.font = `600 ${Math.round(11 * u)}px Geist Sans, sans-serif`
+          ctx.textAlign = 'center'
+          ctx.fillText(String(i + 1), cx, cy + 4 * u)
+        }
+      }
+    })
+  })
+  ctx.restore()
+  return c.toDataURL('image/jpeg', 0.86)
+}
+
+export async function buildReport(review: Review, source: Source, statuses: Record<string, Status>, setFindings: Finding[] = []) {
+  const all = [...setFindings, ...review.sheets.flatMap((s) => s.findings)]
+  const open = all.filter((f) => (statuses[f.id] ?? 'open') === 'open')
+  const fixed = all.filter((f) => statuses[f.id] === 'fixed').length
+  const date = new Date(review.createdAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })
+  const sections: string[] = []
+  if (setFindings.length) {
+    sections.push(`<section><h2>Plan set</h2><table><tbody>${setFindings.map((f) => `<tr><td class="n">•</td><td><b>${esc(f.title)}</b><div class="muted">${esc(f.code)} · ${esc(f.codeTitle)}${f.cityRef ? ` · ${esc(f.cityRef.name)}, ${esc(f.cityRef.section)}` : ''}</div><div class="fix">How to fix: ${esc(f.fix)}</div></td><td><span class="sev" style="color:${COLOR[f.severity]}">${LABEL[f.severity]}</span></td></tr>`).join('')}</tbody></table></section>`)
+  }
+  for (const s of review.sheets) {
+    if (!s.findings.length) continue
+    const img = await sheetImage(review, source, s.page, statuses)
+    const numbered = s.findings.filter((f) => f.regions.length)
+    const rows = s.findings
+      .map((f) => {
+        const i = numbered.indexOf(f)
+        const st = statuses[f.id] ?? 'open'
+        const stLabel = st === 'fixed' ? '<span class="ok">Fixed</span>' : st === 'dismissed' ? '<span class="muted">Not an issue</span>' : '<span class="muted">Open</span>'
+        return `<tr><td class="n" style="color:${COLOR[f.severity]}">${i >= 0 ? i + 1 : '•'}</td><td><b>${esc(f.title)}</b><div class="muted">${esc(f.code)} · ${esc(f.codeTitle)}${f.ai ? ' · Claude’s read of the drawing, to be confirmed' : ''}</div>${
+          f.measured ? `<div>On the plan: ${esc(f.measured)}</div>` : ''
+        }${f.required ? `<div>Required: ${esc(f.required)}</div>` : ''}<div class="fix">How to fix: ${esc(f.fix)}</div>${f.cityRef ? `<div class="muted">City checklist: ${esc(f.cityRef.name)}, ${esc(f.cityRef.section)}</div>` : ''}</td><td><span class="sev" style="color:${COLOR[f.severity]}">${LABEL[f.severity]}</span><br>${stLabel}</td></tr>`
+      })
+      .join('')
+    sections.push(
+      `<section><h2>Sheet ${esc(s.sheetNumber ?? String(s.page))}${s.sheetTitle ? ` · ${esc(s.sheetTitle)}` : ''}</h2><img src="${img}" alt="Sheet ${esc(
+        s.sheetNumber ?? String(s.page),
+      )} with findings marked"><table><thead><tr><th>#</th><th>Finding</th><th>Severity</th></tr></thead><tbody>${rows}</tbody></table></section>`,
+    )
+  }
+  const seal = sealPath(16, 16, 11.2, 3.3)
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pre-check report · ${esc(review.name)}</title>
+<style>body{font:15px/1.55 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;color:#14130F;background:#F6F3EC;margin:0}main{max-width:980px;margin:0 auto;padding:40px 24px;background:#fff}
+header{display:flex;align-items:center;gap:10px;border-bottom:1px solid #E6E0D3;padding-bottom:16px}h1{font-size:30px;letter-spacing:-.03em;margin:24px 0 4px}h2{font-size:19px;letter-spacing:-.02em;margin:36px 0 12px}
+.muted{color:#5E5A50;font-size:13px}.ok{color:#8A6410;font-weight:600;font-size:13px}.sev{font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.03em}.fix{margin-top:4px;color:#3D3A33}
+.counts{display:flex;gap:12px;margin:18px 0}.counts div{border:1px solid #E6E0D3;border-radius:10px;padding:8px 14px}.counts b{display:block;font-size:22px}
+img{width:100%;border:1px solid #E6E0D3;border-radius:6px}table{width:100%;border-collapse:collapse;margin-top:14px}th{text-align:left;font-size:12px;color:#5E5A50;border-bottom:1px solid #D1C9B7;padding:6px}td{vertical-align:top;border-bottom:1px solid #E6E0D3;padding:10px 6px}td.n{font-weight:700;width:28px}
+footer{margin-top:40px;color:#5E5A50;font-size:12.5px;border-top:1px solid #E6E0D3;padding-top:14px}@media print{body{background:#fff}main{padding:0}section{break-inside:avoid-page}}</style></head><body><main>
+<header><svg width="30" height="30" viewBox="0 0 32 32"><path d="${seal}" fill="#E9B824"/><circle cx="16" cy="16" r="6.4" fill="none" stroke="#14130F" stroke-width="1.7"/></svg><b style="font-size:17px;letter-spacing:-.02em"><i style="font-family:Georgia,serif;color:#8A6410;font-weight:400">The</i> Golden Permit</b></header>
+<h1>Pre-check report</h1><div class="muted">${esc(review.name)} · ${esc(review.jurisdiction)} · ${esc(date)} · ${esc(review.fileName)}</div>
+<div class="counts"><div><b style="color:#C2321F">${open.filter((f) => f.severity === 'critical').length}</b><span class="muted">Critical open</span></div><div><b style="color:#B04A12">${
+    open.filter((f) => f.severity === 'major').length
+  }</b><span class="muted">Major open</span></div><div><b>${open.filter((f) => f.severity === 'minor').length}</b><span class="muted">Minor open</span></div><div><b style="color:#8A6410">${fixed}</b><span class="muted">Fixed</span></div></div>
+${sections.join('') || '<p>No likely corrections were found on the sheets that could be read.</p>'}
+<footer>Checked against the 2025 California Residential Code${review.jurisdiction === 'City of San José, CA' ? ' and the City of San José plan-set instructions' : ''}. A pre-check to help submit clean plans; the building department makes the final determination.</footer></main></body></html>`
+}
+
+type DL = { save: (r: { filename: string; data: string }) => Promise<unknown> }
+
+export async function saveFile(filename: string, data: string): Promise<'saved' | 'declined' | 'unavailable'> {
+  const claude = (window as unknown as { claude?: { use: (n: string) => Promise<DL | null> } }).claude
+  if (claude?.use) {
+    const dl = await claude.use('downloads')
+    if (!dl) return 'unavailable'
+    try {
+      await dl.save({ filename, data })
+      return 'saved'
+    } catch (e) {
+      const code = (e as { code?: string })?.code
+      return code === 'declined' ? 'declined' : 'unavailable'
+    }
+  }
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(new Blob([data], { type: 'text/html' }))
+  a.download = filename
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000)
+  return 'saved'
+}

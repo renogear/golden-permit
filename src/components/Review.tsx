@@ -1,0 +1,698 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { Finding, ProjectKind, Review, Severity, Status } from '../lib/types'
+import type { Source } from '../lib/pdf'
+import SheetViewer from './SheetViewer'
+import { buildReport, saveFile } from '../lib/report'
+import { applyJurisdiction, JURISDICTIONS, PROJECT_KINDS, type Jurisdiction } from '../lib/city'
+import { compare, SAMPLE_COMMENTS } from '../lib/compare'
+import { ArrowLeft, Brand, PrintIcon, SealIcon } from './ui'
+import { findingKey, moveReview, patchReview, platform, type SavedDoc, type SavedRef } from '../lib/store'
+import { claudeReview, visionAvailable } from '../lib/vision'
+import type { DocSnap } from '../lib/platform'
+
+export type Prior = { n: number; items: Record<string, [string, Severity]> }
+type Saved = { ref: SavedRef; doc: SavedDoc }
+
+const SEV_LABEL: Record<Severity, string> = { critical: 'Critical', major: 'Major', minor: 'Minor' }
+
+function load<T>(key: string, fallback: T): T {
+  try {
+    const v = localStorage.getItem(key)
+    return v ? (JSON.parse(v) as T) : fallback
+  } catch {
+    return fallback
+  }
+}
+function save(key: string, v: unknown) {
+  try {
+    localStorage.setItem(key, JSON.stringify(v))
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+type Props = {
+  review: Review
+  source: Source
+  saved?: Saved
+  prior?: Prior
+  initialFlash?: string
+  initialStatuses?: Record<string, Status>
+  onHome: () => void
+  onRevision: (file: File, current: { findings: Finding[]; statuses: Record<string, Status>; juris: string; kind: ProjectKind }) => void
+  onSavedChange: (saved: Saved) => void
+}
+
+const asJuris = (j: string): Jurisdiction => ((JURISDICTIONS as readonly string[]).includes(j) ? (j as Jurisdiction) : 'California')
+
+export default function ReviewView({ review, source, saved, prior, initialFlash, initialStatuses, onHome, onRevision, onSavedChange }: Props) {
+  const [statuses, setStatuses] = useState<Record<string, Status>>(() => saved?.doc.statuses ?? initialStatuses ?? load(`gp:status:${review.id}`, {}))
+  const [juris, setJuris] = useState<Jurisdiction>(() => asJuris(saved?.doc.jurisdiction ?? load(`gp:juris:${review.id}`, review.jurisdiction)))
+  const [kind, setKind] = useState<ProjectKind>(() => saved?.doc.projectKind ?? load(`gp:kind:${review.id}`, review.projectKind))
+  const [comments, setComments] = useState<string>(() => saved?.doc.comments ?? load(`gp:comments:${review.id}`, ''))
+  const [ai, setAi] = useState<Record<string, Finding[]>>(() => saved?.doc.ai ?? {})
+  const [aiState, setAiState] = useState<{ page: number; busy: boolean; error?: string } | null>(null)
+  const [canAsk, setCanAsk] = useState(false)
+  const [sharing, setSharing] = useState(false)
+  const reviseInput = useRef<HTMLInputElement>(null)
+  const lastLocal = useRef(0)
+  const hydrated = useRef(false)
+  const [tab, setTab] = useState<'findings' | 'city'>('findings')
+  const [activeId, setActiveId] = useState<string | null>(null)
+  const [toast, setToast] = useState<string | null>(null)
+  const [exporting, setExporting] = useState(false)
+
+  useEffect(() => save(`gp:status:${review.id}`, statuses), [statuses, review.id])
+  useEffect(() => save(`gp:juris:${review.id}`, juris), [juris, review.id])
+  useEffect(() => save(`gp:kind:${review.id}`, kind), [kind, review.id])
+  useEffect(() => save(`gp:comments:${review.id}`, comments), [comments, review.id])
+
+  const withAi = useMemo(() => review.sheets.map((s) => (ai[String(s.page)]?.length ? { ...s, findings: [...s.findings, ...ai[String(s.page)]] } : s)), [review.sheets, ai])
+  const derived = useMemo(() => applyJurisdiction(withAi, juris, kind), [withAi, juris, kind])
+  const view: Review = useMemo(() => ({ ...review, sheets: derived.sheets, jurisdiction: juris, projectKind: kind }), [review, derived, juris, kind])
+
+  const [page, setPage] = useState(() => [...review.sheets].sort((a, b) => b.findings.length - a.findings.length)[0]?.page ?? 1)
+  const sheet = derived.sheets.find((s) => s.page === page) ?? derived.sheets[0]
+  const numbers = useMemo(() => new Map(sheet.findings.filter((f) => f.regions.length).map((f, i) => [f.id, i + 1])), [sheet])
+  const allFindings = useMemo(() => [...derived.setFindings, ...derived.sheets.flatMap((s) => s.findings)], [derived])
+
+  // After the clouds draw in, fly to the most serious open item
+  useEffect(() => {
+    const st = statuses
+    const first = sheet.findings.find((f) => f.regions.length && (st[f.id] ?? 'open') === 'open')
+    if (!first) return
+    const t = window.setTimeout(() => setActiveId(first.id), 1500)
+    return () => window.clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sheet.page, review.id])
+
+  const flash = (msg: string) => {
+    setToast(msg)
+    window.setTimeout(() => setToast(null), 2600)
+  }
+
+  useEffect(() => {
+    if (initialFlash) flash(initialFlash)
+    void visionAvailable().then(setCanAsk)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // Saved reviews: write changes (coalesced), and take in teammates' changes live
+  const savedPath = saved?.ref.path
+  useEffect(() => {
+    if (!saved) return
+    if (!hydrated.current) {
+      hydrated.current = true
+      return
+    }
+    lastLocal.current = Date.now()
+    const t = window.setTimeout(() => {
+      const fs = [...derived.setFindings, ...derived.sheets.flatMap((s) => s.findings)].filter((f) => !f.ai)
+      const open = fs.filter((f) => (statuses[f.id] ?? 'open') === 'open').length
+      void patchReview(saved.ref, { statuses, comments, jurisdiction: juris, projectKind: kind, ai, open, total: fs.length })
+      onSavedChange({ ref: saved.ref, doc: { ...saved.doc, statuses, comments, jurisdiction: juris, projectKind: kind, ai, open, total: fs.length } })
+    }, 700)
+    return () => window.clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [statuses, comments, juris, kind, ai, savedPath])
+
+  useEffect(() => {
+    if (!savedPath) return
+    let unsub: (() => void) | undefined
+    let stop = false
+    void platform().then((ctx) => {
+      if (!ctx || stop) return
+      unsub = ctx.db.doc(savedPath).onSnapshot(
+        (snap: DocSnap) => {
+          const d = snap.data() as SavedDoc | undefined
+          if (!d || Date.now() - lastLocal.current < 4000) return
+          if ((snap.metadata as { hasPendingWrites?: boolean }).hasPendingWrites) return
+          setStatuses((cur) => (JSON.stringify(cur) === JSON.stringify(d.statuses ?? {}) ? cur : (d.statuses ?? {})))
+          setComments((cur) => (cur === (d.comments ?? '') ? cur : (d.comments ?? '')))
+          setAi((cur) => (JSON.stringify(cur) === JSON.stringify(d.ai ?? {}) ? cur : (d.ai ?? {})))
+        },
+        () => {},
+      )
+    })
+    return () => {
+      stop = true
+      unsub?.()
+    }
+  }, [savedPath])
+
+  async function toggleShare() {
+    if (!saved) return
+    setSharing(true)
+    try {
+      const to = saved.ref.scope === 'team' ? 'private' : 'team'
+      const doc = { ...saved.doc, statuses, comments, jurisdiction: juris, projectKind: kind, ai, scope: to } as SavedDoc
+      const ref = await moveReview(saved.ref, doc, to)
+      onSavedChange({ ref, doc })
+      flash(to === 'team' ? 'Shared with everyone on this app' : 'Moved to your private reviews')
+    } catch (e) {
+      flash(e instanceof Error ? e.message : 'That change could not be saved.')
+    } finally {
+      setSharing(false)
+    }
+  }
+
+  async function askClaude() {
+    if (aiState?.busy) return
+    setAiState({ page: sheet.page, busy: true })
+    try {
+      const found = await claudeReview(sheet, source, sheet.findings.filter((f) => !f.ai), juris)
+      setAi((prev) => ({ ...prev, [String(sheet.page)]: found }))
+      setAiState({ page: sheet.page, busy: false })
+      flash(found.length ? `Claude flagged ${found.length} more item${found.length > 1 ? 's' : ''}` : 'Claude found nothing more on this sheet')
+    } catch (e) {
+      const code = (e as { code?: string })?.code
+      if (code === 'not_granted') setCanAsk(false)
+      setAiState({
+        page: sheet.page,
+        busy: false,
+        error: code === 'rate_limited' ? 'Too many requests right now. Try again in a minute.' : code === 'not_granted' ? 'Claude wasn’t allowed to read this sheet.' : 'Claude couldn’t finish reading this sheet. Try again.',
+      })
+    }
+  }
+
+  async function exportReport() {
+    setExporting(true)
+    try {
+      const html = await buildReport(view, source, statuses, derived.setFindings)
+      const safe = review.name.replace(/[^A-Za-z0-9 _-]+/g, '').trim().replace(/\s+/g, '-') || 'plan'
+      const res = await saveFile(`Golden-Permit-report-${safe}.html`, html)
+      if (res === 'saved') flash('Report saved')
+      else if (res === 'unavailable') flash('Saving files isn’t available here')
+    } finally {
+      setExporting(false)
+    }
+  }
+
+  const setStatus = (f: Finding, s: Status) => {
+    const was = statuses[f.id] ?? 'open'
+    setStatuses((prev) => ({ ...prev, [f.id]: prev[f.id] === s ? 'open' : s }))
+    if (s === 'fixed' && was !== 'fixed') {
+      flash(`Sealed: ${f.title}`)
+      const next = sheet.findings.find((x) => x.id !== f.id && x.regions.length && (statuses[x.id] ?? 'open') === 'open')
+      window.setTimeout(() => setActiveId(next ? next.id : null), 700)
+    }
+  }
+
+  const open = allFindings.filter((f) => (statuses[f.id] ?? 'open') === 'open')
+  const counts = (sev: Severity) => open.filter((f) => f.severity === sev).length
+  const total = allFindings.length
+  const cleared = allFindings.filter((f) => statuses[f.id] && statuses[f.id] !== 'open').length
+  const unreadable = derived.sheets.every((s) => !s.readable)
+  const tooSmall = derived.sheets.some((s) => s.tooSmall)
+
+  const verdict = unreadable
+    ? tooSmall
+      ? 'We couldn’t read the rooms on this image'
+      : 'This sheet couldn’t be read yet'
+    : total === 0
+      ? 'No likely corrections found'
+      : open.length === 0
+        ? 'Every item is cleared'
+        : `${open.length} item${open.length > 1 ? 's' : ''} a plan reviewer would likely send back`
+
+  const groups: Severity[] = ['critical', 'major', 'minor']
+  const diff = useMemo(() => {
+    if (!prior) return null
+    const nowKeys = new Set(allFindings.filter((f) => !f.ai).map(findingKey))
+    const cleared = Object.entries(prior.items).filter(([k]) => !nowKeys.has(k))
+    const still = allFindings.filter((f) => !f.ai && prior.items[findingKey(f)])
+    const fresh = allFindings.filter((f) => !f.ai && !prior.items[findingKey(f)])
+    return { cleared, still, fresh, n: prior.n }
+  }, [prior, allFindings])
+  const roundTag = (f: Finding): 'new' | 'still' | undefined => (!diff || f.ai ? undefined : prior!.items[findingKey(f)] ? 'still' : 'new')
+  const roundNo = saved ? saved.doc.rounds.length : prior ? prior.n + 1 : 1
+  const matches = useMemo(() => (comments.trim() ? compare(comments, allFindings) : []), [comments, allFindings])
+  const caught = matches.filter((m) => m.findings.length).length
+
+  const card = (f: Finding) => (
+    <FindingCard
+      key={f.id}
+      f={f}
+      n={numbers.get(f.id) ?? 0}
+      status={statuses[f.id] ?? 'open'}
+      active={activeId === f.id}
+      onToggle={() => setActiveId(activeId === f.id ? null : f.id)}
+      onStatus={(s) => setStatus(f, s)}
+      round={roundTag(f)}
+    />
+  )
+
+  return (
+    <div className="review">
+      <header className="rbar no-print">
+        <button className="btn btn-quiet" onClick={onHome} aria-label="Back to home">
+          <ArrowLeft />
+          <span className="hide-sm">Home</span>
+        </button>
+        <span className="sep" />
+        <span className="sheet-tag">{sheet.sheetNumber ?? `P${sheet.page}`}</span>
+        <div className="rtitle">
+          <h1>{review.name}</h1>
+          <div className="meta">
+            <span>{juris}</span>
+            {sheet.sheetTitle ? <span>· {sheet.sheetTitle}</span> : null}
+            {review.demo ? <span className="chip">Demo plan</span> : null}
+          </div>
+        </div>
+        <div className="spacer" />
+        {derived.sheets.length > 1 ? (
+          <select
+            className="sheet-select"
+            value={page}
+            onChange={(e) => {
+              setActiveId(null)
+              setPage(Number(e.target.value))
+            }}
+            aria-label="Sheet"
+          >
+            {derived.sheets.map((s) => (
+              <option key={s.page} value={s.page}>
+                {s.sheetNumber ? `${s.sheetNumber} · ` : `Page ${s.page} · `}
+                {s.findings.length} item{s.findings.length === 1 ? '' : 's'}
+              </option>
+            ))}
+          </select>
+        ) : null}
+        {saved ? (
+          <span className="savechip hide-sm" title={saved.ref.scope === 'team' ? 'Everyone this app is shared with can open this review' : 'Only you can see this review in your list'}>
+            <i className={saved.ref.scope} />
+            {saved.ref.scope === 'team' ? 'Team' : 'Private'}
+            {roundNo > 1 ? ` · Round ${roundNo}` : ''}
+            <button className="linkish" onClick={toggleShare} disabled={sharing}>
+              {sharing ? '…' : saved.ref.scope === 'team' ? 'Make private' : 'Share with team'}
+            </button>
+          </span>
+        ) : null}
+        <input
+          ref={reviseInput}
+          type="file"
+          accept="application/pdf,image/png,image/jpeg,image/webp"
+          hidden
+          onChange={(e) => {
+            const f = e.target.files?.[0]
+            e.target.value = ''
+            if (f) onRevision(f, { findings: allFindings, statuses, juris, kind })
+          }}
+        />
+        <button className="btn btn-ghost btn-sm" onClick={() => reviseInput.current?.click()} title="Upload the corrected plan set and see what was cleared">
+          <span className="hide-sm">Upload revised set</span>
+          <span className="show-sm">Revise</span>
+        </button>
+        <button className="btn btn-primary btn-sm" onClick={exportReport} disabled={exporting}>
+          <PrintIcon />
+          <span className="hide-sm">{exporting ? 'Preparing…' : 'Export report'}</span>
+        </button>
+        <span className="hide-sm" style={{ marginLeft: 4 }}>
+          <Brand onClick={onHome} />
+        </span>
+      </header>
+
+      <div className="rmain no-print">
+        <SheetViewer
+          sheet={sheet}
+          source={source}
+          findings={sheet.readable ? sheet.findings.filter((f) => f.regions.length) : []}
+          numbers={numbers}
+          statuses={statuses}
+          activeId={activeId}
+          onSelect={(id) => {
+            setTab('findings')
+            setActiveId(id === activeId ? null : id)
+          }}
+        />
+
+        <aside className="panel" aria-label="Review">
+          <div className="panel-head">
+            <h2 className="verdict-h">{verdict}</h2>
+            <div className="scope">
+              <label>
+                <span className="sr-only">Permitting authority</span>
+                <select value={juris} onChange={(e) => setJuris(e.target.value as Jurisdiction)}>
+                  {JURISDICTIONS.map((j) => (
+                    <option key={j} value={j}>
+                      {j === 'California' ? 'California (state code)' : j}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                <span className="sr-only">Project type</span>
+                <select value={kind} onChange={(e) => setKind(e.target.value as ProjectKind)}>
+                  {PROJECT_KINDS.map((k) => (
+                    <option key={k.id} value={k.id}>
+                      {k.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            {unreadable ? null : (
+              <>
+                <div className="sevcounts">
+                  {groups.map((g) => (
+                    <div key={g} className={`sevcount ${g}`}>
+                      <b>{counts(g)}</b>
+                      <span>{SEV_LABEL[g]}</span>
+                    </div>
+                  ))}
+                </div>
+                {total ? (
+                  <div className="cleared">
+                    <div className="cleared-row">
+                      <span>Cleared before submittal</span>
+                      <b>
+                        {cleared} of {total}
+                      </b>
+                    </div>
+                    <div className="cleared-bar">
+                      <i style={{ width: `${(cleared / total) * 100}%` }} />
+                    </div>
+                  </div>
+                ) : null}
+              </>
+            )}
+            <div className="tabs" role="tablist">
+              <button role="tab" aria-selected={tab === 'findings'} onClick={() => setTab('findings')}>
+                Findings
+              </button>
+              <button role="tab" aria-selected={tab === 'city'} onClick={() => setTab('city')}>
+                Compare with city comments
+                {matches.length ? (
+                  <span className="tab-badge">
+                    {caught}/{matches.length}
+                  </span>
+                ) : null}
+              </button>
+            </div>
+          </div>
+
+          <div className="panel-body">
+            {tab === 'findings' ? (
+              <>
+                {diff ? (
+                  <div className="rounds">
+                    <div className="rounds-h">
+                      Round {roundNo} vs round {diff.n}
+                    </div>
+                    <div className="rounds-n">
+                      <span className="r-cleared">
+                        <b>{diff.cleared.length}</b> cleared
+                      </span>
+                      <span className="r-still">
+                        <b>{diff.still.length}</b> still flagged
+                      </span>
+                      <span className="r-new">
+                        <b>{diff.fresh.length}</b> new
+                      </span>
+                    </div>
+                    {diff.cleared.length ? (
+                      <details>
+                        <summary>What the revision cleared</summary>
+                        <ul>
+                          {diff.cleared.map(([k, [t]]) => (
+                            <li key={k}>
+                              <SealIconInline /> {t}
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    ) : null}
+                  </div>
+                ) : null}
+                {unreadable ? (
+                  <div className="empty">
+                    <b>{tooSmall ? 'No room labels or dimensions could be read. The image is probably too low-resolution, or it isn’t a floor plan.' : 'We couldn’t read text from this sheet.'}</b>
+                    <p>
+                      {tooSmall
+                        ? 'Upload a sharper image (a full-screen screenshot or a scan at 200 dpi or more), or the PDF exported from CAD.'
+                        : 'Upload the PDF exported from your CAD software, or a sharper image.'}
+                    </p>
+                  </div>
+                ) : null}
+
+                {derived.setFindings.length ? (
+                  <section>
+                    <div className="group-h">
+                      <span>Plan set</span>
+                      <span>{derived.setFindings.length}</span>
+                    </div>
+                    {derived.setFindings.map(card)}
+                  </section>
+                ) : null}
+
+                {groups.map((g) => {
+                  const list = sheet.findings.filter((f) => f.severity === g)
+                  if (!list.length) return null
+                  return (
+                    <section key={g}>
+                      <div className="group-h">
+                        <span className={`sev sev-${g}`}>{SEV_LABEL[g]}</span>
+                        <span>{list.length}</span>
+                      </div>
+                      {list.map(card)}
+                    </section>
+                  )
+                })}
+
+                {sheet.readable && sheet.findings.length === 0 ? (
+                  <div className="empty">
+                    <b>Nothing on this sheet that reviewers commonly send back.</b>
+                  </div>
+                ) : null}
+
+                {derived.setNote && !unreadable ? <p className="note">{derived.setNote}</p> : null}
+
+                {canAsk && !unreadable ? (
+                  <div className="ask">
+                    <div>
+                      <b>Second look by Claude</b>
+                      <span>
+                        {ai[String(sheet.page)]
+                          ? `Read this sheet: ${ai[String(sheet.page)].length} item${ai[String(sheet.page)].length === 1 ? '' : 's'} added, marked “Claude’s read”. Check them before relying on them.`
+                          : 'Reads the drawing itself for what text rules can’t see: door swings, stairs, missing symbols, notes that contradict the dimensions.'}
+                      </span>
+                      {aiState?.error && aiState.page === sheet.page ? <span className="ask-err">{aiState.error}</span> : null}
+                    </div>
+                    <button className="btn btn-sm btn-dark" onClick={askClaude} disabled={!!aiState?.busy}>
+                      {aiState?.busy ? 'Reading the sheet…' : ai[String(sheet.page)] ? 'Read again' : 'Ask Claude'}
+                    </button>
+                  </div>
+                ) : null}
+
+                {sheet.passed.length + derived.setPassed.length ? (
+                  <div className="passed">
+                    <details>
+                      <summary>
+                        <SealIconInline /> {sheet.passed.length + derived.setPassed.length} checks passed
+                      </summary>
+                      <ul>
+                        {[...derived.setPassed, ...sheet.passed].map((p) => (
+                          <li key={p.id}>
+                            <span>{p.title}</span>
+                            <span>{p.detail}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  </div>
+                ) : null}
+                <p className="footnote">
+                  Checked against the 2025 California Residential Code
+                  {juris === 'City of San José, CA' ? ' and the City of San José’s plan-set instructions' : ''}. A pre-check to help you submit clean plans; the
+                  building department makes the final determination.
+                </p>
+              </>
+            ) : (
+              <div className="city">
+                <p className="city-intro">
+                  Paste the comments from a city correction letter for this plan. Each comment is matched to what The Golden Permit found, so you can see what it
+                  would have caught before submittal.
+                </p>
+                <textarea
+                  value={comments}
+                  onChange={(e) => setComments(e.target.value)}
+                  rows={6}
+                  placeholder={'1. Show smoke alarm locations in each bedroom.\n2. Provide the designer’s signature on each sheet.'}
+                  aria-label="City correction comments"
+                />
+                <div className="factions">
+                  {!comments.trim() ? (
+                    <button className="btn btn-sm btn-ghost" onClick={() => setComments(SAMPLE_COMMENTS)}>
+                      Try sample comments
+                    </button>
+                  ) : (
+                    <button className="btn btn-sm btn-ghost" onClick={() => setComments('')}>
+                      Clear
+                    </button>
+                  )}
+                </div>
+                {comments === SAMPLE_COMMENTS ? <p className="note" style={{ margin: '8px 0 0', padding: 0 }}>Sample comments, written for this demo plan.</p> : null}
+                {matches.length ? (
+                  <>
+                    <div className="caught">
+                      <span>
+                        <b>
+                          {caught} of {matches.length}
+                        </b>{' '}
+                        city comments caught before submittal
+                      </span>
+                      <div className="cleared-bar">
+                        <i style={{ width: `${(caught / matches.length) * 100}%` }} />
+                      </div>
+                    </div>
+                    <ol className="matches">
+                      {matches.map((m, i) => (
+                        <li key={i} className={m.findings.length ? 'hit' : 'miss'}>
+                          <span className="mark">{m.findings.length ? <SealIcon /> : '–'}</span>
+                          <div>
+                            <div className="c">{m.comment}</div>
+                            {m.findings.length ? (
+                              <div className="by">
+                                Caught by{' '}
+                                {m.findings.slice(0, 3).map((f, k) => (
+                                  <button
+                                    key={f.id}
+                                    className="linkish"
+                                    onClick={() => {
+                                      setTab('findings')
+                                      if (f.page && f.page !== page) setPage(f.page)
+                                      setActiveId(f.id)
+                                    }}
+                                  >
+                                    {k ? ', ' : ''}
+                                    {f.title}
+                                  </button>
+                                ))}
+                              </div>
+                            ) : (
+                              <div className="by">
+                                Not caught. {m.topics.length ? 'This topic isn’t checked on these sheets yet.' : 'Outside what The Golden Permit checks today.'}
+                              </div>
+                            )}
+                          </div>
+                        </li>
+                      ))}
+                    </ol>
+                  </>
+                ) : null}
+              </div>
+            )}
+          </div>
+        </aside>
+      </div>
+
+      {toast ? (
+        <div className="toast no-print" role="status">
+          <span style={{ width: 20, height: 20, display: 'inline-flex' }}>
+            <SealIcon />
+          </span>
+          {toast}
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+function SealIconInline() {
+  return (
+    <span style={{ width: 18, height: 18, display: 'inline-flex' }}>
+      <SealIcon />
+    </span>
+  )
+}
+
+function FindingCard({
+  f,
+  n,
+  status,
+  active,
+  onToggle,
+  onStatus,
+  round,
+}: {
+  f: Finding
+  n: number
+  status: Status
+  active: boolean
+  onToggle: () => void
+  onStatus: (s: Status) => void
+  round?: 'new' | 'still'
+}) {
+  return (
+    <div
+      className={`fcard ${f.severity}${active ? ' active' : ''}${status === 'fixed' ? ' is-fixed' : ''}${status === 'dismissed' ? ' is-dismissed' : ''}`}
+      id={`f-${f.id}`}
+    >
+      <button className="frow" onClick={onToggle} aria-expanded={active}>
+        {status === 'fixed' ? (
+          <span style={{ width: 26, height: 26, display: 'inline-flex', flex: 'none' }}>
+            <SealIcon />
+          </span>
+        ) : (
+          <span className={`fnum ${f.severity}`}>{f.regions.length ? n : '•'}</span>
+        )}
+        <span style={{ minWidth: 0 }}>
+          <span className="ftitle">{f.title}</span>
+          <span className="fmeta">
+            <span className="code-chip">
+              <b>{f.code}</b>
+              {f.codeTitle}
+            </span>
+            {f.ai ? <span className="ai-tag">Claude’s read</span> : null}
+            {round === 'new' ? <span className="round-tag new">New this round</span> : round === 'still' ? <span className="round-tag still">Still open</span> : null}
+            {!f.regions.length ? <span className="dismissed-tag">{f.page === 0 ? 'Plan set' : 'Whole sheet'}</span> : null}
+            {status === 'fixed' ? <span className="sealed">Fixed</span> : status === 'dismissed' ? <span className="dismissed-tag">Not an issue</span> : null}
+          </span>
+        </span>
+      </button>
+      {active ? (
+        <div className="fdetail">
+          {f.measured || f.required ? (
+            <dl className="mtable">
+              {f.measured ? (
+                <>
+                  <dt>{f.ai ? 'Seen' : 'On the plan'}</dt>
+                  <dd className={status === 'open' && f.severity === 'critical' ? 'bad' : ''}>{f.measured}</dd>
+                </>
+              ) : null}
+              {f.required ? (
+                <>
+                  <dt>Required</dt>
+                  <dd>{f.required}</dd>
+                </>
+              ) : null}
+            </dl>
+          ) : null}
+          <p>{f.why}</p>
+          {f.ai ? <p className="ai-note">Found by Claude reading the drawing, not by a measured rule. Confirm it on the sheet before acting on it.</p> : null}
+          <div className="fix">
+            <b>How to fix</b>
+            {f.fix}
+          </div>
+          {f.cityRef ? (
+            <p className="cityref">
+              City checklist:{' '}
+              <a href={f.cityRef.url} target="_blank" rel="noopener noreferrer">
+                {f.cityRef.name}
+              </a>
+              , {f.cityRef.section}
+            </p>
+          ) : null}
+          <div className="factions">
+            <button className={`btn btn-sm ${status === 'fixed' ? 'btn-ghost' : 'btn-gold'}`} onClick={() => onStatus('fixed')}>
+              {status === 'fixed' ? 'Reopen' : 'Mark fixed'}
+            </button>
+            <button className="btn btn-sm btn-ghost" onClick={() => onStatus('dismissed')}>
+              {status === 'dismissed' ? 'Reopen' : 'Not an issue'}
+            </button>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  )
+}
