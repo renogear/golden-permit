@@ -1,0 +1,129 @@
+<template>
+  <style>
+    @font-face { font-family: 'Geist'; font-weight: 400; src: url('assets/fonts/geist-sans-latin-400-normal.woff2') format('woff2'); }
+    @font-face { font-family: 'Geist'; font-weight: 500; src: url('assets/fonts/geist-sans-latin-500-normal.woff2') format('woff2'); }
+    @font-face { font-family: 'Geist'; font-weight: 600; src: url('assets/fonts/geist-sans-latin-600-normal.woff2') format('woff2'); }
+    @font-face { font-family: 'Instrument Serif'; font-style: italic; font-weight: 400; src: url('assets/fonts/instrument-serif-latin-400-italic.woff2') format('woff2'); }
+    #root { position: absolute; inset: 0; overflow: hidden; font-family: 'Geist', sans-serif; }
+    #op-ground { position: absolute; inset: 0; background: #F6F3EC; }
+    #op-sheet { position: absolute; left: 0; top: 0; width: 1224px; height: 792px; transform-origin: 0 0; }
+    #op-plan { position: absolute; left: 0; top: 0; width: 1224px; height: 792px; }
+    #op-clouds { position: absolute; left: 0; top: 0; width: 1224px; height: 792px; overflow: visible; }
+    .op-cloud { fill: none; stroke: #C2321F; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: butt; }
+    .op-stamp { position: absolute; color: #C2321F; border: 6px double #C2321F; border-radius: 10px; padding: 14px 30px; font-weight: 600; letter-spacing: 0.06em; white-space: nowrap; mix-blend-mode: multiply; }
+    #op-stamp1 { left: 930px; top: 300px; font-size: 60px; }
+    #op-stamp2 { left: 1160px; top: 480px; font-size: 54px; }
+    #op-lock { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #op-seal { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+    #op-word { position: absolute; left: 1010px; top: 468px; font-size: 104px; font-weight: 600; letter-spacing: -0.04em; color: #14130F; white-space: nowrap; line-height: 1.1; }
+    #op-word .the { font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400; color: #8A6410; margin-right: 14px; letter-spacing: -0.01em; }
+    #op-sub { position: absolute; left: 1014px; top: 600px; font-size: 44px; font-weight: 500; letter-spacing: -0.02em; color: #5E5A50; white-space: nowrap; }
+  </style>
+  <div id="root" data-composition-id="opening" data-width="1920" data-height="1080">
+    <div id="op-ground"></div>
+    <div id="op-sheet">
+      <img id="op-plan" src="assets/img/plan.png" alt="Floor plan" />
+      <svg id="op-clouds" viewBox="0 0 1224 792">
+        <path id="op-c-bed2" class="op-cloud" pathLength="1" d="" />
+        <path id="op-c-hall" class="op-cloud" pathLength="1" d="" opacity="0" />
+        <path id="op-c-bed1" class="op-cloud" pathLength="1" d="" opacity="0" />
+        <path id="op-c-bath" class="op-cloud" pathLength="1" d="" opacity="0" />
+        <path id="op-c-win" class="op-cloud" pathLength="1" d="" opacity="0" />
+      </svg>
+    </div>
+    <div id="op-stamp1" class="op-stamp">CORRECTIONS REQUIRED</div>
+    <div id="op-stamp2" class="op-stamp">ROUND 2</div>
+    <div id="op-lock" data-layout-allow-overflow>
+      <svg id="op-seal" viewBox="0 0 1920 1080">
+        <path id="op-seal-fill" d="" fill="#E9B824" />
+        <circle id="op-seal-ring" cx="0" cy="0" r="0" fill="none" stroke="#14130F" pathLength="1" />
+      </svg>
+      <div id="op-word"><span class="the">The</span>Golden Permit</div>
+      <div id="op-sub">before you submit</div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      function cloudPath(r, step) {
+        var s = step || Math.max(9, Math.min(36, Math.min(r.w, r.h) / 5));
+        var pts = [];
+        function edge(x0, y0, x1, y1) {
+          var len = Math.hypot(x1 - x0, y1 - y0), n = Math.max(2, Math.round(len / s));
+          for (var i = 0; i < n; i++) pts.push([x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n]);
+        }
+        edge(r.x, r.y, r.x + r.w, r.y); edge(r.x + r.w, r.y, r.x + r.w, r.y + r.h);
+        edge(r.x + r.w, r.y + r.h, r.x, r.y + r.h); edge(r.x, r.y + r.h, r.x, r.y);
+        var d = 'M' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1);
+        for (var i = 1; i <= pts.length; i++) {
+          var p = pts[i - 1], q = pts[i % pts.length], rad = (Math.hypot(q[0] - p[0], q[1] - p[1]) / 2) * 1.12;
+          d += 'A' + rad.toFixed(1) + ' ' + rad.toFixed(1) + ' 0 0 1 ' + q[0].toFixed(1) + ' ' + q[1].toFixed(1);
+        }
+        return d + 'Z';
+      }
+      function sealPath(cx, cy, R, bump, n) {
+        n = n || 12; var pts = [];
+        for (var k = 0; k < n; k++) { var a = (2 * Math.PI * k) / n - Math.PI / 2; pts.push([cx + R * Math.cos(a), cy + R * Math.sin(a)]); }
+        var d = 'M' + pts[0][0].toFixed(2) + ' ' + pts[0][1].toFixed(2);
+        for (var k2 = 1; k2 <= n; k2++) { var q = pts[k2 % n]; d += 'A' + bump + ' ' + bump + ' 0 0 1 ' + q[0].toFixed(2) + ' ' + q[1].toFixed(2); }
+        return d + 'Z';
+      }
+      var BED2 = { x: 403, y: 459, w: 173, h: 147 };
+      document.getElementById('op-c-bed2').setAttribute('d', cloudPath(BED2, 24));
+      document.getElementById('op-c-hall').setAttribute('d', cloudPath({ x: 404, y: 396, w: 296, h: 64 }, 20));
+      document.getElementById('op-c-bed1').setAttribute('d', cloudPath({ x: 114, y: 396, w: 228, h: 210 }, 26));
+      document.getElementById('op-c-bath').setAttribute('d', cloudPath({ x: 583, y: 296, w: 118, h: 106 }, 20));
+      document.getElementById('op-c-win').setAttribute('d', cloudPath({ x: 472, y: 610, w: 32, h: 28 }, 9));
+
+      // The logo: seal centred at (SX, SY), radius R; ring is 6.4/11.2 of R (the app's own proportions)
+      var SX = 780, SY = 540, R = 168, BUMP = R * 3.3 / 11.2;
+      document.getElementById('op-seal-fill').setAttribute('d', sealPath(SX, SY, R, BUMP.toFixed(2)));
+      var ring = document.getElementById('op-seal-ring');
+      ring.setAttribute('cx', SX); ring.setAttribute('cy', SY); ring.setAttribute('r', (R * 6.4 / 11.2).toFixed(1));
+      ring.setAttribute('stroke-width', (R * 1.7 / 11.2).toFixed(1));
+
+      var tl = gsap.timeline({ paused: true });
+      // Camera on the sheet: screen = pt * s + offset
+      function cam(cx, cy, s) { return { x: 960 - cx * s, y: 540 - cy * s, scale: s }; }
+      tl.fromTo('#op-sheet', cam(440, 470, 2.25), Object.assign(cam(470, 500, 2.42), { duration: 4.6, ease: 'none' }), 0);
+
+      // "draws a cloud" (2.04): Bedroom 2
+      tl.fromTo('#op-c-bed2', { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.75, ease: 'power2.out' }, 1.72);
+      // "every problem" (2.90): the rest, staggered
+      ['#op-c-hall', '#op-c-bed1', '#op-c-bath', '#op-c-win'].forEach(function (id, i) {
+        tl.set(id, { opacity: 1 }, 2.86 + i * 0.16);
+        tl.fromTo(id, { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.5, ease: 'power2.out' }, 2.86 + i * 0.16);
+      });
+      // Pull back to show the sheet for the stamps
+      tl.to('#op-sheet', Object.assign(cam(560, 470, 1.62), { duration: 0.9, ease: 'power2.inOut' }), 4.75);
+      // "sends the set back" (6.24): stamp
+      tl.fromTo('#op-stamp1', { opacity: 0, scale: 1.9, rotation: -8 }, { opacity: 0.92, scale: 1, rotation: -8, duration: 0.16, ease: 'power4.in' }, 6.1);
+      tl.fromTo('#op-sheet', { y: cam(560, 470, 1.62).y }, { y: cam(560, 470, 1.62).y + 6, duration: 0.05, yoyo: true, repeat: 1, ease: 'power1.inOut' }, 6.26);
+      // "another round" (7.50)
+      tl.fromTo('#op-stamp2', { opacity: 0, scale: 1.9, rotation: 6 }, { opacity: 0.92, scale: 1, rotation: 6, duration: 0.16, ease: 'power4.in' }, 7.36);
+
+      // Reveal: everything but Bedroom 2's cloud clears; the cloud is carried to centre
+      tl.to(['#op-stamp1', '#op-stamp2'], { opacity: 0, duration: 0.3, ease: 'power2.in' }, 8.05);
+      tl.to(['#op-c-hall', '#op-c-bed1', '#op-c-bath', '#op-c-win'], { opacity: 0, duration: 0.3 }, 8.05);
+      tl.to('#op-plan', { opacity: 0, duration: 0.55, ease: 'power2.inOut' }, 8.15);
+      // Bedroom 2 centre (489.5, 532.5) lands on the seal centre at a size near the seal
+      tl.to('#op-sheet', { x: SX - 489.5 * 2.4, y: SY - 532.5 * 2.4, scale: 2.4, duration: 0.7, ease: 'power3.inOut' }, 8.1);
+      tl.to('#op-c-bed2', { stroke: '#E9B824', duration: 0.35, ease: 'none' }, 8.45);
+      // "Golden" (8.76): the cloud becomes the seal
+      tl.fromTo('#op-seal-fill', { opacity: 0, scale: 0.55, rotation: -30, transformOrigin: SX + 'px ' + SY + 'px' }, { opacity: 1, scale: 1, rotation: 0, duration: 0.5, ease: 'back.out(1.6)' }, 8.68);
+      tl.to('#op-sheet', { opacity: 0, duration: 0.25 }, 8.8);
+      tl.fromTo('#op-seal-ring', { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.45, ease: 'power2.out' }, 9.0);
+      // "Permit" (9.18): wordmark wipes in
+      tl.fromTo('#op-word', { clipPath: 'inset(0 100% 0 0)', x: -24 }, { clipPath: 'inset(0 0% 0 0)', x: 0, duration: 0.55, ease: 'power3.out' }, 9.05);
+      // "before you submit" (10.23)
+      tl.fromTo('#op-sub', { opacity: 0, x: -12 }, { opacity: 1, x: 0, duration: 0.35, ease: 'power3.out' }, 10.2);
+
+      // Carry: the seal flies into the app's sidebar logo (41, 42; 34 px) as the app appears beneath
+      tl.to(['#op-word', '#op-sub'], { opacity: 0, duration: 0.3, ease: 'power2.in' }, 11.35);
+      var k = 17 / R; // 34 px logo
+      tl.to('#op-seal', { x: 41 - SX * k, y: 42 - SY * k, scale: k, transformOrigin: '0px 0px', duration: 0.75, ease: 'power3.inOut' }, 11.5);
+      tl.to('#op-ground', { opacity: 0, duration: 0.45, ease: 'power2.inOut' }, 11.85);
+      tl.to('#op-seal', { opacity: 0, duration: 0.1 }, 12.25);
+      window.__timelines['opening'] = tl;
+    })();
+  </script>
+</template>
