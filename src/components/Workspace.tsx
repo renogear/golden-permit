@@ -242,7 +242,71 @@ function SignedOut({ onDemo }: { onDemo: () => void }) {
   )
 }
 
-export function Dashboard({ ws, onOpen, onUpload, onDemo, go }: { ws: WS; onOpen: (i: SavedItem) => void; onUpload: () => void; onDemo: () => void; go: (r: Route) => void }) {
+const setupHidden = () => {
+  try {
+    return localStorage.getItem('gp:setup-hidden') === '1'
+  } catch {
+    return false
+  }
+}
+
+function Setup({ ws, onUpload, onDemo, go, demoSeen }: { ws: WS; onUpload: () => void; onDemo: () => void; go: (r: Route) => void; demoSeen: boolean }) {
+  const [hidden, setHidden] = useState(() => {
+    try {
+      return localStorage.getItem('gp:setup-hidden') === '1'
+    } catch {
+      return false
+    }
+  })
+  const steps: [string, string, boolean, () => void][] = [
+    ['See it catch an error', 'Open the demo plan: 2 minutes', demoSeen, onDemo],
+    ['Check your first plan set', 'Upload the PDF you’d submit', ws.items.length > 0, onUpload],
+    ['Add your firm to reports', 'Name and license, printed on every export', !!ws.settings.firm, () => go('settings')],
+    ['Bring in your team', 'Share a review so teammates can work on it', ws.items.some((i) => i.ref.scope === 'team'), () => go('team')],
+  ]
+  const done = steps.filter((s) => s[2]).length
+  if (hidden || done === steps.length) return null
+  return (
+    <section className="card setup">
+      <div className="card-h">
+        <h2>
+          Get set up <span className="muted">· {done} of {steps.length}</span>
+        </h2>
+        <button
+          className="linkish"
+          onClick={() => {
+            setHidden(true)
+            try {
+              localStorage.setItem('gp:setup-hidden', '1')
+            } catch {
+              /* storage unavailable */
+            }
+          }}
+        >
+          Hide
+        </button>
+      </div>
+      <div className="setup-bar">
+        <i style={{ width: `${(done / steps.length) * 100}%` }} />
+      </div>
+      <ol className="setup-steps">
+        {steps.map(([t, d, ok, act]) => (
+          <li key={t} className={ok ? 'ok' : ''}>
+            <button onClick={act}>
+              <span className="ss-dot">{ok ? '✓' : ''}</span>
+              <span className="rows-main">
+                <b>{t}</b>
+                <span>{d}</span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+
+export function Dashboard({ ws, onOpen, onUpload, onDemo, go, demoSeen }: { ws: WS; onOpen: (i: SavedItem) => void; onUpload: () => void; onDemo: () => void; go: (r: Route) => void; demoSeen: boolean }) {
   const { items } = ws
   const active = items.filter((i) => openOf(i) > 0)
   const ready = items.filter((i) => openOf(i) === 0 && i.doc.rounds.length)
@@ -292,11 +356,12 @@ export function Dashboard({ ws, onOpen, onUpload, onDemo, go }: { ws: WS; onOpen
         </div>
       </header>
 
+      {ws.state !== 'off' ? <Setup ws={ws} onUpload={onUpload} onDemo={onDemo} go={go} demoSeen={demoSeen} /> : null}
       {ws.state === 'off' ? (
         <SignedOut onDemo={onDemo} />
       ) : ws.state !== 'ready' && !items.length ? (
         <Loading state={ws.state} />
-      ) : !items.length ? (
+      ) : !items.length && !setupHidden() ? null : !items.length ? (
         <div className="emptybox big">
           <b>No reviews yet</b>
           <p>Drop in the PDF you’d submit. Every sheet is read and each likely correction is clouded on the sheet with its code section and the fix.</p>

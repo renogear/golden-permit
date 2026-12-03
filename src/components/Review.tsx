@@ -5,7 +5,7 @@ import SheetViewer from './SheetViewer'
 import { buildReport, saveFile } from '../lib/report'
 import { applyJurisdiction, JURISDICTIONS, PROJECT_KINDS, type Jurisdiction } from '../lib/city'
 import { compare, SAMPLE_COMMENTS } from '../lib/compare'
-import { ArrowLeft, Brand, PrintIcon, SealIcon } from './ui'
+import { ArrowLeft, PrintIcon, SealIcon } from './ui'
 import { findingKey, moveReview, patchReview, platform, type SavedDoc, type SavedRef, type Settings } from '../lib/store'
 import { claudeReview, visionAvailable } from '../lib/vision'
 import type { DocSnap } from '../lib/platform'
@@ -66,9 +66,12 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
   const reviseInput = useRef<HTMLInputElement>(null)
   const lastLocal = useRef(0)
   const hydrated = useRef(false)
-  const [tab, setTab] = useState<'findings' | 'city'>('findings')
+  const [tab, setTab] = useState<'findings' | 'passed' | 'city'>('findings')
   const [activeId, setActiveId] = useState<string | null>(null)
-  const [toast, setToast] = useState<string | null>(null)
+  const [toast, setToast] = useState<{ msg: string; undo?: () => void } | null>(null)
+  const [menu, setMenu] = useState(false)
+  const [editScope, setEditScope] = useState(false)
+  const toastTimer = useRef(0)
   const [exporting, setExporting] = useState(false)
 
   useEffect(() => save(`gp:status:${review.id}`, statuses), [statuses, review.id])
@@ -98,9 +101,10 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sheet.page, review.id])
 
-  const flash = (msg: string) => {
-    setToast(msg)
-    window.setTimeout(() => setToast(null), 2600)
+  const flash = (msg: string, undo?: () => void) => {
+    setToast({ msg, undo })
+    window.clearTimeout(toastTimer.current)
+    toastTimer.current = window.setTimeout(() => setToast(null), undo ? 5000 : 2600)
   }
 
   useEffect(() => {
@@ -198,7 +202,7 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
   async function exportReport() {
     setExporting(true)
     try {
-      const html = await buildReport(view, source, statuses, derived.setFindings, { notes, prior, round: roundNo, firm })
+      const html = await buildReport(view, source, statuses, derived.setFindings, { notes, prior, round: roundNo, firm, setPassed: derived.setPassed })
       const safe = name.replace(/[^A-Za-z0-9 _-]+/g, '').trim().replace(/\s+/g, '-') || 'plan'
       const res = await saveFile(`Golden-Permit-report-${safe}.html`, html)
       if (res === 'saved') flash('Report saved')
@@ -210,13 +214,17 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
 
   const setStatus = (f: Finding, s: Status) => {
     const was = statuses[f.id] ?? 'open'
-    setStatuses((prev) => ({ ...prev, [f.id]: prev[f.id] === s ? 'open' : s }))
-    if (s === 'fixed' && was !== 'fixed') {
-      flash(`Sealed: ${f.title}`)
+    const to: Status = was === s ? 'open' : s
+    setStatuses((prev) => ({ ...prev, [f.id]: to }))
+    const undo = () => setStatuses((prev) => ({ ...prev, [f.id]: was }))
+    if (to === 'fixed') {
+      flash(`Sealed: ${f.title}`, undo)
       const next = sheet.findings.find((x) => x.id !== f.id && x.regions.length && (statuses[x.id] ?? 'open') === 'open')
       window.setTimeout(() => setActiveId(next ? next.id : null), 700)
-    }
+    } else if (to === 'dismissed') flash('Marked not an issue', undo)
+    else flash('Reopened', undo)
   }
+
 
   // Keyboard: J/K move through items, F fixed, N not an issue, [ ] sheets, 0 fit, ? help
   useEffect(() => {
@@ -254,6 +262,10 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
   const cleared = allFindings.filter((f) => statuses[f.id] && statuses[f.id] !== 'open').length
   const unreadable = derived.sheets.every((s) => !s.readable)
   const tooSmall = derived.sheets.some((s) => s.tooSmall)
+  const passedAll = useMemo(() => [...derived.setPassed, ...derived.sheets.flatMap((s) => s.passed)], [derived])
+  const readSheets = derived.sheets.filter((s) => s.readable).length
+  const checksRun = passedAll.length + allFindings.filter((f) => !f.ai).length
+  const ready = !unreadable && open.length === 0
 
   const verdict = unreadable
     ? tooSmall
@@ -299,9 +311,9 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
   return (
     <div className="review">
       <header className="rbar no-print">
-        <button className="btn btn-quiet" onClick={onHome} aria-label="Back to home">
+        <button className="btn btn-quiet crumb" onClick={onHome} aria-label="Back to reviews">
           <ArrowLeft />
-          <span className="hide-sm">Back</span>
+          <span className="hide-sm">{review.demo ? 'Home' : 'Reviews'}</span>
         </button>
         <span className="sep" />
         <span className="sheet-tag">{sheet.sheetNumber ?? `P${sheet.page}`}</span>
@@ -319,9 +331,6 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
           </div>
         </div>
         <div className="spacer" />
-        <button className="btn btn-quiet btn-sm hide-sm" onClick={() => setDialog('keys')} aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">
-          ?
-        </button>
         {derived.sheets.length > 1 ? (
           <select
             className="sheet-select show-md"
@@ -341,14 +350,18 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
           </select>
         ) : null}
         {saved ? (
-          <span className="savechip hide-sm" title={saved.ref.scope === 'team' ? 'Everyone this app is shared with can open this review' : 'Only you can see this review in your list'}>
+          <button
+            className="savechip hide-sm"
+            onClick={toggleShare}
+            disabled={sharing}
+            title={saved.ref.scope === 'team' ? 'Everyone this app is shared with can open this review. Click to make it private.' : 'Only you can see this review. Click to share it with your team.'}
+          >
             <i className={saved.ref.scope} />
-            {saved.ref.scope === 'team' ? 'Team' : 'Private'}
-            {roundNo > 1 ? ` · Round ${roundNo}` : ''}
-            <button className="linkish" onClick={toggleShare} disabled={sharing}>
-              {sharing ? '…' : saved.ref.scope === 'team' ? 'Make private' : 'Share with team'}
-            </button>
-          </span>
+            {sharing ? 'Saving…' : saved.ref.scope === 'team' ? 'Shared with team' : 'Private · Share'}
+            {roundNo > 1 ? <span className="muted"> · Round {roundNo}</span> : null}
+          </button>
+        ) : review.demo ? (
+          <span className="chip hide-sm">Demo · not saved</span>
         ) : null}
         <input
           ref={reviseInput}
@@ -369,9 +382,35 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
           <PrintIcon />
           <span className="hide-sm">{exporting ? 'Preparing…' : 'Export report'}</span>
         </button>
-        <span className="hide-sm" style={{ marginLeft: 4 }}>
-          <Brand onClick={onHome} />
-        </span>
+        <div className="more">
+          <button className="btn btn-quiet btn-sm" aria-label="More" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>
+            ⋯
+          </button>
+          {menu ? (
+            <>
+              <div className="menu-scrim" onClick={() => setMenu(false)} />
+              <div className="menu" role="menu">
+                <button role="menuitem" onClick={() => (setMenu(false), setDialog('project'))}>
+                  Project details
+                </button>
+                <button role="menuitem" onClick={() => (setMenu(false), setEditScope(true))}>
+                  Change authority or project type
+                </button>
+                {saved ? (
+                  <button role="menuitem" onClick={() => (setMenu(false), void toggleShare())}>
+                    {saved.ref.scope === 'team' ? 'Make private' : 'Share with team'}
+                  </button>
+                ) : null}
+                <button role="menuitem" onClick={() => (setMenu(false), reviseInput.current?.click())}>
+                  Upload revised set
+                </button>
+                <button role="menuitem" onClick={() => (setMenu(false), setDialog('keys'))}>
+                  Keyboard shortcuts <kbd>?</kbd>
+                </button>
+              </div>
+            </>
+          ) : null}
+        </div>
       </header>
 
       <div className={`rmain no-print${derived.sheets.length > 1 ? ' has-rail' : ''}`}>
@@ -413,8 +452,34 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
 
         <aside className="panel" aria-label="Review">
           <div className="panel-head">
-            <h2 className="verdict-h">{verdict}</h2>
-            <div className="scope">
+            {ready ? (
+              <div className="ready-card">
+                <span className="ready-seal">
+                  <SealIcon />
+                </span>
+                <div>
+                  <h2 className="verdict-h">{total ? 'Ready to submit' : 'No likely corrections found'}</h2>
+                  <p>
+                    {total ? `All ${total} items cleared` : `${checksRun} checks passed`} on {readSheets} sheet{readSheets === 1 ? '' : 's'}. Export the report to send with your submittal.
+                  </p>
+                  <button className="btn btn-gold btn-sm" onClick={exportReport} disabled={exporting}>
+                    <PrintIcon /> {exporting ? 'Preparing…' : 'Export report'}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <h2 className="verdict-h">{verdict}</h2>
+            )}
+            {!editScope ? (
+              <p className="scope-line">
+                {juris === 'California' ? 'California code' : juris} · {PROJECT_KINDS.find((k) => k.id === kind)?.label}
+                {!unreadable ? ` · ${checksRun} checks on ${readSheets} sheet${readSheets === 1 ? '' : 's'}` : ''}
+                <button className="linkish" onClick={() => setEditScope(true)}>
+                  Change
+                </button>
+              </p>
+            ) : null}
+            <div className="scope" hidden={!editScope}>
               <label>
                 <span className="sr-only">Permitting authority</span>
                 <select value={juris} onChange={(e) => setJuris(e.target.value as Jurisdiction)}>
@@ -436,7 +501,7 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
                 </select>
               </label>
             </div>
-            {unreadable ? null : (
+            {unreadable || ready ? null : (
               <>
                 <div className="sevcounts">
                   {groups.map((g) => (
@@ -463,10 +528,13 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
             )}
             <div className="tabs" role="tablist">
               <button role="tab" aria-selected={tab === 'findings'} onClick={() => setTab('findings')}>
-                Findings
+                To fix <span className="tab-n">{open.length}</span>
+              </button>
+              <button role="tab" aria-selected={tab === 'passed'} onClick={() => setTab('passed')}>
+                Passed <span className="tab-n">{passedAll.length}</span>
               </button>
               <button role="tab" aria-selected={tab === 'city'} onClick={() => setTab('city')}>
-                Compare with city comments
+                City comments
                 {matches.length ? (
                   <span className="tab-badge">
                     {caught}/{matches.length}
@@ -576,29 +644,37 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
                   </div>
                 ) : null}
 
-                {sheet.passed.length + derived.setPassed.length ? (
-                  <div className="passed">
-                    <details>
-                      <summary>
-                        <SealIconInline /> {sheet.passed.length + derived.setPassed.length} checks passed
-                      </summary>
-                      <ul>
-                        {[...derived.setPassed, ...sheet.passed].map((p) => (
-                          <li key={p.id}>
-                            <span>{p.title}</span>
-                            <span>{p.detail}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </details>
-                  </div>
-                ) : null}
                 <p className="footnote">
                   Checked against the 2025 California Residential Code
                   {juris === 'City of San José, CA' ? ' and the City of San José’s plan-set instructions' : ''}. A pre-check to help you submit clean plans; the
                   building department makes the final determination.
                 </p>
               </>
+            ) : tab === 'passed' ? (
+              <div className="passed-tab">
+                <p className="city-intro">What The Golden Permit checked and found in order, across all {readSheets} readable sheet{readSheets === 1 ? '' : 's'}.</p>
+                {passedAll.length ? (
+                  <ul className="passed-list">
+                    {passedAll.map((p) => (
+                      <li key={`${p.page}-${p.id}`}>
+                        <span className="pl-seal">
+                          <SealIcon />
+                        </span>
+                        <span className="pl-main">
+                          <b>{p.title}</b>
+                          <span>
+                            {p.detail}
+                            {p.page ? ` · ${derived.sheets.find((x) => x.page === p.page)?.sheetNumber ?? `page ${p.page}`}` : ''}
+                          </span>
+                        </span>
+                        <span className="pl-code">{p.code}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="empty-line">No checks passed yet.</p>
+                )}
+              </div>
             ) : (
               <div className="city">
                 <p className="city-intro">
@@ -697,7 +773,18 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
           <span style={{ width: 20, height: 20, display: 'inline-flex' }}>
             <SealIcon />
           </span>
-          {toast}
+          {toast.msg}
+          {toast.undo ? (
+            <button
+              className="toast-undo"
+              onClick={() => {
+                toast.undo!()
+                setToast(null)
+              }}
+            >
+              Undo
+            </button>
+          ) : null}
         </div>
       ) : null}
     </div>

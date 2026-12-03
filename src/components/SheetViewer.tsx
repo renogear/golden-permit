@@ -202,7 +202,7 @@ export default function SheetViewer({ sheet, source, findings, numbers, statuses
               const n = numbers.get(f.id) ?? 0
               const cx = r.x + 2 + slot * br * 2.35
               const cy = r.y + 2
-              const color = f.severity === 'critical' ? '#C2321F' : f.severity === 'major' ? '#B04A12' : '#5E5A50'
+              const color = f.severity === 'critical' ? '#C2321F' : f.severity === 'major' ? '#D9690B' : '#64748B'
               return (
                 <g key={`b-${key}`} className="balloon" data-fid={f.id} opacity={st === 'dismissed' ? 0.25 : activeId && activeId !== f.id ? 0.45 : 1}>
                   {st === 'fixed' ? (
@@ -233,8 +233,8 @@ export default function SheetViewer({ sheet, source, findings, numbers, statuses
 
       <div className="legend no-print" aria-hidden="true">
         <span><i style={{ background: '#C2321F' }} />Critical</span>
-        <span><i style={{ background: '#B04A12' }} />Major</span>
-        <span><i style={{ background: '#8C8578' }} />Minor</span>
+        <span><i style={{ background: '#D9690B' }} />Major</span>
+        <span><i style={{ background: '#64748B' }} />Minor</span>
         <span><i style={{ background: '#E9B824' }} />Fixed</span>
       </div>
 

@@ -1,9 +1,9 @@
-import type { Finding, Note, Review, Severity, Status } from './types'
+import type { Finding, Note, Passed, Review, Severity, Status } from './types'
 import type { Source } from './pdf'
 import { renderPage } from './pdf'
 import { cloudPath, sealPath } from './cloud'
 
-const COLOR: Record<Severity, string> = { critical: '#C2321F', major: '#B04A12', minor: '#8C8578' }
+const COLOR: Record<Severity, string> = { critical: '#C2321F', major: '#D9690B', minor: '#64748B' }
 const LABEL: Record<Severity, string> = { critical: 'Critical', major: 'Major', minor: 'Minor' }
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
@@ -63,7 +63,7 @@ async function sheetImage(review: Review, source: Source, page: number, statuses
   return c.toDataURL('image/jpeg', 0.86)
 }
 
-export type ReportExtra = { notes?: Record<string, Note[]>; prior?: { n: number; items: Record<string, [string, Severity]> }; round?: number; firm?: { firm?: string; license?: string; phone?: string } }
+export type ReportExtra = { notes?: Record<string, Note[]>; prior?: { n: number; items: Record<string, [string, Severity]> }; round?: number; setPassed?: Passed[]; firm?: { firm?: string; license?: string; phone?: string } }
 
 const keyOf = (f: Finding) => f.id.replace(/^p\d+-/, '')
 
@@ -88,13 +88,30 @@ export async function buildReport(review: Review, source: Source, statuses: Reco
   const fixed = all.filter((f) => statuses[f.id] === 'fixed').length
   const date = new Date(review.createdAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })
   const sections: string[] = []
+  const passedAll = [...(extra.setPassed ?? []), ...review.sheets.flatMap((s) => s.passed)]
+  const readable = review.sheets.filter((s) => s.readable)
+  const crit = open.filter((f) => f.severity === 'critical').length
+  const verdict = !open.length
+    ? all.length
+      ? { cls: 'ok', h: 'Ready to submit', p: `All ${all.length} items found in this pre-check have been resolved.` }
+      : { cls: 'ok', h: 'No likely corrections found', p: `${passedAll.length} checks passed on ${readable.length} sheet${readable.length === 1 ? '' : 's'}.` }
+    : { cls: crit ? 'bad' : 'warn', h: `${open.length} item${open.length > 1 ? 's' : ''} to resolve before submittal`, p: crit ? `${crit} critical item${crit > 1 ? 's' : ''} would likely stop plan approval.` : 'No critical items; the open items are likely correction comments.' }
+  const summary = `<div class="verdict ${verdict.cls}"><b>${esc(verdict.h)}</b><span>${esc(verdict.p)} ${passedAll.length + all.filter((f) => !f.ai).length} checks run on ${readable.length} of ${review.sheets.length} sheet${review.sheets.length === 1 ? '' : 's'}.</span></div>`
+  const index = review.sheets.length > 1
+    ? `<section><h2>Sheets checked</h2><table><thead><tr><th>Sheet</th><th>Title</th><th>Open items</th></tr></thead><tbody>${review.sheets
+        .map((s) => {
+          const n = s.findings.filter((f) => (statuses[f.id] ?? 'open') === 'open').length
+          return `<tr><td><b>${esc(s.sheetNumber ?? String(s.page))}</b></td><td>${esc(s.sheetTitle ?? (s.readable ? '' : 'Could not be read'))}</td><td>${s.readable ? (n ? n : '<span class="ok">Clear</span>') : '<span class="muted">Not checked</span>'}</td></tr>`
+        })
+        .join('')}</tbody></table></section>`
+    : ''
   if (extra.prior) {
     const now = new Set(all.filter((f) => !f.ai).map(keyOf))
     const cleared = Object.entries(extra.prior.items).filter(([k]) => !now.has(k))
     const fresh = all.filter((f) => !f.ai && !extra.prior!.items[keyOf(f)])
     const still = all.filter((f) => !f.ai && extra.prior!.items[keyOf(f)])
     sections.push(
-      `<section><h2>Round ${extra.round ?? extra.prior.n + 1} compared with round ${extra.prior.n}</h2><div class="counts"><div><b style="color:#8A6410">${cleared.length}</b><span class="muted">Cleared</span></div><div><b style="color:#B04A12">${still.length}</b><span class="muted">Still flagged</span></div><div><b style="color:#C2321F">${fresh.length}</b><span class="muted">New</span></div></div>${
+      `<section><h2>Round ${extra.round ?? extra.prior.n + 1} compared with round ${extra.prior.n}</h2><div class="counts"><div><b style="color:#8A6410">${cleared.length}</b><span class="muted">Cleared</span></div><div><b style="color:#D9690B">${still.length}</b><span class="muted">Still flagged</span></div><div><b style="color:#C2321F">${fresh.length}</b><span class="muted">New</span></div></div>${
         cleared.length ? `<p class="muted">Cleared by the revision:</p><ul>${cleared.map(([, [t]]) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''
       }</section>`,
     )
@@ -127,18 +144,24 @@ export async function buildReport(review: Review, source: Source, statuses: Reco
 <style>body{font:15px/1.55 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;color:#14130F;background:#F6F3EC;margin:0}main{max-width:980px;margin:0 auto;padding:40px 24px;background:#fff}
 header{display:flex;align-items:center;gap:10px;border-bottom:1px solid #E6E0D3;padding-bottom:16px}h1{font-size:30px;letter-spacing:-.03em;margin:24px 0 4px}h2{font-size:19px;letter-spacing:-.02em;margin:36px 0 12px}
 .muted{color:#5E5A50;font-size:13px}.ok{color:#8A6410;font-weight:600;font-size:13px}.sev{font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.03em}.fix{margin-top:4px;color:#3D3A33}
-.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px 18px;margin:16px 0}.facts dt{font-size:11.5px;color:#5E5A50;text-transform:uppercase;letter-spacing:.05em}.facts dd{margin:0;font-weight:600}.notes{margin-top:6px;padding-left:10px;border-left:2px solid #EBD28A;font-size:13.5px}.counts{display:flex;gap:12px;margin:18px 0}.counts div{border:1px solid #E6E0D3;border-radius:10px;padding:8px 14px}.counts b{display:block;font-size:22px}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px 18px;margin:16px 0}.facts dt{font-size:11.5px;color:#5E5A50;text-transform:uppercase;letter-spacing:.05em}.facts dd{margin:0;font-weight:600}.notes{margin-top:6px;padding-left:10px;border-left:2px solid #EBD28A;font-size:13.5px}.verdict{display:grid;gap:4px;padding:16px 18px;border-radius:12px;margin:18px 0;border:1px solid}.verdict b{font-size:19px;letter-spacing:-.02em}.verdict.ok{background:#FBF3DA;border-color:#EBD28A}.verdict.bad{background:#FCECE9;border-color:#F2C3BB}.verdict.warn{background:#FDF0E3;border-color:#F0CDA9}.appendix td{padding:7px 6px}.counts{display:flex;gap:12px;margin:18px 0}.counts div{border:1px solid #E6E0D3;border-radius:10px;padding:8px 14px}.counts b{display:block;font-size:22px}
 img{width:100%;border:1px solid #E6E0D3;border-radius:6px}table{width:100%;border-collapse:collapse;margin-top:14px}th{text-align:left;font-size:12px;color:#5E5A50;border-bottom:1px solid #D1C9B7;padding:6px}td{vertical-align:top;border-bottom:1px solid #E6E0D3;padding:10px 6px}td.n{font-weight:700;width:28px}
 footer{margin-top:40px;color:#5E5A50;font-size:12.5px;border-top:1px solid #E6E0D3;padding-top:14px}@media print{body{background:#fff}main{padding:0}section{break-inside:avoid-page}}</style></head><body><main>
 <header><svg width="30" height="30" viewBox="0 0 32 32"><path d="${seal}" fill="#E9B824"/><circle cx="16" cy="16" r="6.4" fill="none" stroke="#14130F" stroke-width="1.7"/></svg><b style="font-size:17px;letter-spacing:-.02em"><i style="font-family:Georgia,serif;color:#8A6410;font-weight:400">The</i> Golden Permit</b>${
     extra.firm?.firm ? `<span style="margin-left:auto;text-align:right"><b>${esc(extra.firm.firm)}</b><br><span class="muted">${[extra.firm.license && `Lic. ${extra.firm.license}`, extra.firm.phone].filter(Boolean).map((x) => esc(x as string)).join(' · ')}</span></span>` : ''
   }</header>
 <h1>Pre-check report: ${esc(review.name)}</h1><div class="muted">${esc(date)}${extra.round && extra.round > 1 ? ` · Round ${extra.round}` : ''}</div>${factHtml}
-<div class="counts"><div><b style="color:#C2321F">${open.filter((f) => f.severity === 'critical').length}</b><span class="muted">Critical open</span></div><div><b style="color:#B04A12">${
+<div class="counts"><div><b style="color:#C2321F">${open.filter((f) => f.severity === 'critical').length}</b><span class="muted">Critical open</span></div><div><b style="color:#D9690B">${
     open.filter((f) => f.severity === 'major').length
   }</b><span class="muted">Major open</span></div><div><b>${open.filter((f) => f.severity === 'minor').length}</b><span class="muted">Minor open</span></div><div><b style="color:#8A6410">${fixed}</b><span class="muted">Fixed</span></div></div>
-${sections.join('') || '<p>No likely corrections were found on the sheets that could be read.</p>'}
-<footer>Checked against the 2025 California Residential Code${review.jurisdiction === 'City of San José, CA' ? ' and the City of San José plan-set instructions' : ''}. A pre-check to help submit clean plans; the building department makes the final determination.</footer></main></body></html>`
+${summary}${index}${sections.join('')}${
+    passedAll.length
+      ? `<section class="appendix"><h2>What was checked and passed</h2><table><tbody>${passedAll
+          .map((p) => `<tr><td class="n ok">✓</td><td><b>${esc(p.title)}</b><div class="muted">${esc(p.detail)}${p.page ? ` · sheet ${esc(review.sheets.find((x) => x.page === p.page)?.sheetNumber ?? String(p.page))}` : ''}</div></td><td class="muted">${esc(p.code)}</td></tr>`)
+          .join('')}</tbody></table></section>`
+      : ''
+  }
+<footer>${extra.firm?.firm ? `Prepared by ${esc(extra.firm.firm)}${extra.firm.license ? `, Lic. ${esc(extra.firm.license)}` : ''} with The Golden Permit. ` : ''}Checked against the 2025 California Residential Code${review.jurisdiction === 'City of San José, CA' ? ' and the City of San José plan-set instructions' : ''}. A pre-check to help submit clean plans; the building department makes the final determination.</footer></main></body></html>`
 }
 
 type DL = { save: (r: { filename: string; data: string }) => Promise<unknown> }

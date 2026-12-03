@@ -25,7 +25,7 @@ async def main():
         # create own review via New review
         await pg.locator('.shell input[type=file]').set_input_files('test/three-sheet-set.pdf')
         await pg.wait_for_selector('.savechip', timeout=30000); await pg.wait_for_timeout(1000)
-        await pg.get_by_role('button', name='Back to home').click(); await pg.wait_for_timeout(1000)
+        await pg.get_by_role('button', name='Back to reviews').click(); await pg.wait_for_timeout(1000)
         print('dash:', (await pg.inner_text('.page')).replace('\n',' | ')[:900])
         await pg.screenshot(path='/tmp/sh_dash.png')
         for r in ['Reviews','Assigned to me','Team','Settings']:
