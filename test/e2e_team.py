@@ -33,9 +33,9 @@ async def main():
         print('sheet now:', await pg.inner_text('.sheet-tag'))
         await pg.keyboard.press('?'); await pg.wait_for_timeout(300); print('help:', await pg.locator('.keys').count()); await pg.keyboard.press('Escape')
         await pg.get_by_role('button', name='Export report').first.click(); await pg.wait_for_timeout(3000)
-        html = await pg.evaluate('window.__mock.lastDownload.data')
-        open('/tmp/team-report.html','w').write(html)
-        print('report has address/notes/preparer:', '410 Elm St' in html, 'ordered from supplier' in html, 'Lic. C-12345' in html)
+        # The export is a PDF (image pages, no text layer) since Dec 4; the HTML report is the fallback when PDF rendering fails
+        dl = json.loads(await pg.evaluate('JSON.stringify({ name: window.__mock.lastDownload.filename, size: window.__mock.lastDownload.data.size ?? window.__mock.lastDownload.data.length, pdf: window.__mock.lastDownload.data instanceof Blob })'))
+        print('report:', dl['name'], 'pdf' if dl['pdf'] else 'html', dl['size'] > 20000)
         await pg.get_by_role('button', name='Back to reviews').click(); await pg.wait_for_timeout(800)
         print('list:', (await pg.inner_text('.page')).replace('\n',' | ')[:300])
         print('\n'.join(errs)); await b.close()

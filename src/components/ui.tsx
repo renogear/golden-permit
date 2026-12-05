@@ -1,3 +1,4 @@
+import '../lib/brief'
 import { sealPath } from '../lib/cloud'
 
 const LOGO_SEAL = sealPath(16, 16, 11.2, 3.3)
@@ -12,11 +13,14 @@ export function Logo({ size = 30 }: { size?: number }) {
   )
 }
 
-/* The wordmark: "The" set lighter, "Golden Permit" bold, a gold square as the tittle of the i */
+/* The wordmark: the seal mark, then "Golden Permit" bold with a gold tittle on the i */
 export function Wordmark({ className = '' }: { className?: string }) {
   return (
-    <span className={`wordmark ${className}`} aria-label="The Golden Permit" role="img">
-      <span className="wm-the" aria-hidden="true">The </span>
+    <span className={`wordmark ${className}`} aria-label="Golden Permit" role="img">
+      <svg className="wm-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d={LOGO_SEAL} fill="#E9B824" />
+        <circle cx="16" cy="16" r="6.4" fill="none" stroke="#14130F" strokeWidth="1.7" />
+      </svg>
       <span className="wm-name" aria-hidden="true">
         Golden Perm<span className="wm-i">ı<i /></span>t
       </span>
@@ -26,7 +30,7 @@ export function Wordmark({ className = '' }: { className?: string }) {
 
 export function Brand({ onClick }: { onClick?: () => void }) {
   return (
-    <button className="brand" onClick={onClick} aria-label="The Golden Permit, home">
+    <button className="brand" onClick={onClick} aria-label="Golden Permit, home">
       <Wordmark />
     </button>
   )
@@ -64,3 +68,15 @@ export const UsersIcon = I('M17 19c0-2.2-2.7-4-6-4s-6 1.8-6 4M11 12a3.5 3.5 0 10
 export const GearIcon = I('M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 13.5l1.6 1.2-2 3.4-1.9-.7a7 7 0 01-2.1 1.2L14.7 21h-4l-.3-2a7 7 0 01-2.1-1.2l-1.9.7-2-3.4 1.6-1.2a7 7 0 010-2.4L4.4 9.3l2-3.4 1.9.7a7 7 0 012.1-1.2L10.7 3h4l.3 2a7 7 0 012.1 1.2l1.9-.7 2 3.4-1.6 1.2a7 7 0 010 2.4z')
 export const SearchIcon = I('M11 18a7 7 0 100-14 7 7 0 000 14zM21 21l-5-5')
 export const MenuIcon = I('M4 7h16M4 12h16M4 17h16')
+
+/* Permitting authority: a search over every U.S. permit office, rendered by public/brief.js */
+export function AuthorityField({ value, onPick }: { value: string; onPick: (v: string) => void }) {
+  return (
+    <span
+      className="gp-auth"
+      ref={(el) => {
+        if (el) window.__gpAuthInput?.(el, value, onPick)
+      }}
+    />
+  )
+}

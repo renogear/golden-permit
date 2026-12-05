@@ -1,11 +1,15 @@
 import type { Finding, Topic } from './types'
 
 /*
-  Compare a city's correction comments with what The Golden Permit found.
+  Compare a city's correction comments with what Golden Permit found.
   Each comment is matched by topic to the findings on the plan.
 */
 
 const TOPIC_RES: [Topic, RegExp][] = [
+  ['setback', /\bsetbacks?\b|front yard|side yard|rear yard/i],
+  ['vents', /crawl ?space|under-?floor|foundation vents?|net free|R408/i],
+  ['codeyear', /code (edition|year|references?)|\b(2016|2019) (CRC|CBC|CMC|CPC|CEC|California)|current code/i],
+  ['ventrate', /whole.?house|mechanical ventilation|150\.0\(o\)|ventilation (rate|calc)|ASHRAE 62\.2|150\.0-B/i],
   ['area', /\b70\b|minimum (floor )?area|habitable (room )?area|room area|R304\.1|too small|undersized|less than 70/i],
   ['width', /minimum (horizontal )?dimension|R304\.2|7['’]?-?0?["”]? (wide|minimum)/i],
   ['ceiling', /ceiling height|R305/i],
@@ -43,9 +47,8 @@ export function compare(raw: string, findings: Finding[]): Match[] {
   })
 }
 
-export const SAMPLE_COMMENTS = `1. Bedroom 2 does not meet the 70 sq ft minimum habitable room area (CRC R304.1). Revise.
-2. Show smoke alarm locations in each sleeping room and in the hallway outside the bedrooms.
-3. Show carbon monoxide alarm locations outside sleeping areas.
-4. Identify the emergency escape and rescue opening in each bedroom and provide net clear opening dimensions.
-5. Provide the designer's name, contact information and signature on each sheet.
-6. Provide structural calculations for the new beam over the kitchen opening.`
+export const SAMPLE_COMMENTS = `1. Crawlspace ventilation: base the calculation on the net free area of the specified vents, not their face size (CRC R408.1). Revise.
+2. Update code references to the 2022 California codes. Notes still cite the 2016 CRC and CMC.
+3. Revise the whole-house mechanical ventilation calculation per Energy Code §150.0(o), Equation 150.0-B, with a separate calculation for the ADU.
+4. Provide structural calculations and a foundation plan signed by the engineer of record.
+5. Submit the signed CF1R and list the HERS-verified measures on the plans.`

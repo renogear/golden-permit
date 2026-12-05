@@ -1,0 +1,9 @@
+META: No permit office chosen · Floor Plan
+VERDICT: 1 item to fix before you submit
+SCOPE: No permit office chosen · California code · New single-family home · 2 checks on 1 sheet Change Add a project brief
+FOOT: Checked against the 2025 California codes, going by the latest date on the plans. A pre-check to help you submit clean plans; the building department makes the final determination.
+TABS: To fix 1 | Passed 1 | City comments
+SHEET[0]: A2.1
+FIX[0]: 1 | Preparer’s name, signature and date are missing | Plan submittal | Title block
+PASSED: What Golden Permit checked and found in order, across all 1 readable sheet. | Drawing scale stated | SCALE: 1/4" = 1'-0" · A2.1 | Submittal
+ERRORS: none

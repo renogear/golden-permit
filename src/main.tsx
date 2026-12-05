@@ -17,7 +17,7 @@ class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
           <h2 style={{ margin: '0 0 6px', letterSpacing: '-0.03em', fontWeight: 600 }}>Something went wrong reading this plan.</h2>
           <p style={{ margin: '0 0 16px', color: 'var(--ink-3)' }}>Your saved reviews are safe. Go back and try the file again, or try a PDF exported from your CAD software.</p>
           <button className="btn btn-primary" onClick={() => location.reload()}>
-            Back to The Golden Permit
+            Back to Golden Permit
           </button>
         </div>
       </div>

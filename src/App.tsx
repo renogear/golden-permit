@@ -10,6 +10,8 @@ import { ocrImage } from './lib/ocr'
 import type { Finding, Review, SheetResult, Status } from './lib/types'
 import { createReview, fetchFile, findingKey, patchReview, roundOf, storeFile, type SavedDoc, type SavedItem, type SavedRef } from './lib/store'
 import { applyJurisdiction } from './lib/city'
+import { briefApp } from './lib/brief'
+import { guessKind } from './lib/checks-extra'
 
 type Loaded = { review: Review; source: Source; saved?: { ref: SavedRef; doc: SavedDoc }; prior?: Prior; flash?: string; initialStatuses?: Record<string, Status> }
 
@@ -115,7 +117,7 @@ export default function App() {
   async function onFile(file: File) {
     try {
       const { sheets, source, kind } = await analyze(file, file.name)
-      const review: Review = { id: `r-${Date.now()}`, name: guessName(file.name), fileName: file.name, jurisdiction: ws.settings.defaultJurisdiction ?? 'California', createdAt: Date.now(), sheets, projectKind: ws.settings.defaultKind ?? 'new' }
+      const review: Review = { id: `r-${Date.now()}`, name: guessName(file.name), fileName: file.name, jurisdiction: briefApp()?.jurisdiction ?? ws.settings.defaultJurisdiction ?? 'California', createdAt: Date.now(), sheets, projectKind: (briefApp()?.kind as Review['projectKind'] | null) ?? ws.settings.defaultKind ?? guessKind(sheets) ?? 'new' }
       setState({ screen: 'review', review, source })
       // Save in the background: the review is usable right away
       void (async () => {
@@ -221,18 +223,24 @@ export default function App() {
         /* storage unavailable */
       }
       progress('Opening the demo plan…', 0.05)
-      const res = await fetch('samples/synthetic-test-plan.pdf')
+      const res = await fetch('samples/Sample-Floor-Plan.pdf')
       const blob = await res.blob()
-      const { sheets, source } = await analyze(blob, 'synthetic-test-plan.pdf')
+      const { sheets, source } = await analyze(blob, 'Sample Floor Plan.pdf')
       setState({
         screen: 'review',
-        review: { id: `demo-${Date.now()}`, name: 'Single-family home (demo plan)', fileName: 'synthetic-test-plan.pdf', jurisdiction: 'City of San José, CA', createdAt: Date.now(), sheets, demo: true, projectKind: 'new' },
+        review: { id: `demo-${Date.now()}`, name: 'Sample Floor Plan', fileName: 'Sample Floor Plan.pdf', jurisdiction: 'California', createdAt: Date.now(), sheets, demo: true, projectKind: 'new-adu' },
         source,
       })
     } catch {
       setState({ screen: ws.me?.id ? 'app' : 'home', error: 'The demo plan could not be opened.' })
     }
   }
+
+  // brief.js hands files and the demo to the app through these
+  useEffect(() => {
+    window.__gpOnFile = onFile
+    window.__gpDemo = onDemo
+  })
 
   if (state.screen === 'processing') {
     return (

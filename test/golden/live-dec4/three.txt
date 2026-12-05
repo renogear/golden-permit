@@ -1,0 +1,12 @@
+META: No permit office chosen · Floor Plan
+VERDICT: 2 items to fix before you submit
+SCOPE: No permit office chosen · California code · New single-family home · 14 checks on 3 sheets Change Add a project brief
+FOOT: Checked against the 2025 California codes. A pre-check to help you submit clean plans; the building department makes the final determination.
+TABS: To fix 2 | Passed 12 | City comments
+SHEET[0]: A1
+FIX[0]: 1 | Bedroom 2’s window likely can’t serve as an escape opening | CRC R310.2 | Emergency escape opening size
+FIX[0]: 2 | Bedroom emergency escape windows are not identified | CRC R310.1 | Emergency escape and rescue openings | On the plan | 2 bedrooms, no egress window called out | Required | Each sleeping room needs an escape opening: 5.7 sq ft net clear, 20" wide, 24" high, sill at 44" max | Reviewers need to see which window serves as each bedroom’s escape opening and its net clear size. | HOW TO FIX | Tag the egress window in each bedroom and add net clear opening dimensions and sill height to the window schedule. | Add | Mark fixed | Not an issue
+SHEET[1]: A7
+SHEET[2]: E1
+PASSED: What Golden Permit checked and found in order, across all 3 readable sheets. | Living Room floor area | 224 sq ft, 70 sq ft required · A1 | CRC R304.1 | Bedroom floor area | 132 sq ft, 70 sq ft required · A1 | CRC R304.1 | Bedroom 2 floor area | 100 sq ft, 70 sq ft required · A1 | CRC R304.1 | Ceiling heights | Noted for all 6 rooms, all 7'-0" or more · A1 | CRC R305.1 | Hall width | 3'-6", 3'-0" required · A1 | CRC R311.6 | Bedroom escape window | Window A (schedule on sheet A7) (4'-0" × 4'-0" casement) ≈ 44" × 44" clear, 13.4 sq ft · A1 | CRC R310.2 | Egress door size | Door 1, 3'-0" × 6'-8" swinging · A1 | CRC R311.2 | Drawing scale stated | SCALE: 1/4" = 1'-0" · A1 | Submittal | Smoke alarms | Shown on sheet E1 · A1 | CRC R314.3 | CO alarms | Shown on sheet E1 · A1 | CRC R315 | Bathroom exhaust | Shown on sheet E1 · A1 | CRC R303.3 | Window schedule | Shown on sheet A7 · A1 | Plan submittal
+ERRORS: none

@@ -1,12 +1,18 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { cloudPath } from '../lib/cloud'
 import { Brand, PlayIcon, UploadIcon } from './ui'
+import { openBrief } from '../lib/brief'
 
-const BED2 = { x: 414, y: 472, w: 150, h: 123 }
+/* The crawlspace vent calc on samples/sample-sheet-hero.jpg */
+const VENTS = { x: 47, y: 242, w: 414, h: 127 }
 
 export default function Home({ onFile, onDemo, onOpenApp, signedIn, error }: { onFile: (f: File) => void; onDemo: () => void; onOpenApp: () => void; signedIn: boolean; error?: string | null }) {
   const input = useRef<HTMLInputElement>(null)
   const [over, setOver] = useState(false)
+  useEffect(() => {
+    window.__gpDemo = onDemo
+    window.__gpUpload = () => input.current?.click()
+  })
 
   return (
     <div
@@ -40,13 +46,13 @@ export default function Home({ onFile, onDemo, onOpenApp, signedIn, error }: { o
       <section className="hero">
         <div>
           <span className="eyebrow">
-            <span className="sev sev-critical" style={{ textTransform: 'none', letterSpacing: 0 }}>Redline</span>→ Gold seal, before you submit
+            <span className="sev sev-critical" style={{ textTransform: 'none', letterSpacing: 0 }}>Error</span>→ Gold seal, before you submit
           </span>
           <h1>
-            Clear every <span className="serif">redline</span> before plan check.
+            Clear every <span className="serif">error</span> before plan check.
           </h1>
           <p className="lede">
-            Upload your plan set. The Golden Permit marks what a plan reviewer would send back, right on the sheet, with the code section, the
+            Upload your plan set. Golden Permit marks what a plan reviewer would send back, right on the sheet, with the code section, the
             measurement and the fix.
           </p>
           <div className="hero-actions">
@@ -57,6 +63,9 @@ export default function Home({ onFile, onDemo, onOpenApp, signedIn, error }: { o
               <PlayIcon /> See it catch an error
             </button>
           </div>
+          <button className="hero-brief" onClick={openBrief}>
+            Starting a project? Get a free project brief first
+          </button>
           <p className="hero-note">PDF plan sets, screenshots and scans · Saved reviews stay private until you share them</p>
           {error ? (
             <p className="hero-note" style={{ color: 'var(--red)' }} role="alert">
@@ -76,27 +85,27 @@ export default function Home({ onFile, onDemo, onOpenApp, signedIn, error }: { o
           />
         </div>
 
-        <div className="proof" aria-label="Example: Bedroom 2 flagged on a floor plan">
+        <div className="proof" aria-label="Example: a crawlspace vent calc flagged on a sample floor plan">
           <div className="proof-sheet">
-            <img src="samples/synthetic-test-plan.jpg" alt="Floor plan with a revision cloud around Bedroom 2" />
+            <img src="samples/sample-sheet-hero.jpg" alt="Part of a sample floor plan, with a cloud around the crawlspace vent calculation" />
             <svg viewBox="0 0 1224 792" preserveAspectRatio="none" aria-hidden="true">
-              <path d={cloudPath(BED2, 13)} className="cloud critical draw" pathLength={1} strokeWidth={3.2} />
-              <circle cx={BED2.x + 2} cy={BED2.y + 2} r={13} fill="#C2321F" />
-              <text x={BED2.x + 2} y={BED2.y + 6.5} textAnchor="middle" fontSize={13} fontWeight={600} fill="#fff" fontFamily="Geist Sans">
+              <path d={cloudPath(VENTS, 13)} className="cloud major draw" pathLength={1} strokeWidth={3.2} />
+              <circle cx={VENTS.x - 4} cy={VENTS.y + VENTS.h / 2} r={19} fill="#D9690B" />
+              <text x={VENTS.x - 4} y={VENTS.y + VENTS.h / 2 + 6.5} textAnchor="middle" fontSize={19} fontWeight={600} fill="#fff" fontFamily="Geist Sans">
                 1
               </text>
             </svg>
           </div>
           <div className="proof-card">
-            <span className="sev sev-critical">Critical</span>
-            <div className="t">Bedroom 2 is smaller than a habitable room may be</div>
+            <span className="sev sev-major">Major</span>
+            <div className="t">Crawlspace vents are counted at their full face size</div>
             <dl className="mtable">
               <dt>On the plan</dt>
-              <dd className="bad">67.5 sq ft (9'-0" × 7'-6")</dd>
+              <dd className="bad">15 vents × 96 sq in = 10.0 sq ft gross</dd>
               <dt>Required</dt>
-              <dd>70 sq ft minimum</dd>
+              <dd>9.5 sq ft net open area</dd>
               <dt>Code</dt>
-              <dd>CRC R304.1</dd>
+              <dd>CRC R408</dd>
             </dl>
           </div>
         </div>
@@ -107,11 +116,11 @@ export default function Home({ onFile, onDemo, onOpenApp, signedIn, error }: { o
           <div>
             <span className="step-n">1</span>
             <h3>Upload the plan set</h3>
-            <p>Drop in the PDF you’d submit. Every sheet is read: rooms, dimensions, ceiling heights, schedules and the title block.</p>
+            <p>Drop in the PDF you’d submit. Every sheet is read: rooms, window tags, alarms, notes, calcs and the title block.</p>
           </div>
           <div>
             <span className="step-n">2</span>
-            <h3>See every redline on the sheet</h3>
+            <h3>See every error on the sheet</h3>
             <p>Likely corrections are clouded where they are, ranked by severity, each with the code section and what it measured.</p>
           </div>
           <div>
@@ -122,16 +131,47 @@ export default function Home({ onFile, onDemo, onOpenApp, signedIn, error }: { o
         </div>
       </section>
 
+      <section className="briefband">
+        <div className="bb-copy">
+          <span className="bb-k">Before you draw</span>
+          <h2>Start every project with a free brief</h2>
+          <p>
+            Pick the permit office and your application date. The brief lists the code edition that applies, the local rules worth knowing and the zoning numbers the check will hold the
+            site plan to. Every line links to its source, and anything not yet verified says so.
+          </p>
+          <button className="btn btn-primary" onClick={openBrief}>
+            Make a project brief
+          </button>
+        </div>
+        <div className="bb-card" aria-label="Example project brief">
+          <span className="bb-ex">Example</span>
+          <b className="bb-addr">Orlando, FL · New single-family home</b>
+          <dl>
+            <dt>Application</dt>
+            <dd>January 5, 2027</dd>
+            <dt>Residential code</dt>
+            <dd>Florida Building Code, Residential, 9th Edition (2026)</dd>
+            <dt>Why</dt>
+            <dd>The edition in effect on the application date governs. The 9th Edition starts December 31, 2026.</dd>
+          </dl>
+          <span className="bb-src">Source: Florida Building Commission; Miami-Dade County notice</span>
+        </div>
+      </section>
+
       <section className="checks">
         <h2>What it checks today</h2>
         <div className="check-grid">
           {[
+            ['Code edition by date', 'From the project brief’s application date · every code reference on the sheet'],
+            ['Setbacks vs. zoning', 'Setbacks labeled on the site plan against the minimums in your brief'],
             ['Room size', 'Minimum habitable area and width · CRC R304'],
             ['Ceiling height', 'Every habitable room, hall, bath and laundry · CRC R305'],
             ['Emergency escape', 'Each bedroom’s window sized from the schedule · CRC R310'],
             ['Hallways and exit door', 'Hall width and the egress door · CRC R311'],
             ['Bath fans, garage, stairs', 'Exhaust fans, garage fire separation, stair dimensions, water heater straps'],
             ['Smoke and CO alarms', 'Bedrooms and outside sleeping areas · CRC R314, R315'],
+            ['Calcs on the sheet', 'Crawlspace vent area · CRC R408, and the whole-house ventilation rate · Title 24 §150.0(o)'],
+            ['Code references', 'Notes that cite an older code edition than the rest of the sheet'],
             ['Submittal basics', 'Scale, schedules, title block and preparer'],
             ['City of San José', 'Form #352 and Bulletin #211 plan-set items, cited to page'],
             ['Plan set contents', 'Cover, site plan, elevations, sections, Title 24'],
@@ -184,10 +224,11 @@ export default function Home({ onFile, onDemo, onOpenApp, signedIn, error }: { o
         <h2>Questions</h2>
         {(
           [
-            ['Does this replace city plan check?', 'No. The building department makes the final determination. The Golden Permit finds what plan checkers commonly send back so your first submittal is cleaner and you go through fewer rounds.'],
-            ['Which codes and cities?', 'The 2025 California Residential Code for one- and two-family homes and ADUs, plus the City of San José’s plan-set checklists, cited to page and item. More cities are being added.'],
+            ['Does this replace city plan check?', 'No. The building department makes the final determination. Golden Permit finds what plan checkers commonly send back so your first submittal is cleaner and you go through fewer rounds.'],
+            ['Which codes and cities?', 'Plan checks use the California Residential Code for one- and two-family homes and ADUs, in the edition your application date falls under, plus the City of San José’s plan-set checklists. Project briefs cover all 20,079 U.S. permit offices in the Census Bureau’s permit survey: statewide code editions are verified in 28 states and the District of Columbia (Arkansas, California, Connecticut, Florida, Georgia, Idaho, Indiana, Kentucky, Louisiana, Maine, Maryland, Massachusetts, Michigan, Minnesota, Montana, New Hampshire, New Jersey, New Mexico, New York outside New York City, North Carolina, Ohio, Oregon, Rhode Island, South Carolina, Utah, Virginia, Washington and Wisconsin), and full briefs for San José, Burlington VT, Fort Worth, Dallas and McKinney. Anywhere not yet verified, the brief says so.'],
+            ['What is the project brief?', 'A free one-page summary for a project before you draw: the code edition for your application date, rules worth knowing, review timing where we have it, and the zoning numbers you enter. The plan check then uses the brief’s date and setbacks. You can download it to print or share.'],
             ['What files work best?', 'PDFs exported from CAD (AutoCAD, Revit, ArchiCAD, Chief Architect), where the text can be read exactly. Scans and screenshots work too, read with OCR, if they’re sharp.'],
-            ['What does it check today?', 'Room sizes, ceiling heights, bedroom escape windows sized from your schedule, hallways and the exit door, smoke and CO alarms, bathroom fans, garage separation, stairs, water heater strapping, schedules, scale, the title block and whether the set has every sheet the city asks for.'],
+            ['What does it check today?', 'Room sizes, ceiling heights, bedroom escape windows sized from your schedule, hallways and the exit door, smoke and CO alarms, bathroom fans, garage separation, stairs, water heater strapping, crawlspace vent and whole-house ventilation calcs, outdated code references, schedules, scale, the title block and whether the set has every sheet the city asks for.'],
             ['Who can see my reviews?', 'Private reviews are visible only to you. When you share one with your team, everyone the app is shared with can open it, add notes and mark items.'],
           ] as [string, string][]
         ).map(([q, a]) => (
@@ -212,7 +253,7 @@ export default function Home({ onFile, onDemo, onOpenApp, signedIn, error }: { o
         </div>
       </section>
 
-      <footer className="footer">© {new Date().getFullYear()} The Golden Permit · A pre-check for permit submittals. The building department makes the final determination.</footer>
+      <footer className="footer">© {new Date().getFullYear()} Golden Permit · A pre-check for permit submittals. The building department makes the final determination.</footer>
       {over ? <div className="dropzone-overlay">Drop your plan set to start the review</div> : null}
     </div>
   )

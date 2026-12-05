@@ -7,14 +7,17 @@ import type { CityRef, Finding, Passed, ProjectKind, SheetResult } from './types
    - Bulletin #211, ADU Building Plan Requirements & Worksheet (version 8/20/2024)
 */
 
-export const JURISDICTIONS = ['California', 'City of San José, CA'] as const
-export type Jurisdiction = (typeof JURISDICTIONS)[number]
+/* The permitting authority is any U.S. permit office (see public/brief.js and authorities.json).
+   'California' means no office chosen; only the City of San José has its own rule layer. */
+export type Jurisdiction = string
+export const SAN_JOSE = 'City of San José, CA'
 
 export const PROJECT_KINDS: { id: ProjectKind; label: string }[] = [
   { id: 'new', label: 'New single-family home' },
   { id: 'addition', label: 'Addition' },
   { id: 'remodel', label: 'Remodel or alteration' },
   { id: 'adu', label: 'ADU' },
+  { id: 'new-adu', label: 'New home with ADU' },
 ]
 
 const SRC = {
@@ -24,8 +27,20 @@ const SRC = {
 const ref = (src: keyof typeof SRC, section: string): CityRef => ({ ...SRC[src], section })
 
 export function applyJurisdiction(base: SheetResult[], jurisdiction: Jurisdiction, kind: ProjectKind): { sheets: SheetResult[]; setFindings: Finding[]; setPassed: Passed[]; setNote?: string } {
+  if (kind === 'new-adu') kind = 'new'
   const sheets = base.map((s) => ({ ...s, findings: s.findings.map((f) => ({ ...f })), passed: s.passed.map((p) => ({ ...p })) }))
-  if (jurisdiction !== 'City of San José, CA') return { sheets, setFindings: [], setPassed: [] }
+  // A missing preparer block is one comment for the set, not one per sheet
+  {
+    const T = sheets.filter((s) => s.findings.some((f) => f.topic === 'titleblock'))
+    if (T.length > 1) {
+      const K = T.slice().sort((a, b) => b.findings.length - a.findings.length)[0]
+      T.forEach((s) => { if (s !== K) s.findings = s.findings.filter((f) => f.topic !== 'titleblock') })
+      const f = K.findings.find((f) => f.topic === 'titleblock')!
+      f.measured = `Not found in the title block on ${T.length} of ${sheets.length} sheets`
+      f.fix = (f.fix ? f.fix + ' ' : '') + 'Add it to the title block on every sheet.'
+    }
+  }
+  if (jurisdiction !== SAN_JOSE) return { sheets, setFindings: [], setPassed: [] }
 
   const adu = kind === 'adu'
   const src = adu ? 'b211' : 'f352'
