@@ -1,4 +1,5 @@
 import type { Finding, NotChecked, Passed, SheetResult } from './types'
+import { floridaSetChecks } from './flchecks'
 import { CA, cite, editionFor, isUniversal, ruleOf, selectPack, stateName, type Guard } from '../rules'
 import { codeEdition, codeEditionText, latestPlanDate } from './checks-extra'
 import { briefDate } from './brief'
@@ -123,6 +124,11 @@ export function finalize(input: SheetResult[], juris: string, opts: { cityLayer?
       if (/R405|R402|ENERGYGAUGE|ENERGY CONSERVATION|ENERGY CODE COMPLIANCE/.test(all)) setPassed.push({ id: 'set-energy-docs', page: sheets[0].page, title: 'Energy code compliance referenced', code: 'FBC Energy', detail: 'Florida energy compliance (R405/R402) is referenced in the set', confidence: 0.6 })
       else if (many) setFindings.push({ id: 'set-energy-docs', page: sheets[0].page, topic: 'energy', severity: 'minor', title: 'No Florida energy code compliance in the set', code: 'FBC Energy', codeTitle: 'Energy compliance', why: 'New Florida homes need energy code compliance documentation (Form R405 or R402) with the permit.', fix: 'Add the energy compliance form and its summary to the plans.', regions: [], confidence: 0.5 })
       else setNotChecked.push({ id: 'set-energy-docs', page: 0, title: 'Energy compliance documents', code: 'FBC Energy', reason: 'Only one sheet was uploaded' })
+      // Wind data, product approvals, flood zone and floor elevation: Florida's most common rejection reasons
+      const fl = floridaSetChecks(sheets)
+      setFindings.push(...fl.findings)
+      setPassed.push(...fl.passed)
+      setNotChecked.push(...fl.notChecked)
     }
     if (isCA && !opts.cityLayer) {
       if (/TITLE 24|T-24|CF1R|ENERGY COMPLIANCE|ENERGY CODE/.test(all)) setPassed.push({ id: 'set-energy-docs', page: sheets[0].page, title: 'Energy compliance documents referenced', code: 'Plan submittal', detail: 'Title 24 energy compliance is referenced in the set', confidence: 0.6 })

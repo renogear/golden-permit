@@ -1,0 +1,2532 @@
+{
+ "fixtures": [
+  {
+   "name": "r1-labels",
+   "violations": [
+    {
+     "id": "suite-width",
+     "rule": "room-width",
+     "subject": "OWNER'S SUITE",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Owner'S Suite is narrower than 7 ft (6'-6\")"
+    },
+    {
+     "id": "br2-area",
+     "rule": "room-area",
+     "subject": "BR 2",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Br 2 is smaller than a habitable room may be (64 sq ft (8'-0\" × 8'-0\"))"
+    },
+    {
+     "id": "bed3-area",
+     "rule": "room-area",
+     "subject": "BED 3",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Bed 3 is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"))"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 5
+  },
+  {
+   "name": "r1b-boilerplate",
+   "violations": [
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 2
+  },
+  {
+   "name": "r2-dimstrings",
+   "violations": [
+    {
+     "id": "bed2-area",
+     "rule": "room-area",
+     "subject": "BEDROOM 2",
+     "verdict": "NEEDS_REVIEW",
+     "ok": true,
+     "detail": "Bedroom 2: size not found on the plan (No size under or beside the label, and no dimension strings next to it)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 3
+  },
+  {
+   "name": "r3-norooms",
+   "violations": [
+    {
+     "id": "sa-area",
+     "rule": "room-area",
+     "subject": "SLEEPING AREA A",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Sleeping Area A is smaller than a habitable room may be (52 sq ft (6'-6\" × 8'-0\"))"
+    },
+    {
+     "id": "nur-area",
+     "rule": "room-area",
+     "subject": "NURSERY",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Nursery is smaller than a habitable room may be (52 sq ft (6'-6\" × 8'-0\"))"
+    },
+    {
+     "id": "sa-clg",
+     "rule": "ceiling-height",
+     "subject": "SLEEPING AREA A",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Sleeping Area A ceiling is below 7 ft (6'-8\")"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 2
+  },
+  {
+   "name": "r4-florida",
+   "violations": [],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": true,
+   "countProblems": [],
+   "roomsFound": 2
+  },
+  {
+   "name": "r5-sdcounty",
+   "violations": [
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (No CO alarm symbol or note found)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 2
+  },
+  {
+   "name": "sample-plan-set",
+   "violations": [
+    {
+     "id": "bed2-area",
+     "rule": "room-area",
+     "subject": "BEDROOM 2",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Bedroom 2 is smaller than a habitable room may be (67.5 sq ft (9'-0\" × 7'-6\"))"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (No CO alarm symbol or note found)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 30
+  }
+ ],
+ "synth": [
+  {
+   "name": "lex-bedroom-under",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BEDROOM 2",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Bedroom 2 is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"))"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BEDROOM 2",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Bedroom 2 escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-bedroom-beside",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BEDROOM 2",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Bedroom 2 is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"))"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BEDROOM 2",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Bedroom 2 escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-bedroom-dimstrings",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BEDROOM 2",
+     "verdict": "NEEDS_REVIEW",
+     "ok": true,
+     "detail": "Bedroom 2 is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"), from the dimension strings next to the room)"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BEDROOM 2",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Bedroom 2 escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-bedroom-none",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BEDROOM 2",
+     "verdict": "NEEDS_REVIEW",
+     "ok": true,
+     "detail": "Bedroom 2: size not found on the plan (No size under or beside the label, and no dimension strings next to it)"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BEDROOM 2",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Bedroom 2 escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-br-under",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BR 2",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Br 2 is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"))"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BR 2",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Br 2 escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-br-beside",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BR 2",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Br 2 is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"))"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BR 2",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Br 2 escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-br-dimstrings",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BR 2",
+     "verdict": "NEEDS_REVIEW",
+     "ok": true,
+     "detail": "Br 2 is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"), from the dimension strings next to the room)"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BR 2",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Br 2 escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-br-none",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BR 2",
+     "verdict": "NEEDS_REVIEW",
+     "ok": true,
+     "detail": "Br 2: size not found on the plan (No size under or beside the label, and no dimension strings next to it)"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BR 2",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Br 2 escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-bdrm-under",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BDRM 2",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Bdrm 2 is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"))"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BDRM 2",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Bdrm 2 escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-bdrm-beside",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BDRM 2",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Bdrm 2 is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"))"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BDRM 2",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Bdrm 2 escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-bdrm-dimstrings",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BDRM 2",
+     "verdict": "NEEDS_REVIEW",
+     "ok": true,
+     "detail": "Bdrm 2 is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"), from the dimension strings next to the room)"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BDRM 2",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Bdrm 2 escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-bdrm-none",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BDRM 2",
+     "verdict": "NEEDS_REVIEW",
+     "ok": true,
+     "detail": "Bdrm 2: size not found on the plan (No size under or beside the label, and no dimension strings next to it)"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BDRM 2",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Bdrm 2 escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-bed-under",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BED 2",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Bed 2 is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"))"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BED 2",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Bed 2 escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-bed-beside",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BED 2",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Bed 2 is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"))"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BED 2",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Bed 2 escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-bed-dimstrings",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BED 2",
+     "verdict": "NEEDS_REVIEW",
+     "ok": true,
+     "detail": "Bed 2 is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"), from the dimension strings next to the room)"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BED 2",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Bed 2 escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-bed-none",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BED 2",
+     "verdict": "NEEDS_REVIEW",
+     "ok": true,
+     "detail": "Bed 2: size not found on the plan (No size under or beside the label, and no dimension strings next to it)"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BED 2",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Bed 2 escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-owners-under",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "OWNER'S SUITE",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Owner'S Suite is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"))"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "OWNER'S SUITE",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Owner'S Suite escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-owners-beside",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "OWNER'S SUITE",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Owner'S Suite is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"))"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "OWNER'S SUITE",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Owner'S Suite escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-owners-dimstrings",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "OWNER'S SUITE",
+     "verdict": "NEEDS_REVIEW",
+     "ok": true,
+     "detail": "Owner'S Suite is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"), from the dimension strings next to the room)"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "OWNER'S SUITE",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Owner'S Suite escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-owners-none",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "OWNER'S SUITE",
+     "verdict": "NEEDS_REVIEW",
+     "ok": true,
+     "detail": "Owner'S Suite: size not found on the plan (No size under or beside the label, and no dimension strings next to it)"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "OWNER'S SUITE",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Owner'S Suite escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-primary-under",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "PRIMARY SUITE",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Primary Suite is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"))"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "PRIMARY SUITE",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Primary Suite escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-primary-beside",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "PRIMARY SUITE",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Primary Suite is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"))"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "PRIMARY SUITE",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Primary Suite escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-primary-dimstrings",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "PRIMARY SUITE",
+     "verdict": "NEEDS_REVIEW",
+     "ok": true,
+     "detail": "Primary Suite is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"), from the dimension strings next to the room)"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "PRIMARY SUITE",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Primary Suite escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-primary-none",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "PRIMARY SUITE",
+     "verdict": "NEEDS_REVIEW",
+     "ok": true,
+     "detail": "Primary Suite: size not found on the plan (No size under or beside the label, and no dimension strings next to it)"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "PRIMARY SUITE",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Primary Suite escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-guest-under",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "GUEST ROOM",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Guest Room is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"))"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "GUEST ROOM",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Guest Room escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-guest-beside",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "GUEST ROOM",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Guest Room is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"))"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "GUEST ROOM",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Guest Room escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-guest-dimstrings",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "GUEST ROOM",
+     "verdict": "NEEDS_REVIEW",
+     "ok": true,
+     "detail": "Guest Room is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"), from the dimension strings next to the room)"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "GUEST ROOM",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Guest Room escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-guest-none",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "GUEST ROOM",
+     "verdict": "NEEDS_REVIEW",
+     "ok": true,
+     "detail": "Guest Room: size not found on the plan (No size under or beside the label, and no dimension strings next to it)"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "GUEST ROOM",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Guest Room escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-nursery-under",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "NURSERY",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Nursery is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"))"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "NURSERY",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Nursery escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-nursery-beside",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "NURSERY",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Nursery is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"))"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "NURSERY",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Nursery escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-nursery-dimstrings",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "NURSERY",
+     "verdict": "NEEDS_REVIEW",
+     "ok": true,
+     "detail": "Nursery is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"), from the dimension strings next to the room)"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "NURSERY",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Nursery escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-nursery-none",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "NURSERY",
+     "verdict": "NEEDS_REVIEW",
+     "ok": true,
+     "detail": "Nursery: size not found on the plan (No size under or beside the label, and no dimension strings next to it)"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "NURSERY",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Nursery escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-jadu-under",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "JADU",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Jadu is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"))"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "JADU",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Jadu escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-jadu-beside",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "JADU",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Jadu is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"))"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "JADU",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Jadu escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-jadu-dimstrings",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "JADU",
+     "verdict": "NEEDS_REVIEW",
+     "ok": true,
+     "detail": "Jadu is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"), from the dimension strings next to the room)"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "JADU",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Jadu escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-jadu-none",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "JADU",
+     "verdict": "NEEDS_REVIEW",
+     "ok": true,
+     "detail": "Jadu: size not found on the plan (No size under or beside the label, and no dimension strings next to it)"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "JADU",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Jadu escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-adubed-under",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "ADU BEDROOM",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Adu Bedroom is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"))"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "ADU BEDROOM",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Adu Bedroom escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-adubed-beside",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "ADU BEDROOM",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Adu Bedroom is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"))"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "ADU BEDROOM",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Adu Bedroom escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-adubed-dimstrings",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "ADU BEDROOM",
+     "verdict": "NEEDS_REVIEW",
+     "ok": true,
+     "detail": "Adu Bedroom is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"), from the dimension strings next to the room)"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "ADU BEDROOM",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Adu Bedroom escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-adubed-none",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "ADU BEDROOM",
+     "verdict": "NEEDS_REVIEW",
+     "ok": true,
+     "detail": "Adu Bedroom: size not found on the plan (No size under or beside the label, and no dimension strings next to it)"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "ADU BEDROOM",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Adu Bedroom escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "notes-xref",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BEDROOM 2",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Bedroom 2 is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"))"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BEDROOM 2",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Bedroom 2 escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Smoke alarm locations: On sheet A2.2, which is not in this upload"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Carbon monoxide alarms: On sheet A2.2, which is not in this upload"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "notes-none",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BEDROOM 2",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Bedroom 2 is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"))"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BEDROOM 2",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Bedroom 2 escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (No CO alarm symbol or note found)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "notes-symbols",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BEDROOM 2",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Bedroom 2 is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"))"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BEDROOM 2",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Bedroom 2 escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "rot90-bedroom-under",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BEDROOM 2",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Bedroom 2 is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"))"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BEDROOM 2",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Bedroom 2 escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "rot90-br-under",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BR 2",
+     "verdict": "NEEDS_REVIEW",
+     "ok": true,
+     "detail": "Br 2: size not found on the plan (No size under or beside the label, and no dimension strings next to it)"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BR 2",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Br 2 escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "png150-bedroom-under",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BEDROOM 2",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Bedroom 2 is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"))"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BEDROOM 2",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Bedroom 2 escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "png300-bedroom-under",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BEDROOM 2",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Bedroom 2 is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"))"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BEDROOM 2",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Bedroom 2 escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "png150-owners-under",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "OWNER'S SUITE",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Owner'S Suite is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"))"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "OWNER'S SUITE",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Owner'S Suite escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "png300-owners-under",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "OWNER'S SUITE",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Owner'S Suite is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"))"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "OWNER'S SUITE",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Owner'S Suite escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "norooms-chambre",
+   "violations": [
+    {
+     "id": "rooms",
+     "rule": "rooms-detected",
+     "subject": "",
+     "verdict": "NEEDS_REVIEW",
+     "ok": true,
+     "detail": "Unrecognized room: Chambre 2 (7'-0\" x 9'-0\" (63 sq ft))"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Smoke alarm locations: No bedrooms were identified on this sheet"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Carbon monoxide alarms: No bedrooms were identified on this sheet"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 3
+  },
+  {
+   "name": "florida-pack",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BEDROOM 2",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Bedroom 2 is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"))"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BEDROOM 2",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Bedroom 2 escape window size: No window schedule in this upload, so the escape opening’s size can’t be checked"
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (only a general note) (Note only: “1. SMOKE AND CARBON MONOXIDE ALARMS SHALL BE INSTALLED PER CRC R314 AND R315.”)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": true,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "texas-guard",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BEDROOM 2",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Minimum habitable room area: We don’t check Texas building codes yet. The plans give an address in Texas (“, TX 78701”)."
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BEDROOM 2",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Bedroom 2 escape window size: We don’t check Texas building codes yet. The plans give an address in Texas (“, TX 78701”)."
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Smoke alarm locations: We don’t check Texas building codes yet. The plans give an address in Texas (“, TX 78701”)."
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "NOT_CHECKED",
+     "ok": true,
+     "detail": "Carbon monoxide alarms: We don’t check Texas building codes yet. The plans give an address in Texas (“, TX 78701”)."
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": true,
+   "countProblems": [],
+   "roomsFound": 4
+  }
+ ],
+ "summary": {
+  "fixtures": {
+   "fixtures": 7,
+   "planted": 16,
+   "fail": 15,
+   "needsReview": 1,
+   "notChecked": 0,
+   "pass": 0,
+   "missing": 0,
+   "silentMisses": 0,
+   "falsePositives": 0,
+   "guardWrong": 0,
+   "countProblems": 0,
+   "passingFixtures": 7,
+   "rules": {
+    "room-width": {
+     "planted": 1,
+     "fail": 1,
+     "review": 0,
+     "notChecked": 0,
+     "silent": 0
+    },
+    "room-area": {
+     "planted": 6,
+     "fail": 5,
+     "review": 1,
+     "notChecked": 0,
+     "silent": 0
+    },
+    "smoke-alarms": {
+     "planted": 4,
+     "fail": 4,
+     "review": 0,
+     "notChecked": 0,
+     "silent": 0
+    },
+    "co-alarms": {
+     "planted": 4,
+     "fail": 4,
+     "review": 0,
+     "notChecked": 0,
+     "silent": 0
+    },
+    "ceiling-height": {
+     "planted": 1,
+     "fail": 1,
+     "review": 0,
+     "notChecked": 0,
+     "silent": 0
+    }
+   }
+  },
+  "synth": {
+   "fixtures": 52,
+   "planted": 205,
+   "fail": 125,
+   "needsReview": 22,
+   "notChecked": 58,
+   "pass": 0,
+   "missing": 0,
+   "silentMisses": 0,
+   "falsePositives": 0,
+   "guardWrong": 0,
+   "countProblems": 0,
+   "passingFixtures": 52,
+   "rules": {
+    "room-area": {
+     "planted": 51,
+     "fail": 29,
+     "review": 21,
+     "notChecked": 1,
+     "silent": 0
+    },
+    "egress-size": {
+     "planted": 51,
+     "fail": 0,
+     "review": 0,
+     "notChecked": 51,
+     "silent": 0
+    },
+    "smoke-alarms": {
+     "planted": 51,
+     "fail": 48,
+     "review": 0,
+     "notChecked": 3,
+     "silent": 0
+    },
+    "co-alarms": {
+     "planted": 51,
+     "fail": 48,
+     "review": 0,
+     "notChecked": 3,
+     "silent": 0
+    },
+    "rooms-detected": {
+     "planted": 1,
+     "fail": 0,
+     "review": 1,
+     "notChecked": 0,
+     "silent": 0
+    }
+   }
+  },
+  "all": {
+   "fixtures": 59,
+   "planted": 221,
+   "fail": 140,
+   "needsReview": 23,
+   "notChecked": 58,
+   "pass": 0,
+   "missing": 0,
+   "silentMisses": 0,
+   "falsePositives": 0,
+   "guardWrong": 0,
+   "countProblems": 0,
+   "passingFixtures": 59,
+   "rules": {
+    "room-width": {
+     "planted": 1,
+     "fail": 1,
+     "review": 0,
+     "notChecked": 0,
+     "silent": 0
+    },
+    "room-area": {
+     "planted": 57,
+     "fail": 34,
+     "review": 22,
+     "notChecked": 1,
+     "silent": 0
+    },
+    "smoke-alarms": {
+     "planted": 55,
+     "fail": 52,
+     "review": 0,
+     "notChecked": 3,
+     "silent": 0
+    },
+    "co-alarms": {
+     "planted": 55,
+     "fail": 52,
+     "review": 0,
+     "notChecked": 3,
+     "silent": 0
+    },
+    "ceiling-height": {
+     "planted": 1,
+     "fail": 1,
+     "review": 0,
+     "notChecked": 0,
+     "silent": 0
+    },
+    "egress-size": {
+     "planted": 51,
+     "fail": 0,
+     "review": 0,
+     "notChecked": 51,
+     "silent": 0
+    },
+    "rooms-detected": {
+     "planted": 1,
+     "fail": 0,
+     "review": 1,
+     "notChecked": 0,
+     "silent": 0
+    }
+   }
+  }
+ }
+}
