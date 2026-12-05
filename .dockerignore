@@ -1,0 +1,10 @@
+node_modules
+dist
+.gp-data
+.env
+.env.*
+!.env.example
+test
+eval/results
+*.log
+.git

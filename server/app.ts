@@ -4,12 +4,18 @@
 */
 import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify'
 import cookie from '@fastify/cookie'
+import rateLimit from '@fastify/rate-limit'
+import helmet from '@fastify/helmet'
+import fastifyStatic from '@fastify/static'
+import { existsSync } from 'node:fs'
+import { resolve } from 'node:path'
 import type { Config } from './config'
 import type { Db } from './db'
 import type { ObjectStore } from './storage'
 import { checkSig, newOrgKey, open, seal, sha256, signUrl, token, unwrapKey, wrapKey } from './crypto'
 import { meter, noBilling, usageSince, type BillingProvider } from './billing'
 import { aiVision, type VisionProvider } from './ai'
+import { applyEvent, consume, createCheckout, entitlement, verifySignature } from './stripe'
 
 type Role = 'owner' | 'admin' | 'member' | 'viewer'
 type Sess = { user: string; org: string; role: Role; email: string }
@@ -17,7 +23,7 @@ const RANK: Record<Role, number> = { viewer: 0, member: 1, admin: 2, owner: 3 }
 const COOKIE = 'gp_s'
 const id = (p: string) => `${p}_${token(12)}`
 
-export type Deps = { logStream?: NodeJS.WritableStream; cfg: Config; db: Db; store: ObjectStore; billing?: BillingProvider; vision?: VisionProvider; now?: () => number; mail?: (to: string, link: string) => Promise<void> }
+export type Deps = { logStream?: NodeJS.WritableStream; cfg: Config; db: Db; store: ObjectStore; billing?: BillingProvider; vision?: VisionProvider; now?: () => number; mail?: (to: string, link: string) => Promise<void>; fetchImpl?: typeof fetch }
 
 export async function buildApp(d: Deps) {
   const { cfg, db, store } = d
@@ -34,6 +40,15 @@ export async function buildApp(d: Deps) {
     },
   })
   await app.register(cookie)
+  // Security headers. CSP is off for now: pdf.js and OCR need workers and WebAssembly; tighten before launch (docs/DEPLOY.md)
+  await app.register(helmet, { contentSecurityPolicy: false, crossOriginEmbedderPolicy: false })
+  // Rate limits: generous overall, strict on sign-in emails (per address, so nobody can mail-bomb an inbox)
+  await app.register(rateLimit, { global: true, max: 600, timeWindow: '1 minute' })
+  // Keep the raw JSON body (Stripe signs the exact bytes)
+  app.addContentTypeParser('application/json', { parseAs: 'string' }, (req, body, done) => {
+    ;(req as FastifyRequest & { rawBody?: string }).rawBody = String(body)
+    try { done(null, body ? JSON.parse(String(body)) : {}) } catch (e) { ;(e as { statusCode?: number }).statusCode = 400; done(e as Error) }
+  })
   app.addContentTypeParser(['application/octet-stream', 'application/pdf', 'image/png', 'image/jpeg', 'image/webp', 'text/plain'], { parseAs: 'buffer' }, (_r, body, done) => done(null, body))
 
   const audit = (s: Pick<Sess, 'org' | 'user'> | null, org: string, action: string, target?: string) =>
@@ -83,9 +98,13 @@ export async function buildApp(d: Deps) {
   }
 
   // ---------- auth: email magic link ----------
-  app.post('/api/auth/email', async (req, rep) => {
+  app.post('/api/auth/email', {
+    config: { rateLimit: { max: cfg.signinLimit, timeWindow: '15 minutes', hook: 'preHandler', keyGenerator: (req: FastifyRequest) => `signin:${String((req.body as { email?: string } | undefined)?.email ?? req.ip).trim().toLowerCase()}` } },
+  }, async (req, rep) => {
     const { email } = (req.body ?? {}) as { email?: string }
     if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return rep.code(400).send({ code: 'bad_email' })
+    // In production with no mail service, say so; never report a link as sent when it wasn't
+    if (!d.mail && !cfg.devMagicLinks) return rep.code(503).send({ code: 'email_sign_in_off' })
     const t = token()
     await db.query('insert into login_tokens (token_hash, email, expires_at) values ($1, $2, $3)', [sha256(t), email.toLowerCase(), new Date(now() + 15 * 60e3).toISOString()])
     const link = `${cfg.appUrl.replace(/\/$/, '')}/api/auth/callback?token=${t}`
@@ -211,9 +230,15 @@ export async function buildApp(d: Deps) {
     const { path, data, merge } = (req.body ?? {}) as { path?: string; data?: Record<string, unknown>; merge?: boolean }
     if (!path || !data || !canWrite(S(req), path)) return rep.code(403).send({ code: 'forbidden' })
     const created = !(await db.query('select 1 from docs where org_id = $1 and path = $2', [S(req).org, path])).length
+    // A new review is one plan set: that's what's metered and, with billing on, what uses a credit.
+    // Files are uploaded in encrypted chunks, so counting uploads would bill one set several times.
+    // Revision rounds update the same review and aren't charged again.
+    const newReview = created && /^(reviews|data\/users\/[^/]+)\/rev-[^/]+$/.test(path)
+    if (newReview && cfg.stripe && !(await consume(db, S(req).org, cfg.freeSets))) return rep.code(402).send({ code: 'payment_required' })
     if (merge && !created) await db.query(`update docs set data = data || $3::jsonb, updated_at = now() where org_id = $1 and path = $2`, [S(req).org, path, JSON.stringify(data)])
     else await db.query(`insert into docs (org_id, path, parent, owner_id, data) values ($1, $2, $3, $4, $5::jsonb) on conflict (org_id, path) do update set data = excluded.data, updated_at = now()`, [S(req).org, path, parentOf(path), S(req).user, JSON.stringify(data)])
     if (created) await audit(S(req), S(req).org, 'doc.create', path)
+    if (newReview) await meter(db, billing, S(req).org, 'plan_set')
     return { ok: true }
   })
   app.delete('/api/docs', { preHandler: need('viewer') }, async (req, rep) => {
@@ -231,7 +256,6 @@ export async function buildApp(d: Deps) {
     const fid = id('f')
     await store.put(`${S(req).org}/${fid}`, seal(await orgKey(S(req).org), body))
     await db.query('insert into files (id, org_id, owner_id, size, content_type) values ($1, $2, $3, $4, $5)', [fid, S(req).org, S(req).user, body.length, String(req.headers['content-type'] ?? 'application/octet-stream')])
-    await meter(db, billing, S(req).org, 'plan_set')
     await audit(S(req), S(req).org, 'file.upload', fid)
     return { id: fid, url: signUrl(cfg.masterKey, fid, S(req).org, 300, now()) }
   })
@@ -270,6 +294,37 @@ export async function buildApp(d: Deps) {
     await db.query('insert into ai_decisions (org_id, finding, decision) values ($1, $2, $3)', [S(req).org, finding.slice(0, 200), decision])
     return { ok: true }
   })
+
+  // ---------- billing (Stripe): off unless configured ----------
+  const f = d.fetchImpl ?? fetch
+  app.get('/api/billing', { preHandler: need('viewer') }, async (req) => {
+    if (!cfg.stripe) return { enabled: false }
+    const e = await entitlement(db, S(req).org, cfg.freeSets)
+    return { enabled: true, mode: cfg.stripe.mode, credits: e.credits, subscription: e.subscription_status }
+  })
+  app.post('/api/billing/checkout', { preHandler: need('admin') }, async (req, rep) => {
+    if (!cfg.stripe) return rep.code(404).send({ code: 'billing_off' })
+    const url = await createCheckout(cfg.stripe, f, S(req).org, S(req).email, cfg.appUrl)
+    await audit(S(req), S(req).org, 'billing.checkout')
+    return { url }
+  })
+  app.post('/api/billing/webhook', async (req, rep) => {
+    if (!cfg.stripe) return rep.code(404).send({ code: 'billing_off' })
+    const raw = (req as FastifyRequest & { rawBody?: string }).rawBody ?? ''
+    if (!verifySignature(raw, req.headers['stripe-signature'] as string | undefined, cfg.stripe.webhookSecret, Math.floor(now() / 1000))) return rep.code(400).send({ code: 'bad_signature' })
+    const result = await applyEvent(db, cfg.stripe, req.body as Parameters<typeof applyEvent>[2], cfg.freeSets)
+    return { received: true, result }
+  })
+
+  // ---------- health and the built app ----------
+  app.get('/api/health', async () => {
+    await db.query('select 1')
+    return { ok: true }
+  })
+  if (cfg.staticDir && existsSync(resolve(cfg.staticDir, 'index.html'))) {
+    await app.register(fastifyStatic, { root: resolve(cfg.staticDir), index: ['index.html'], wildcard: false })
+    app.setNotFoundHandler((req, rep) => (req.url.startsWith('/api/') || req.method !== 'GET' ? rep.code(404).send({ code: 'not_found' }) : rep.sendFile('index.html')))
+  }
 
   return app
 }

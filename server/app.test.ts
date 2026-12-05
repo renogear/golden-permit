@@ -96,6 +96,10 @@ describe('files', () => {
     expect((await app.inject({ method: 'GET', url: `/api/files/${id}/url`, headers: { cookie: b.cookie } })).statusCode).toBe(404)
     clock += 10 * 60e3
     expect((await app.inject({ method: 'GET', url })).statusCode).toBe(403)
+    // Uploads (encrypted chunks) aren't metered; a new review is one plan set, however many chunks its file has
+    expect((await app.inject({ method: 'GET', url: '/api/usage', headers: { cookie: a.cookie } })).json()).toEqual([])
+    await app.inject({ method: 'POST', url: '/api/files', headers: { cookie: a.cookie, 'content-type': 'application/pdf' }, payload: Buffer.from('chunk 2') })
+    for (const _ of [1, 2]) await app.inject({ method: 'PUT', url: '/api/docs', headers: { cookie: a.cookie }, payload: { path: 'reviews/rev-meter1', data: { name: 'Set', rounds: [] } } })
     const usage = await app.inject({ method: 'GET', url: '/api/usage', headers: { cookie: a.cookie } })
     expect(usage.json()).toEqual([{ kind: 'plan_set', total: 1 }])
   })
