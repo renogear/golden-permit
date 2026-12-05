@@ -129,3 +129,19 @@ Run it with `npm run eval` (it writes `eval/results/latest.json`). `npm test` is
   - Hillsborough County (unincorporated) and the City of Tampa.
   - Why: high volume (2,042 + 815 new single-family homes, Jan–Oct 2026). Tampa runs permits through Accela and publishes a guide to finding permit status and comments there, so pairing plans with comments by Florida public-records request (Ch. 119) looks most practical. Whether Tampa's comments are public without a login still needs checking.
   - Orange County / Orlando is second: Orlando publishes permit data on its open data site.
+
+## Phases 3 and 5: Dec 4 (backend, server-side AI)
+
+Neither phase changes the engine, so the fixture numbers are unchanged: **59 of 59 pass, 0 silent misses**. `npm test` now also runs 13 backend tests, and **all 72 tests pass**. End to end in backend mode (`server` + `dev:full`): sign in → upload the sample set → review → saved review listed; the stored file is ciphertext.
+
+**AI accuracy is unmeasured.** No paid calls are made until a key is added. The verifier is tested with a scripted provider:
+- A finding with no box is dropped.
+- A "this passes" claim is dropped.
+- A quote not visible near its box is dropped.
+- Tiles under 150 DPI are refused.
+- Answers to NEEDS REVIEW items come back labeled as the AI's answer.
+
+**To measure AI once a key is set:**
+1. Run `/api/ai/vision` over the synthetic variants whose alarms are drawn as graphics, and over `three-sheet-set` (legend on E1, symbols as vectors).
+2. Score kept findings against the planted violations.
+3. Track drop reasons as the hallucination rate.
