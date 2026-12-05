@@ -11,21 +11,28 @@
     "setup-ocr": "mkdir -p public/ocr && cp node_modules/tesseract.js/dist/worker.min.js public/ocr/ && cp node_modules/tesseract.js-core/tesseract-core-lstm.wasm.js node_modules/tesseract.js-core/tesseract-core-simd-lstm.wasm.js node_modules/tesseract.js-core/tesseract-core-relaxedsimd-lstm.wasm.js public/ocr/ && base64 -w0 node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz > public/ocr/eng.traineddata.txt",
     "test": "vitest run",
     "eval": "tsx eval/fixtures.ts --json eval/results/latest.json && tsx eval/letters.ts",
-    "synth": "python3 test/fixtures/synth/gen.py"
+    "synth": "python3 test/fixtures/synth/gen.py",
+    "server": "tsx server/index.ts",
+    "dev:full": "VITE_BACKEND=1 vite"
   },
   "dependencies": {
+    "@electric-sql/pglite": "^0.3.16",
+    "@fastify/cookie": "^11.1.5",
     "@fontsource/geist-sans": "^5.3.0",
     "@fontsource/instrument-serif": "^5.3.0",
     "@tesseract.js-data/eng": "^1.0.0",
+    "fastify": "^5.12.8",
     "html2canvas": "^1.4.1",
     "jspdf": "^2.5.2",
     "pdfjs-dist": "^6.5.438",
+    "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",

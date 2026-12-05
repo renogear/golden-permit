@@ -1,3 +1,4 @@
+import { backendAssets, backendOn } from './backend'
 import { use, type Assets, type DB, type DocRef, type User } from './platform'
 import type { Finding, Note, ProjectInfo, ProjectKind, Severity, Status } from './types'
 
@@ -210,7 +211,7 @@ export async function fetchFile(round: Pick<Round, 'assetId' | 'file'>): Promise
     const key = await crypto.subtle.importKey('raw', unb64(f.key), 'AES-GCM', false, ['decrypt'])
     const pieces: ArrayBuffer[] = []
     for (const p of f.parts) {
-      const res = await fetch(`/_blob/${p.id}`)
+      const res = backendOn() ? await backendAssets.fetch(p.id) : await fetch(`/_blob/${p.id}`)
       if (!res.ok) throw fail()
       const sealed = unb64(await res.text())
       pieces.push(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(p.iv) }, key, sealed).catch(() => Promise.reject(fail())))
@@ -218,7 +219,7 @@ export async function fetchFile(round: Pick<Round, 'assetId' | 'file'>): Promise
     return new Blob(pieces, { type: f.type })
   }
   if (!round.assetId) throw new Error('The plan file for this review wasn’t stored. Upload it again to reopen it.')
-  const res = await fetch(`/_blob/${round.assetId}`)
+  const res = backendOn() ? await backendAssets.fetch(round.assetId) : await fetch(`/_blob/${round.assetId}`)
   if (!res.ok) throw fail()
   return res.blob()
 }
