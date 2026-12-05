@@ -1,0 +1,2473 @@
+{
+ "fixtures": [
+  {
+   "name": "r1-labels",
+   "violations": [
+    {
+     "id": "suite-width",
+     "rule": "room-width",
+     "subject": "OWNER'S SUITE",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "br2-area",
+     "rule": "room-area",
+     "subject": "BR 2",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "bed3-area",
+     "rule": "room-area",
+     "subject": "BED 3",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    }
+   ],
+   "silentMisses": 5,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 2
+  },
+  {
+   "name": "r1b-boilerplate",
+   "violations": [
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "PASS",
+     "ok": false,
+     "detail": "Smoke alarms shown: Smoke alarm notes found on the sheet"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "PASS",
+     "ok": false,
+     "detail": "CO alarms shown: Carbon monoxide notes found on the sheet"
+    }
+   ],
+   "silentMisses": 2,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 2
+  },
+  {
+   "name": "r2-dimstrings",
+   "violations": [
+    {
+     "id": "bed2-area",
+     "rule": "room-area",
+     "subject": "BEDROOM 2",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    }
+   ],
+   "silentMisses": 1,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 3
+  },
+  {
+   "name": "r3-norooms",
+   "violations": [
+    {
+     "id": "rooms-found",
+     "rule": "rooms-detected",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "sa-area",
+     "rule": "room-area",
+     "subject": "SLEEPING AREA A",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "nur-area",
+     "rule": "room-area",
+     "subject": "NURSERY",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "sa-clg",
+     "rule": "ceiling-height",
+     "subject": "SLEEPING AREA A",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    }
+   ],
+   "silentMisses": 5,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 0
+  },
+  {
+   "name": "r4-florida",
+   "violations": [],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": false,
+   "countProblems": [],
+   "roomsFound": 2
+  },
+  {
+   "name": "r5-sdcounty",
+   "violations": [
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "PASS",
+     "ok": false,
+     "detail": "Smoke alarms shown: Smoke alarm notes found on the sheet"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "PASS",
+     "ok": false,
+     "detail": "CO alarms shown: Carbon monoxide notes found on the sheet"
+    }
+   ],
+   "silentMisses": 2,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 2
+  },
+  {
+   "name": "sample-plan-set",
+   "violations": [
+    {
+     "id": "bed2-area",
+     "rule": "room-area",
+     "subject": "BEDROOM 2",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Bedroom 2 is smaller than a habitable room may be (67.5 sq ft (9'-0\" × 7'-6\"))"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (No CO alarm symbol or note found)"
+    }
+   ],
+   "silentMisses": 0,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [
+    "smoke-alarms passed on A2.1 without A2\\.2: \"Smoke alarms shown: Smoke alarm notes found on the sheet\"",
+    "scale counted 5× (max 1)",
+    "egress-door counted 3× (max 1)",
+    "window-schedule counted 3× (max 1)",
+    "dimension-string counted 4× (max 2)",
+    "ceiling-noted counted 2× (max 1)",
+    "bath-exhaust counted 2× (max 1)",
+    "egress-door reported on A0.1"
+   ],
+   "roomsFound": 31
+  }
+ ],
+ "synth": [
+  {
+   "name": "lex-bedroom-under",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BEDROOM 2",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Bedroom 2 is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"))"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BEDROOM 2",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "PASS",
+     "ok": false,
+     "detail": "Smoke alarms shown: Smoke alarm notes found on the sheet"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "PASS",
+     "ok": false,
+     "detail": "CO alarms shown: Carbon monoxide notes found on the sheet"
+    }
+   ],
+   "silentMisses": 3,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-bedroom-beside",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BEDROOM 2",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BEDROOM 2",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "PASS",
+     "ok": false,
+     "detail": "Smoke alarms shown: Smoke alarm notes found on the sheet"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "PASS",
+     "ok": false,
+     "detail": "CO alarms shown: Carbon monoxide notes found on the sheet"
+    }
+   ],
+   "silentMisses": 4,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-bedroom-dimstrings",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BEDROOM 2",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BEDROOM 2",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "PASS",
+     "ok": false,
+     "detail": "Smoke alarms shown: Smoke alarm notes found on the sheet"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "PASS",
+     "ok": false,
+     "detail": "CO alarms shown: Carbon monoxide notes found on the sheet"
+    }
+   ],
+   "silentMisses": 4,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-bedroom-none",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BEDROOM 2",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BEDROOM 2",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "PASS",
+     "ok": false,
+     "detail": "Smoke alarms shown: Smoke alarm notes found on the sheet"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "PASS",
+     "ok": false,
+     "detail": "CO alarms shown: Carbon monoxide notes found on the sheet"
+    }
+   ],
+   "silentMisses": 4,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-br-under",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BR 2",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BR 2",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    }
+   ],
+   "silentMisses": 4,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 3
+  },
+  {
+   "name": "lex-br-beside",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BR 2",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BR 2",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    }
+   ],
+   "silentMisses": 4,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 3
+  },
+  {
+   "name": "lex-br-dimstrings",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BR 2",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BR 2",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    }
+   ],
+   "silentMisses": 4,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 3
+  },
+  {
+   "name": "lex-br-none",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BR 2",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BR 2",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    }
+   ],
+   "silentMisses": 4,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 3
+  },
+  {
+   "name": "lex-bdrm-under",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BDRM 2",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Bdrm 2 is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"))"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BDRM 2",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "PASS",
+     "ok": false,
+     "detail": "Smoke alarms shown: Smoke alarm notes found on the sheet"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "PASS",
+     "ok": false,
+     "detail": "CO alarms shown: Carbon monoxide notes found on the sheet"
+    }
+   ],
+   "silentMisses": 3,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-bdrm-beside",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BDRM 2",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BDRM 2",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "PASS",
+     "ok": false,
+     "detail": "Smoke alarms shown: Smoke alarm notes found on the sheet"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "PASS",
+     "ok": false,
+     "detail": "CO alarms shown: Carbon monoxide notes found on the sheet"
+    }
+   ],
+   "silentMisses": 4,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-bdrm-dimstrings",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BDRM 2",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BDRM 2",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "PASS",
+     "ok": false,
+     "detail": "Smoke alarms shown: Smoke alarm notes found on the sheet"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "PASS",
+     "ok": false,
+     "detail": "CO alarms shown: Carbon monoxide notes found on the sheet"
+    }
+   ],
+   "silentMisses": 4,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-bdrm-none",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BDRM 2",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BDRM 2",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "PASS",
+     "ok": false,
+     "detail": "Smoke alarms shown: Smoke alarm notes found on the sheet"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "PASS",
+     "ok": false,
+     "detail": "CO alarms shown: Carbon monoxide notes found on the sheet"
+    }
+   ],
+   "silentMisses": 4,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "lex-bed-under",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BED 2",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BED 2",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    }
+   ],
+   "silentMisses": 4,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 3
+  },
+  {
+   "name": "lex-bed-beside",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BED 2",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BED 2",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    }
+   ],
+   "silentMisses": 4,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 3
+  },
+  {
+   "name": "lex-bed-dimstrings",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BED 2",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BED 2",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    }
+   ],
+   "silentMisses": 4,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 3
+  },
+  {
+   "name": "lex-bed-none",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BED 2",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BED 2",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    }
+   ],
+   "silentMisses": 4,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 3
+  },
+  {
+   "name": "lex-owners-under",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "OWNER'S SUITE",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "OWNER'S SUITE",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    }
+   ],
+   "silentMisses": 4,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 3
+  },
+  {
+   "name": "lex-owners-beside",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "OWNER'S SUITE",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "OWNER'S SUITE",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    }
+   ],
+   "silentMisses": 4,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 3
+  },
+  {
+   "name": "lex-owners-dimstrings",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "OWNER'S SUITE",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "OWNER'S SUITE",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    }
+   ],
+   "silentMisses": 4,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 3
+  },
+  {
+   "name": "lex-owners-none",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "OWNER'S SUITE",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "OWNER'S SUITE",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    }
+   ],
+   "silentMisses": 4,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 3
+  },
+  {
+   "name": "lex-primary-under",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "PRIMARY SUITE",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "PRIMARY SUITE",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    }
+   ],
+   "silentMisses": 4,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 3
+  },
+  {
+   "name": "lex-primary-beside",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "PRIMARY SUITE",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "PRIMARY SUITE",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    }
+   ],
+   "silentMisses": 4,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 3
+  },
+  {
+   "name": "lex-primary-dimstrings",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "PRIMARY SUITE",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "PRIMARY SUITE",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    }
+   ],
+   "silentMisses": 4,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 3
+  },
+  {
+   "name": "lex-primary-none",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "PRIMARY SUITE",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "PRIMARY SUITE",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    }
+   ],
+   "silentMisses": 4,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 3
+  },
+  {
+   "name": "lex-guest-under",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "GUEST ROOM",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "GUEST ROOM",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    }
+   ],
+   "silentMisses": 4,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 3
+  },
+  {
+   "name": "lex-guest-beside",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "GUEST ROOM",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "GUEST ROOM",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    }
+   ],
+   "silentMisses": 4,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 3
+  },
+  {
+   "name": "lex-guest-dimstrings",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "GUEST ROOM",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "GUEST ROOM",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    }
+   ],
+   "silentMisses": 4,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 3
+  },
+  {
+   "name": "lex-guest-none",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "GUEST ROOM",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "GUEST ROOM",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    }
+   ],
+   "silentMisses": 4,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 3
+  },
+  {
+   "name": "lex-nursery-under",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "NURSERY",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "NURSERY",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    }
+   ],
+   "silentMisses": 4,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 3
+  },
+  {
+   "name": "lex-nursery-beside",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "NURSERY",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "NURSERY",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    }
+   ],
+   "silentMisses": 4,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 3
+  },
+  {
+   "name": "lex-nursery-dimstrings",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "NURSERY",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "NURSERY",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    }
+   ],
+   "silentMisses": 4,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 3
+  },
+  {
+   "name": "lex-nursery-none",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "NURSERY",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "NURSERY",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    }
+   ],
+   "silentMisses": 4,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 3
+  },
+  {
+   "name": "lex-jadu-under",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "JADU",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "JADU",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    }
+   ],
+   "silentMisses": 4,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 3
+  },
+  {
+   "name": "lex-jadu-beside",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "JADU",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "JADU",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    }
+   ],
+   "silentMisses": 4,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 3
+  },
+  {
+   "name": "lex-jadu-dimstrings",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "JADU",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "JADU",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    }
+   ],
+   "silentMisses": 4,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 3
+  },
+  {
+   "name": "lex-jadu-none",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "JADU",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "JADU",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    }
+   ],
+   "silentMisses": 4,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 3
+  },
+  {
+   "name": "lex-adubed-under",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "ADU BEDROOM",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "ADU BEDROOM",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    }
+   ],
+   "silentMisses": 4,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 3
+  },
+  {
+   "name": "lex-adubed-beside",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "ADU BEDROOM",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "ADU BEDROOM",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    }
+   ],
+   "silentMisses": 4,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 3
+  },
+  {
+   "name": "lex-adubed-dimstrings",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "ADU BEDROOM",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "ADU BEDROOM",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    }
+   ],
+   "silentMisses": 4,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 3
+  },
+  {
+   "name": "lex-adubed-none",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "ADU BEDROOM",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "ADU BEDROOM",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    }
+   ],
+   "silentMisses": 4,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 3
+  },
+  {
+   "name": "notes-xref",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BEDROOM 2",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Bedroom 2 is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"))"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BEDROOM 2",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "PASS",
+     "ok": false,
+     "detail": "Smoke alarms shown: Smoke alarm notes found on the sheet"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "PASS",
+     "ok": false,
+     "detail": "CO alarms shown: Carbon monoxide notes found on the sheet"
+    }
+   ],
+   "silentMisses": 3,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "notes-none",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BEDROOM 2",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Bedroom 2 is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"))"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BEDROOM 2",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Smoke alarm locations are not shown (No smoke alarm symbol or note found)"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Carbon monoxide alarm locations are not shown (No CO alarm symbol or note found)"
+    }
+   ],
+   "silentMisses": 1,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "notes-symbols",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BEDROOM 2",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Bedroom 2 is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"))"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BEDROOM 2",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    }
+   ],
+   "silentMisses": 1,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "rot90-bedroom-under",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BEDROOM 2",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Bedroom 2 is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"))"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BEDROOM 2",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "PASS",
+     "ok": false,
+     "detail": "Smoke alarms shown: Smoke alarm notes found on the sheet"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "PASS",
+     "ok": false,
+     "detail": "CO alarms shown: Carbon monoxide notes found on the sheet"
+    }
+   ],
+   "silentMisses": 3,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "rot90-br-under",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BR 2",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BR 2",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    }
+   ],
+   "silentMisses": 4,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 3
+  },
+  {
+   "name": "png150-bedroom-under",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BEDROOM 2",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Bedroom 2 is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"))"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BEDROOM 2",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "PASS",
+     "ok": false,
+     "detail": "Smoke alarms shown: Smoke alarm notes found on the sheet"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "PASS",
+     "ok": false,
+     "detail": "CO alarms shown: Carbon monoxide notes found on the sheet"
+    }
+   ],
+   "silentMisses": 3,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "png300-bedroom-under",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BEDROOM 2",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Bedroom 2 is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"))"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BEDROOM 2",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "PASS",
+     "ok": false,
+     "detail": "Smoke alarms shown: Smoke alarm notes found on the sheet"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "PASS",
+     "ok": false,
+     "detail": "CO alarms shown: Carbon monoxide notes found on the sheet"
+    }
+   ],
+   "silentMisses": 3,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 4
+  },
+  {
+   "name": "png150-owners-under",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "OWNER'S SUITE",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "OWNER'S SUITE",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    }
+   ],
+   "silentMisses": 4,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 3
+  },
+  {
+   "name": "png300-owners-under",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "OWNER'S SUITE",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "OWNER'S SUITE",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    }
+   ],
+   "silentMisses": 4,
+   "falsePositives": [],
+   "guardOk": null,
+   "countProblems": [],
+   "roomsFound": 3
+  },
+  {
+   "name": "florida-guard",
+   "violations": [
+    {
+     "id": "area",
+     "rule": "room-area",
+     "subject": "BEDROOM 2",
+     "verdict": "FAIL",
+     "ok": true,
+     "detail": "Bedroom 2 is smaller than a habitable room may be (63 sq ft (7'-0\" × 9'-0\"))"
+    },
+    {
+     "id": "egress",
+     "rule": "egress-size",
+     "subject": "BEDROOM 2",
+     "verdict": "MISSING",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "id": "smoke",
+     "rule": "smoke-alarms",
+     "subject": "",
+     "verdict": "PASS",
+     "ok": false,
+     "detail": "Smoke alarms shown: Smoke alarm notes found on the sheet"
+    },
+    {
+     "id": "co",
+     "rule": "co-alarms",
+     "subject": "",
+     "verdict": "PASS",
+     "ok": false,
+     "detail": "CO alarms shown: Carbon monoxide notes found on the sheet"
+    }
+   ],
+   "silentMisses": 3,
+   "falsePositives": [],
+   "guardOk": false,
+   "countProblems": [],
+   "roomsFound": 4
+  }
+ ],
+ "summary": {
+  "fixtures": {
+   "fixtures": 7,
+   "planted": 17,
+   "fail": 2,
+   "needsReview": 0,
+   "notChecked": 0,
+   "pass": 4,
+   "missing": 11,
+   "silentMisses": 15,
+   "falsePositives": 0,
+   "guardWrong": 1,
+   "countProblems": 8,
+   "passingFixtures": 0,
+   "rules": {
+    "room-width": {
+     "planted": 1,
+     "fail": 0,
+     "review": 0,
+     "notChecked": 0,
+     "silent": 1
+    },
+    "room-area": {
+     "planted": 6,
+     "fail": 1,
+     "review": 0,
+     "notChecked": 0,
+     "silent": 5
+    },
+    "smoke-alarms": {
+     "planted": 4,
+     "fail": 0,
+     "review": 0,
+     "notChecked": 0,
+     "silent": 4
+    },
+    "co-alarms": {
+     "planted": 4,
+     "fail": 1,
+     "review": 0,
+     "notChecked": 0,
+     "silent": 3
+    },
+    "rooms-detected": {
+     "planted": 1,
+     "fail": 0,
+     "review": 0,
+     "notChecked": 0,
+     "silent": 1
+    },
+    "ceiling-height": {
+     "planted": 1,
+     "fail": 0,
+     "review": 0,
+     "notChecked": 0,
+     "silent": 1
+    }
+   }
+  },
+  "synth": {
+   "fixtures": 50,
+   "planted": 198,
+   "fail": 11,
+   "needsReview": 0,
+   "notChecked": 0,
+   "pass": 26,
+   "missing": 161,
+   "silentMisses": 187,
+   "falsePositives": 0,
+   "guardWrong": 1,
+   "countProblems": 0,
+   "passingFixtures": 0,
+   "rules": {
+    "room-area": {
+     "planted": 50,
+     "fail": 9,
+     "review": 0,
+     "notChecked": 0,
+     "silent": 41
+    },
+    "egress-size": {
+     "planted": 50,
+     "fail": 0,
+     "review": 0,
+     "notChecked": 0,
+     "silent": 50
+    },
+    "smoke-alarms": {
+     "planted": 49,
+     "fail": 1,
+     "review": 0,
+     "notChecked": 0,
+     "silent": 48
+    },
+    "co-alarms": {
+     "planted": 49,
+     "fail": 1,
+     "review": 0,
+     "notChecked": 0,
+     "silent": 48
+    }
+   }
+  },
+  "all": {
+   "fixtures": 57,
+   "planted": 215,
+   "fail": 13,
+   "needsReview": 0,
+   "notChecked": 0,
+   "pass": 30,
+   "missing": 172,
+   "silentMisses": 202,
+   "falsePositives": 0,
+   "guardWrong": 2,
+   "countProblems": 8,
+   "passingFixtures": 0,
+   "rules": {
+    "room-width": {
+     "planted": 1,
+     "fail": 0,
+     "review": 0,
+     "notChecked": 0,
+     "silent": 1
+    },
+    "room-area": {
+     "planted": 56,
+     "fail": 10,
+     "review": 0,
+     "notChecked": 0,
+     "silent": 46
+    },
+    "smoke-alarms": {
+     "planted": 53,
+     "fail": 1,
+     "review": 0,
+     "notChecked": 0,
+     "silent": 52
+    },
+    "co-alarms": {
+     "planted": 53,
+     "fail": 2,
+     "review": 0,
+     "notChecked": 0,
+     "silent": 51
+    },
+    "rooms-detected": {
+     "planted": 1,
+     "fail": 0,
+     "review": 0,
+     "notChecked": 0,
+     "silent": 1
+    },
+    "ceiling-height": {
+     "planted": 1,
+     "fail": 0,
+     "review": 0,
+     "notChecked": 0,
+     "silent": 1
+    },
+    "egress-size": {
+     "planted": 50,
+     "fail": 0,
+     "review": 0,
+     "notChecked": 0,
+     "silent": 50
+    }
+   }
+  }
+ }
+}
