@@ -1,5 +1,5 @@
 import type { Finding, NotChecked, Passed, SheetResult } from './types'
-import { cite, editionFor, isUniversal, ruleOf, selectPack, stateName, type Guard } from '../rules'
+import { CA, cite, editionFor, isUniversal, ruleOf, selectPack, stateName, type Guard } from '../rules'
 import { codeEdition, codeEditionText, latestPlanDate } from './checks-extra'
 import { briefDate } from './brief'
 
@@ -131,6 +131,22 @@ export function finalize(input: SheetResult[], juris: string, opts: { cityLayer?
     }
     if (!isCA) { /* CALGreen is California-only */ } else if (/CALGREEN|GREEN BUILDING STANDARDS/.test(all)) setPassed.push({ id: 'set-calgreen', page: sheets[0].page, title: 'CALGreen measures noted', code: 'Plan submittal', detail: 'CALGreen is referenced in the set', confidence: 0.6 })
     else if (many) setFindings.push({ id: 'set-calgreen', page: sheets[0].page, topic: 'other', severity: 'minor', title: 'No CALGreen mandatory measures in the set', code: 'Plan submittal', codeTitle: 'CALGreen', why: 'California requires the CALGreen mandatory measures on new construction plans.', fix: 'Add the CALGreen mandatory measures checklist or notes.', regions: [], confidence: 0.6 })
+  }
+  // A non-California pack: California checks it has no section for go to Not checked with the reason,
+  // never cited as "section not mapped" and never counted as a pass or finding under another state's code
+  if (sel.pack && !sel.guard && sel.pack.state !== 'CA') {
+    const pk = sel.pack
+    const off = (id: string) => { const r = ruleOf(id).rule; return r in CA.rules && !(r in pk.rules) && !isUniversal(r) }
+    const why = (id: string) => pk.ca_only?.[ruleOf(id).rule] ?? `No ${pk.abbrev} section is mapped for this check yet, so it wasn’t checked under ${pk.code}`
+    const toNc = (x: { id: string; title: string; codeTitle?: string }, page: number): NotChecked => ({ id: x.id, page, title: x.codeTitle || x.title, code: `${pk.abbrev}: not in rule pack`, reason: why(x.id) })
+    sheets = sheets.map((s) => ({
+      ...s,
+      findings: s.findings.filter((f) => !off(f.id)),
+      passed: s.passed.filter((p) => !off(p.id)),
+      notChecked: [...s.notChecked.filter((n) => !off(n.id)), ...[...s.findings, ...s.passed, ...s.notChecked].filter((x) => off(x.id)).map((x) => toNc(x as Finding, s.page))],
+    }))
+    for (const list of [setFindings, setPassed] as { id: string; title: string; page: number }[][])
+      for (let i = list.length - 1; i >= 0; i--) if (off(list[i].id)) { const [x] = list.splice(i, 1); setNotChecked.push(toNc(x, x.page)) }
   }
   if (!/STRUCTURAL CALC|CALCULATIONS BY|ENGINEER OF RECORD|STRUCTURAL ENGINEER|\bCALCS\b/.test(all) && many && !kinds.has('structural'))
     setFindings.push({ id: 'set-structural-calcs', page: sheets[0].page, topic: 'other', severity: 'minor', verdict: 'NEEDS_REVIEW', title: 'No reference to structural calculations', code: 'Plan submittal', codeTitle: 'Structural', why: 'Most new homes and additions need engineered calculations or a prescriptive-design note. Reviewers ask which applies.', fix: 'Reference the structural calculations (engineer, date) or note that the design is prescriptive under the code.', regions: [], confidence: 0.5 })

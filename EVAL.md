@@ -168,3 +168,10 @@ Neither phase changes the engine, so the fixture numbers are unchanged: **59 of 
 - **`e2e_large_encrypted`.** It was clicking `.saved-open`, a button the app-shell redesign removed. It now opens the review from the current list and asserts the 26 MB file is stored as 3 encrypted parts with no page errors. All six browser tests pass.
 - **Numbers: 79 of 79 tests pass** (74 before, plus 5 guard tests). There are no new false positives on the fixtures.
 - **Known gap.** The Florida pack has no under-floor ventilation section mapped yet, so that finding shows "FBC-R (section not mapped)".
+
+## Dec 5 (later): Florida pack gaps, R408 citation
+
+- **Wrong California citation.** The 2021 IRC made R408.1 "Moisture control" and moved the 1 per 150 net vent-area ratio to R408.2. The pack cited R408.1 for the 2022 and 2025 CRC; it now cites R408.2 (2019 stays R408.1). The sample city-comment letter now says R408.2 too. The rule stays draft until it's checked against the official text.
+- **Florida crawlspace vents.** Mapped to FBC-R R408.2 for both editions. The 8th Edition text comes from UpCodes' copy, and the Florida Building Commission's 9th Edition analysis lists no change to R408.1–R408.3. Draft, like the rest of the Florida pack.
+- **California-only checks under a Florida office** (Title 24 §150.0(o) ventilation rate, CPC §507.2 water-heater strapping) now go to Not checked with the reason. Before, they were reported as findings or passes cited "FBC-R (section not mapped)". No citation says "section not mapped" anymore. An unmapped check reads "<code>: not in rule pack" and gives the reason.
+- **Tests: 83 of 83** (4 new in `test/packs.test.ts`, written first and failing before the fix). No fixture changes, and all 6 browser tests pass with 0 page errors.

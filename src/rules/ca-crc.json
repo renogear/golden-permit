@@ -288,13 +288,14 @@
       "title": "Under-floor ventilation",
       "sections": {
         "2019": "R408.1",
-        "2022": "R408.1",
-        "2025": "R408.1"
+        "2022": "R408.2",
+        "2025": "R408.2"
       },
       "sources": [
         "bsc"
       ],
-      "status": "draft"
+      "status": "draft",
+      "note": "The 2021 IRC (2022 CRC) made R408.1 “Moisture control” and moved the 1 per 150 net-area ratio to R408.2; the 2025 CRC keeps R408.2. 2019 CRC: R408.1."
     },
     "ventilation-rate": {
       "title": "Whole-house ventilation",
