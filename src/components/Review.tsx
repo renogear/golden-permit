@@ -243,6 +243,33 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
     }
   }
 
+  // Findings as markups in the plan PDF (Bluebeam, Acrobat), and as a spreadsheet list
+  async function exportMarkups(kind: 'pdf' | 'csv') {
+    setExporting(true)
+    try {
+      const m = await import('../lib/markupExport')
+      const args = { source, sheets: view.sheets, setFindings: derived.setFindings, statuses }
+      const base = name.replace(/[^A-Za-z0-9 _-]+/g, '').trim().replace(/\s+/g, '-') || 'plan'
+      let res: Awaited<ReturnType<typeof saveFile>>
+      let count: number
+      if (kind === 'pdf') {
+        const out = await m.exportMarkupPdf(args)
+        count = out.count
+        res = await saveFile(`${base}-markups.pdf`, out.blob)
+      } else {
+        count = m.openCount(args)
+        res = await saveFile(`${base}-issues.csv`, m.exportCsv(args))
+      }
+      if (res === 'saved') flash(kind === 'pdf' ? `${count} open item${count === 1 ? '' : 's'} saved as markups` : `${count} open item${count === 1 ? '' : 's'} saved as a spreadsheet`)
+      else if (res === 'unavailable') flash('Saving files isn’t available here')
+    } catch (e) {
+      console.warn('Markup export failed', e)
+      flash('Couldn’t export the markups from this file')
+    } finally {
+      setExporting(false)
+    }
+  }
+
   async function exportReport() {
     setExporting(true)
     try {
@@ -463,6 +490,12 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
               <div className="menu" role="menu">
                 <button role="menuitem" onClick={() => (setMenu(false), void exportLetter())}>
                   Export correction list (PDF)
+                </button>
+                <button role="menuitem" onClick={() => (setMenu(false), void exportMarkups('pdf'))} title="Your plan PDF with each open item as a markup. Opens in Bluebeam Revu and Acrobat.">
+                  Export markups for Bluebeam (PDF)
+                </button>
+                <button role="menuitem" onClick={() => (setMenu(false), void exportMarkups('csv'))}>
+                  Export issue list (CSV)
                 </button>
                 <button role="menuitem" onClick={() => (setMenu(false), setDialog('project'))}>
                   Project details
