@@ -7,7 +7,6 @@ import SheetViewer from './SheetViewer'
 import { buildReport, saveFile } from '../lib/report'
 import { applyJurisdiction, PROJECT_KINDS, SAN_JOSE, type Jurisdiction } from '../lib/city'
 import { briefTag, openBrief } from '../lib/brief'
-import { codeEditionText } from '../lib/checks-extra'
 import { compare, SAMPLE_COMMENTS } from '../lib/compare'
 import { ArrowLeft, AuthorityField, PrintIcon, SealIcon } from './ui'
 import { findingKey, moveReview, patchReview, platform, type SavedDoc, type SavedRef, type Settings } from '../lib/store'
@@ -228,7 +227,7 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
   async function exportReport() {
     setExporting(true)
     try {
-      const html = await buildReport(view, source, statuses, derived.setFindings, { notes, prior, round: roundNo, firm, setPassed: derived.setPassed, notChecked: notCheckedAll, guard: derived.guard })
+      const html = await buildReport(view, source, statuses, derived.setFindings, { notes, prior, round: roundNo, firm, setPassed: derived.setPassed, notChecked: notCheckedAll, guard: derived.guard, checkedAgainst: derived.checkedAgainst })
       const base = `Golden-Permit-report-${name.replace(/[^A-Za-z0-9 _-]+/g, '').trim().replace(/\s+/g, '-') || 'plan'}`
       // A PDF when it renders; the HTML report otherwise
       let pdf: Blob | null = null
@@ -710,7 +709,7 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
                 ) : null}
 
                 <p className="footnote">
-                  {derived.guard ? `${derived.guard.message}: only plan-completeness checks ran` : codeEditionText(view.sheets)}
+                  {derived.checkedAgainst}
                   {!derived.guard && juris === SAN_JOSE ? ' and the City of San José’s plan-set instructions' : ''}. Lists items a plan reviewer is likely to flag
                   and items we could not check. It doesn’t say the plans comply; the building department makes the final determination.
                 </p>

@@ -16,7 +16,7 @@ export async function runAll(): Promise<{ fixtures: FixtureScore[]; synth: Fixtu
     for (const e of list) {
       const run = await runPlan(e.file, { juris: e.juris, kind: e.kind as never })
       const rooms = run.sheets.reduce((n, s) => n + s.rooms.length, 0)
-      out.push(score(e, outcomes(run), labeling(run).guard, rooms))
+      out.push(score(e, outcomes(run), labeling(run).guard, rooms, run.derived.pack))
     }
     return out
   }

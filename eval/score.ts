@@ -6,7 +6,7 @@ import type { Outcome, Verdict } from './outcomes'
 
 export type Violation = { id: string; rule: string; subject?: string; accept?: Verdict[]; why?: string }
 export type Expect = {
-  name: string; file: string; about?: string; juris?: string; kind?: string; expect_guard?: boolean
+  name: string; file: string; about?: string; juris?: string; kind?: string; expect_guard?: boolean; expect_pack?: string
   violations: Violation[]
   controls?: { rule: string; subject?: string; never: Verdict[]; why?: string }[]
   pass_only_if?: { rule: string; sheet?: string; detail: string; why?: string }[]
@@ -31,7 +31,7 @@ function matches(o: Outcome, rule: string, subject?: string) {
   return !!a && (a === b || a.includes(b) || b.includes(a))
 }
 
-export function score(e: Expect, outs: Outcome[], guard: boolean, roomsFound: number): FixtureScore {
+export function score(e: Expect, outs: Outcome[], guard: boolean, roomsFound: number, pack?: string): FixtureScore {
   const violations = e.violations.map((v) => {
     const hits = outs.filter((o) => matches(o, v.rule, v.subject))
     const accept = v.accept ?? BAD
@@ -48,6 +48,7 @@ export function score(e: Expect, outs: Outcome[], guard: boolean, roomsFound: nu
     const c = outs.filter((o) => o.rule === rule && o.verdict === 'PASS').length
     if (c > n) countProblems.push(`${rule} counted ${c}× (max ${n})`)
   }
+  if (e.expect_pack && pack !== e.expect_pack) countProblems.push(`rule pack ${pack ?? 'none'} (expected ${e.expect_pack})`)
   for (const r of e.never_on_sheet ?? []) for (const o of outs) if (o.rule === r.rule && o.sheet === r.sheet) countProblems.push(`${r.rule} reported on ${r.sheet}`)
   return {
     name: e.name, violations, silentMisses: violations.filter((v) => v.verdict === 'PASS' || v.verdict === 'MISSING').length,
