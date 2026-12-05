@@ -49,3 +49,65 @@ Run it with `npm run eval` (it writes `eval/results/latest.json`). `npm test` is
 - The egress size check never fires without a window schedule, and it doesn't say it couldn't check.
 - The Florida plan is labeled as checked against California code.
 - The sample set double-counts: scale 5×, egress door 3× including on the cover sheet.
+
+
+## Phases 1–2: Dec 4 (plan-set model, verdicts, rule packs)
+
+| | Baseline | After phases 1–2 |
+|---|---|---|
+| Fixtures passing (`npm test`) | 0 / 57 | **58 / 58** |
+| Planted violations | 215 | **217** |
+| Silent misses (PASS or no verdict) | 202 | **0** |
+| Caught as FAIL | 13 | **137** |
+| Needs review | 0 | **23** |
+| Not checked (with a reason) | 0 | **57** |
+| False positives on controls | 0 | **0** |
+| Jurisdiction guard wrong | 2 | **0** |
+| Double counts / pass on a cross-reference | 8 | **0** |
+| Synthetic letters: comments caught | 13.1% | **96%** |
+| Seattle comments on a checked topic (upper bound) | 54% | **54%** |
+
+### By rule
+
+| Rule | Planted | FAIL | Needs review | Not checked | Silent |
+|---|---|---|---|---|---|
+| ceiling-height | 1 | 1 | 0 | 0 | 0 |
+| co-alarms | 54 | 51 | 0 | 3 | 0 |
+| egress-size | 50 | 0 | 0 | 50 | 0 |
+| room-area | 56 | 33 | 22 | 1 | 0 |
+| room-width | 1 | 1 | 0 | 0 | 0 |
+| rooms-detected | 1 | 0 | 1 | 0 | 0 |
+| smoke-alarms | 54 | 51 | 0 | 3 | 0 |
+
+### What changed the numbers
+
+- **Room reading:**
+  - The lexicon now covers BR/BED/BDRM + number, OWNER'S/PRIMARY/MASTER SUITE, GUEST ROOM, NURSERY, JADU, ADU BEDROOM, SLEEPING AREA and the (E)/(N) prefixes.
+  - A room's size is read under its label, beside it, or from the dimension strings around it. Sizes from dimension strings are marked NEEDS REVIEW when they fall under the minimum.
+  - A room label with no size is NEEDS REVIEW. A size under a word we don't recognize is an "unrecognized room", also NEEDS REVIEW.
+  - A floor plan with no rooms read is a loud warning, and every room check it blocks is listed as NOT CHECKED.
+- **Alarms:**
+  - Smoke and CO pass only on symbols that a legend defines, placed room by room: each bedroom plus outside the bedrooms.
+  - Boilerplate notes, bare "SD"/"CO", "SD County" and "Mechanical Co." no longer pass.
+  - "SEE A2.2" resolves to A2.2. It passes only if A2.2 shows the symbols, and it's NOT CHECKED if A2.2 isn't in the upload.
+- **Escape openings:**
+  - The window must be marked EGRESS in the schedule to be identified.
+  - The size is NOT CHECKED with no schedule. An estimated net clear opening is NEEDS REVIEW, not critical.
+  - The grade-floor 5.0 sq ft exception applies on first-floor and one-story plans.
+  - Sill height is checked when it's given, and NOT CHECKED when it isn't.
+- **Sheet types** come from the title, then the number, then the content, and are shown and correctable in the review. Room checks run only on floor plans.
+- **Once per set:** scale, schedules, egress door (never on the cover), ceiling heights, bath fans, code editions and dimension strings each count once and list their sheets.
+- **Jurisdiction guard:** a plan naming another state's code, or a permit office outside California, gets "We don’t check … yet". Only universal checks run, and every code check is NOT CHECKED.
+- **Rule packs** (`src/rules/ca-crc.json`) hold thresholds and section numbers per edition, with sources and a verified/draft status. Every finding, pass and not-checked item carries its citation.
+  - **The 2025 CRC renumbered Chapter 3** (it follows the 2024 IRC): rooms R312, ceilings R313, smoke R310, CO R311, escape openings R319. The engine had been citing the 2022 numbers under a "2025 codes" label. Section numbers not confirmed for 2025 are marked draft in the UI.
+- **Most-flagged set items** (from the Dec 2 check library): plan set contents, site plan distances to property lines, Title 24 energy documents, CALGreen notes and structural calculations.
+
+### Top false positives and misses
+
+- **Fixtures:** 0 false positives on controls and 0 silent misses. That's a statement about the fixtures, not real plans.
+- **Real-plan precision is still unmeasured.** The weak spots most likely to produce false positives on real sets:
+  1. Dimension-string pairing picks the nearest horizontal and vertical string. On dense plans that can be a neighboring room's. These come back NEEDS REVIEW, not FAIL, under the minimum.
+  2. Alarm symbols drawn as graphics, not text, can't be placed. That's NEEDS REVIEW, and Phase 3 vision is meant to resolve it.
+  3. The grade-floor test reads the sheet title ("first floor", "one-story"), not grade.
+  4. Set contents look at sheet types and titles. A combined sheet, such as sections on the elevations sheet, can be missed.
+  5. The edition still comes from plan dates when there's no project brief.

@@ -1,4 +1,6 @@
-import type { Finding, Passed, Rect, Room, SchedRow, SheetResult, TextItem } from './types'
+import type { Finding, NotChecked, Passed, Rect, Room, SchedRow, SheetKind, SheetResult, TextItem } from './types'
+import { param } from '../rules'
+import { classifySheet, drawingTitle } from './sheets'
 import { cornerSheetNo, extraChecks, isNoteLabel, refsOtherSheets, sizeTags } from './checks-extra'
 
 /*
@@ -9,10 +11,13 @@ import { cornerSheetNo, extraChecks, isNoteLabel, refsOtherSheets, sizeTags } fr
   and where on the sheet it is.
 */
 
+const NE = String.raw`(?:\(?[EN]\)\s*)?` // (E) existing / (N) new prefix
 const ROOM_PATTERNS: [RegExp, Room['kind']][] = [
-  [/^(MASTER |PRIMARY |GUEST )?(BED ?ROOM|BEDRM|BDRM)\s*#?\s*\d*$/, 'sleeping'],
-  [/^(LIVING|FAMILY|DINING|GREAT|BONUS|REC|MEDIA)( ROOM| RM)?$/, 'habitable'],
-  [/^(DEN|OFFICE|STUDY|LIBRARY|NOOK)$/, 'habitable'],
+  [new RegExp(String.raw`^${NE}(?:(?:MASTER|PRIMARY|GUEST|OWNER'?S|OWNERS|ADU|JADU|KIDS'?|CHILDREN'?S)\s+)?(?:BED ?ROOM|BEDRM|BDRM|BED RM|SUITE)(?:\s*#?\s*\d+|\s+[A-Z])?$`), 'sleeping'],
+  [new RegExp(String.raw`^${NE}(?:BR|BED|BDR)\s*#?\s*\d+$`), 'sleeping'],
+  [new RegExp(String.raw`^${NE}(?:NURSERY|GUEST ROOM|GUEST|JADU|BUNK ?ROOM|SLEEPING(?: AREA| ROOM)?)(?:\s*#?\s*\d+|\s+[A-Z])?$`), 'sleeping'],
+  [/^(LIVING|FAMILY|DINING|GREAT|BONUS|REC|MEDIA|GAME|FLEX)( ROOM| RM)?$/, 'habitable'],
+  [/^(DEN|OFFICE|STUDY|LIBRARY|NOOK|LOFT|PLAYROOM)$/, 'habitable'],
   [/^(KITCHEN|KITCHENETTE)$/, 'kitchen'],
   [/^(MASTER |PRIMARY )?(BATH|BATHROOM|POWDER|POWDER ROOM)\s*\d*$/, 'bath'],
   [/^(LAUNDRY|UTILITY|MUD ROOM|MUDROOM)$/, 'laundry'],
@@ -23,6 +28,7 @@ const ROOM_PATTERNS: [RegExp, Room['kind']][] = [
 
 const DIM_RE = /(\d+)\s*'\s*-?\s*(\d+(?:\.\d+)?)?\s*"?\s*[xX×]\s*(\d+)\s*'\s*-?\s*(\d+(?:\.\d+)?)?\s*"?/
 const CLG_RE = /(\d+)\s*'\s*-?\s*(\d+(?:\.\d+)?)?\s*"?\s*(CLG|CEILING|C\.H\.|CLG\.?\s*HT)/i
+const FT_ONLY = /^\s*(\d+)\s*'\s*-?\s*(\d+(?:\.\d+)?)?\s*"?\s*$/
 const SCALE_RE = /(?:SCALE\s*:?\s*)?\b(\d+)(?:\/(\d+))?\s*"\s*=\s*1\s*'\s*-?\s*0?\s*"?/i
 
 const ft = (f: string, i?: string) => Number(f) + (i ? Number(i) / 12 : 0)
@@ -137,7 +143,6 @@ export function netClear(w: SchedRow): { wIn: number; hIn: number; area: number;
   else return null
   return { wIn: Math.max(0, cw), hIn: Math.max(0, ch), area: Math.max(0, cw) * Math.max(0, ch) / 144, basis }
 }
-const egressOk = (n: { wIn: number; hIn: number; area: number }) => n.wIn >= 20 && n.hIn >= 24 && n.area >= 5.7
 const inch = (v: number) => `${Math.round(v * 10) / 10}"`
 
 function rectDist(px: number, py: number, r: Rect) {
@@ -146,7 +151,7 @@ function rectDist(px: number, py: number, r: Rect) {
   return Math.hypot(dx, dy)
 }
 
-export function analyzeSheet(page: number, W: number, H: number, rawItems: TextItem[], opts: { units?: 'pt' | 'px'; roomBox?: (label: Rect) => Rect | undefined; ext?: { win: SchedRow[]; door: SchedRow[]; from: string } } = {}): SheetResult {
+export function analyzeSheet(page: number, W: number, H: number, rawItems: TextItem[], opts: { units?: 'pt' | 'px'; roomBox?: (label: Rect) => Rect | undefined; ext?: { win: SchedRow[]; door: SchedRow[]; from: string }; kind?: SheetKind } = {}): SheetResult {
   const items = rawItems.map((i) => ({ ...i, str: normalize(i.str) }))
   const text = items.map((i) => i.str).join('\n').toUpperCase()
   const readable = items.filter((i) => i.str.trim().length > 1).length >= 5
@@ -160,8 +165,24 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
     if (inches > 0) scaleFtPerPt = 1 / (inches * 72)
   }
 
+  // Sheet number, title and kind (the user can correct the kind)
+  const sheetNumber = (() => {
+    const lbl = items.find((i) => /^SHEET (NUMBER|NO\.?)$/i.test(i.str.trim()))
+    if (!lbl) return undefined
+    const cand = items.filter((i) => i.y > lbl.y && i.y < lbl.y + 60 && Math.abs(i.x - lbl.x) < 30 && /^[A-Z]{1,2}-?\d/.test(i.str.trim()))
+    return cand[0]?.str.trim()
+  })() ?? cornerSheetNo(items, W, H)
+  const sheetTitle = (() => {
+    const lbl = items.find((i) => /^SHEET TITLE$/i.test(i.str.trim()))
+    if (!lbl) return undefined
+    const cand = items.filter((i) => i.y > lbl.y && i.y < lbl.y + 40 && Math.abs(i.x - lbl.x) < 30)
+    return cand[0] ? titleCase(cand[0].str.trim()) : undefined
+  })() ?? ((t) => (t ? titleCase(t) : undefined))(drawingTitle(items))
+
+
   // Rooms: a room label with its dimension and ceiling notes just below it
   const rooms: Room[] = []
+  const usedDims = new Set<TextItem>()
   for (const it of items) {
     const kind = roomKind(it.str)
     if (!kind || it.h < 6 || isNoteLabel(it, items)) continue
@@ -169,7 +190,11 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
     const near = items
       .filter((o) => o !== it && o.y > it.y - 2 && o.y < it.y + it.h * 3.6 && Math.abs(o.x + o.w / 2 - cx) < Math.max(40, it.w))
       .sort((a, b) => a.y - b.y)
-    const dimItem = near.find((o) => DIM_RE.test(o.str))
+    const under = near.find((o) => DIM_RE.test(o.str))
+    // ...or on the label's line, to its right ("BR 2  10'-0" x 11'-0"")
+    const beside = under ? undefined : items.find((o) => o !== it && !o.vertical && Math.abs(o.y - it.y) < it.h * 0.6 && o.x >= it.x + it.w - 1 && o.x - (it.x + it.w) < it.h * 12 && DIM_RE.test(o.str))
+    const dimItem = under ?? beside
+    if (dimItem) usedDims.add(dimItem)
     const clgItem = near.find((o) => CLG_RE.test(o.str))
     const room: Room = { name: titleCase(it.str.trim()), kind, label: it }
     let bottom = it.y + it.h
@@ -178,7 +203,22 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
       room.widthFt = ft(m[1], m[2])
       room.depthFt = ft(m[3], m[4])
       room.areaSqFt = room.widthFt * room.depthFt
-      bottom = Math.max(bottom, dimItem.y + dimItem.h)
+      room.sizeFrom = under ? 'label' : 'beside'
+      if (under) bottom = Math.max(bottom, dimItem.y + dimItem.h)
+    } else if (kind === 'sleeping' || kind === 'habitable') {
+      // ...or a horizontal and a vertical dimension string near the room (no size under the label)
+      const lx = it.x + it.w / 2, ly = it.y + it.h / 2
+      const hz = items.filter((o) => !o.vertical && FT_ONLY.test(o.str) && Math.abs(o.x + o.w / 2 - lx) < Math.max(it.w, 30) && Math.abs(o.y - ly) > it.h * 2 && Math.abs(o.y - ly) < it.h * 25)
+        .sort((a, b) => Math.abs(a.y - ly) - Math.abs(b.y - ly))[0]
+      const vt = items.filter((o) => o.vertical && FT_ONLY.test(o.str) && Math.abs(o.y + o.h / 2 - ly) < Math.max(it.w, 30) && Math.abs(o.x - lx) > it.h * 2 && Math.abs(o.x - lx) < it.h * 30)
+        .sort((a, b) => Math.abs(a.x - lx) - Math.abs(b.x - lx))[0]
+      if (hz && vt) {
+        const a = hz.str.match(FT_ONLY)!, b = vt.str.match(FT_ONLY)!
+        room.widthFt = ft(a[1], a[2])
+        room.depthFt = ft(b[1], b[2])
+        room.areaSqFt = room.widthFt * room.depthFt
+        room.sizeFrom = 'dimstrings'
+      }
     }
     if (clgItem) {
       const m = clgItem.str.match(CLG_RE)!
@@ -199,7 +239,10 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
   }
 
   // Room names also appear on sections and elevations; only a floor plan has rooms to check
-  if (!rooms.some((r) => r.areaSqFt != null || r.widthFt != null) && !/FLOOR PLAN/.test(text)) rooms.length = 0
+  const sheetKind = opts.kind ?? classifySheet(sheetNumber, sheetTitle, rooms.filter((r) => r.areaSqFt != null).length)
+  const isFloor = sheetKind === 'floor'
+  // Rooms are read on plans (floor, electrical, ceiling); room names on sections and elevations are labels, not rooms
+  if (!['floor', 'electrical', 'rcp', 'other'].includes(sheetKind) || (!rooms.some((r) => r.areaSqFt != null || r.widthFt != null) && sheetKind === 'other')) rooms.length = 0
 
   // Title block: the column holding SHEET / PROJECT labels
   const tbItems = items.filter((i) => /^(SHEET (NUMBER|NO\.?|TITLE)|PROJECT|DRAWN BY|DATE)$/i.test(i.str.trim()))
@@ -211,39 +254,89 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
 
   const findings: Finding[] = []
   const passed: Passed[] = []
+  const notChecked: NotChecked[] = []
+  const skip = (id: string, title: string, code: string, reason: string) => notChecked.push({ id: `p${page}-${id}`, page, title, code, reason })
+  const floorLike = isFloor
   const habitable = rooms.filter((r) => r.kind === 'sleeping' || r.kind === 'habitable')
   const sleeping = rooms.filter((r) => r.kind === 'sleeping')
   const add = (f: Omit<Finding, 'page'>) => findings.push({ ...f, page })
   const pass = (p: Omit<Passed, 'page'>) => passed.push({ ...p, page })
 
   // R304.1 minimum habitable room area (kitchens exempt)
-  for (const r of habitable) {
-    if (r.areaSqFt == null) continue
-    if (r.areaSqFt < 70) {
+  const MIN_AREA = param('room-area', 'min_sqft', 70), MIN_W = param('room-width', 'min_ft', 7)
+  // Fuzzy fallback: a room size ("10'-0" x 11'-0"") under a word we don't recognize is still a room. Flag it for review.
+  if (isFloor) for (const d of items) {
+    if (usedDims.has(d) || !DIM_RE.test(d.str) || d.vertical) continue
+    // a schedule row (a mark at the left of the same line) is not a room
+    if (items.some((o) => o !== d && Math.abs(o.y - d.y) < d.h * 0.6 && o.x < d.x && /^[A-Z0-9]{1,3}$/.test(o.str.trim()))) continue
+    const lab = items.filter((o) => o !== d && !o.vertical && o.y < d.y && d.y - o.y < o.h * 3 && Math.abs(o.x + o.w / 2 - (d.x + d.w / 2)) < Math.max(40, o.w) && /^[A-Z][A-Z' ]{2,24}(\s*#?\s*[A-Z0-9]{1,3})?$/.test(o.str.trim().toUpperCase()) && !roomKind(o.str) && !/SCALE|PLAN|SCHEDULE|NOTE|LEGEND|SHEET|^SIZE$|^MARK$|^TYPE$|REMARKS|^ROOM$|^ITEM$|^VALUE$|DESCRIPTION/.test(o.str.trim().toUpperCase()))
+      .sort((a, b) => d.y - a.y - (d.y - b.y))[0]
+    if (!lab || isNoteLabel(lab, items)) continue
+    const m = d.str.match(DIM_RE)!
+    const w = ft(m[1], m[2]), dep = ft(m[3], m[4])
+    add({
+      id: `p${page}-rooms-${titleCase(lab.str.trim())}`, topic: 'rooms', severity: w * dep < MIN_AREA || Math.min(w, dep) < MIN_W ? 'major' : 'minor', verdict: 'NEEDS_REVIEW', confidence: 0.4,
+      title: `Unrecognized room: ${titleCase(lab.str.trim())}`, code: 'Plan reading', codeTitle: 'Rooms read on the floor plan',
+      measured: `${d.str.trim()} (${fmtArea(w * dep)})`, required: `If it’s a habitable room: ${MIN_AREA} sq ft and ${MIN_W}'-0" minimum`,
+      why: `“${lab.str.trim()}” has a room size under it, but it isn’t a room name we recognize, so room checks (size, alarms, escape window) didn’t run on it.${w * dep < MIN_AREA || Math.min(w, dep) < MIN_W ? ' If it’s a bedroom or other habitable room, it’s also under the minimum size.' : ''}`,
+      fix: 'Confirm what the room is. If it’s a bedroom, it needs a smoke alarm and an escape window, and the minimum size applies.',
+      regions: [pad({ x: Math.min(lab.x, d.x), y: lab.y, w: Math.max(lab.w, d.w), h: d.y + d.h - lab.y }, 10)], evidence: [lab.str.trim(), d.str.trim()],
+    })
+  }
+  // No rooms read on a floor plan: say so loudly; every room check depends on it
+  if (isFloor && !rooms.length) {
+    add({
+      id: `p${page}-rooms`, topic: 'rooms', severity: 'major', verdict: 'NEEDS_REVIEW', confidence: 0.9,
+      title: 'No rooms found on this floor plan', code: 'Plan reading', codeTitle: 'Rooms read on the floor plan',
+      measured: 'No room label on this sheet was recognized', required: 'Room names with sizes (or dimensions) on every floor plan',
+      why: 'Room size, ceiling height, bedroom alarms and escape windows are all checked room by room. With no rooms read, none of them ran on this sheet.',
+      fix: 'Check that room names are text in the PDF (not drawn lines), or that the room names are ones we read. The items below list what could not be checked.',
+      regions: [],
+    })
+    for (const [id, t, c] of [['room-area', 'Room sizes', 'CRC R304'], ['ceiling', 'Ceiling heights', 'CRC R305'], ['r314', 'Smoke alarms', 'CRC R314'], ['r315', 'CO alarms', 'CRC R315'], ['r310', 'Escape openings', 'CRC R310']])
+      skip(id, t, c, 'No rooms were found on this floor plan')
+  }
+  for (const r of isFloor ? habitable : []) {
+    if (r.areaSqFt == null) {
+      // A room label with no size we can read: flag it for review rather than pass it by
       add({
+        id: `p${page}-r304-1-${r.name}`, topic: 'area', severity: r.kind === 'sleeping' ? 'major' : 'minor', verdict: 'NEEDS_REVIEW', confidence: 0.5,
+        title: `${r.name}: size not found on the plan`, code: 'CRC R304.1', codeTitle: 'Minimum habitable room area',
+        measured: 'No size under or beside the label, and no dimension strings next to it', required: `${MIN_AREA} sq ft minimum, ${MIN_W}'-0" minimum in any direction`,
+        why: `${r.name} is a habitable room, so it must be at least ${MIN_AREA} sq ft and ${MIN_W} ft in every direction. The size couldn’t be read, so this needs a look.`,
+        fix: `Confirm ${r.name}’s size, and label it under the room name (for example, 10'-0" x 11'-0").`,
+        regions: [pad({ x: r.label.x, y: r.label.y, w: r.label.w, h: r.label.h }, Math.max(10, r.label.h))], evidence: [r.label.str],
+      })
+      continue
+    }
+    const est = r.sizeFrom === 'dimstrings'
+    if (r.areaSqFt < MIN_AREA) {
+      add({
+        verdict: est ? 'NEEDS_REVIEW' : 'FAIL', confidence: est ? 0.6 : 0.95, evidence: [r.label.str],
         id: `p${page}-r304-1-${r.name}`,
         topic: 'area',
         severity: 'critical',
         title: `${r.name} is smaller than a habitable room may be`,
         code: 'CRC R304.1',
         codeTitle: 'Minimum habitable room area',
-        measured: `${fmtArea(r.areaSqFt)} (${fmtFt(r.widthFt!)} × ${fmtFt(r.depthFt!)})`,
-        required: '70 sq ft minimum',
+        measured: `${fmtArea(r.areaSqFt)} (${fmtFt(r.widthFt!)} × ${fmtFt(r.depthFt!)})${est ? ', from the dimension strings next to the room' : ''}`,
+        required: `${MIN_AREA} sq ft minimum`,
         why: `Habitable rooms other than kitchens need at least 70 sq ft of floor area. As drawn, ${r.name} is ${fmtArea(70 - r.areaSqFt)} short, and a plan reviewer will send this back.`,
         fix: `Enlarge ${r.name} to at least 70 sq ft (for example, 9'-0" × 7'-10"), or change its use so it is no longer a habitable room.`,
         regions: r.rect ? [r.rect] : [],
       })
     } else {
-      pass({ id: `p${page}-r304-1-${r.name}`, title: `${r.name} floor area`, code: 'CRC R304.1', detail: `${fmtArea(r.areaSqFt)}, 70 sq ft required` })
+      pass({ id: `p${page}-r304-1-${r.name}`, title: `${r.name} floor area`, code: 'CRC R304.1', detail: `${fmtArea(r.areaSqFt)}, ${MIN_AREA} sq ft required${est ? ' (from dimension strings)' : ''}`, confidence: est ? 0.6 : 0.95 })
     }
   }
 
   // R304.2 minimum horizontal dimension
-  for (const r of habitable) {
+  for (const r of isFloor ? habitable : []) {
     if (r.widthFt == null || r.depthFt == null) continue
     const min = Math.min(r.widthFt, r.depthFt)
-    if (min < 7) {
+    if (min < MIN_W) {
       add({
+        verdict: r.sizeFrom === 'dimstrings' ? 'NEEDS_REVIEW' : 'FAIL', confidence: r.sizeFrom === 'dimstrings' ? 0.6 : 0.95,
         id: `p${page}-r304-2-${r.name}`,
         topic: 'width',
         severity: 'critical',
@@ -260,7 +353,7 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
   }
 
   // R305.1 ceiling height
-  const needsCeiling = rooms.filter((r) => ['sleeping', 'habitable', 'kitchen', 'bath', 'laundry', 'hall'].includes(r.kind))
+  const needsCeiling = (isFloor ? rooms : []).filter((r) => ['sleeping', 'habitable', 'kitchen', 'bath', 'laundry', 'hall'].includes(r.kind))
   const missingClg = needsCeiling.filter((r) => r.ceilingFt == null)
   const lowClg = needsCeiling.filter((r) => r.ceilingFt != null && r.ceilingFt < 7)
   for (const r of lowClg) {
@@ -297,59 +390,131 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
     pass({ id: `p${page}-r305`, title: 'Ceiling heights', code: 'CRC R305.1', detail: `Noted for all ${needsCeiling.length} rooms, all 7'-0" or more` })
   }
 
+  // ---------- Alarms (R314 smoke, R315 CO): symbols from a legend, located room by room ----------
+  // A general "shall be installed" note, a cross-reference, or the letters SD/CO elsewhere are never a pass.
+  const legendRows: TextItem[] = []
+  const legendToken = (re: RegExp) => {
+    const toks = new Set<string>()
+    for (const it of items) {
+      const u = it.str.toUpperCase()
+      if (!re.test(u)) continue
+      const own = u.match(/^\s*([A-Z][A-Z/.]{0,5})\s{2,}/)
+      if (own && !/^(NOTE|SEE|ALL|THE|AND|PER)$/.test(own[1])) { toks.add(own[1]); legendRows.push(it); continue }
+      const left = items.filter((o) => o !== it && Math.abs(o.y - it.y) < it.h * 0.6 && o.x < it.x && it.x - (o.x + o.w) < it.h * 8 && /^[A-Z][A-Z/.]{0,5}$/.test(o.str.trim()))
+        .sort((a, b) => b.x - a.x)[0]
+      if (left) { toks.add(left.str.trim().toUpperCase()); legendRows.push(it, left) }
+    }
+    return toks
+  }
+  const smokeToks = legendToken(/SMOKE (ALARM|DETECTOR)|SMOKE\/CO|SMOKE AND CARBON MONOXIDE ALARM\b(?!S? SHALL)/)
+  const coToks = legendToken(/CARBON MONOXIDE (ALARM|DETECTOR)|\bCO (ALARM|DETECTOR)|SMOKE\/CO/)
+  const onLegendRow = (o: TextItem) => legendRows.some((l) => Math.abs(l.y - o.y) < l.h * 0.6)
+  const symbolsOf = (toks: Set<string>) => items.filter((o) => toks.has(o.str.trim().toUpperCase()) && !onLegendRow(o))
+  const smokeSyms = symbolsOf(smokeToks), coSyms = symbolsOf(coToks)
+  const bareSD = smokeToks.size ? [] : items.filter((o) => /^(SD|S\.D\.|SA)$/.test(o.str.trim().toUpperCase()))
+  // which room a symbol sits in: inside its outline, else the nearest room label
+  const roomAt = (o: TextItem): Room | undefined => {
+    const cx = o.x + o.w / 2, cy = o.y + o.h / 2
+    const inside = rooms.filter((r) => r.rect && cx >= r.rect.x && cx <= r.rect.x + r.rect.w && cy >= r.rect.y && cy <= r.rect.y + r.rect.h)
+    if (inside.length) return inside.sort((a, b) => a.rect!.w * a.rect!.h - b.rect!.w * b.rect!.h)[0]
+    let best: Room | undefined, bd = W * 0.12
+    for (const r of rooms) { const d = Math.hypot(r.label.x + r.label.w / 2 - cx, r.label.y + r.label.h / 2 - cy); if (d < bd) { bd = d; best = r } }
+    return best
+  }
+  const xrefs: NonNullable<SheetResult['xrefs']> = []
+  for (const it of items) {
+    const u = it.str.toUpperCase()
+    const m = u.match(/SEE\s+(?:SHEET\s+)?([A-Z]{1,2}-?\d{1,2}(?:\.\d{1,2})?)\b/)
+    if (!m) continue
+    if (/SMOKE/.test(u)) xrefs.push({ topic: 'smoke', sheet: m[1].replace(/\s/g, ''), text: it.str.trim() })
+    if (/CARBON MONOXIDE|\bCO\b/.test(u)) xrefs.push({ topic: 'co', sheet: m[1].replace(/\s/g, ''), text: it.str.trim() })
+  }
+  const noteOf = (re: RegExp) => items.find((i) => re.test(i.str.toUpperCase()) && !legendRows.includes(i))
+  // A legend that lists alarms whose symbols are drawn as graphics (no text to locate): found, but can't be placed
+  const legendHdr = items.find((i) => /LEGEND/.test(i.str.toUpperCase()))
+  const legendLine = (re: RegExp) => legendHdr ? items.find((i) => re.test(i.str.toUpperCase().trim()) && i.y > legendHdr.y && i.y - legendHdr.y < legendHdr.h * 30 && Math.abs(i.x - legendHdr.x) < legendHdr.h * 25) : undefined
+  const smokeLegend = smokeToks.size ? undefined : legendLine(/^SMOKE (ALARM|DETECTOR)|SMOKE\/CO/)
+  const coLegend = coToks.size ? undefined : legendLine(/^CARBON MONOXIDE|^CO (ALARM|DETECTOR)|SMOKE\/CO/)
+  const legendOnly = (what: string, rule: 'r314' | 'r315', code: string, l: TextItem) => add({
+    id: `p${page}-${rule}`, topic: rule === 'r314' ? 'smoke' : 'co', severity: 'minor', verdict: 'NEEDS_REVIEW', confidence: 0.5, evidence: [l.str.trim()],
+    title: `${what} are in the legend, but their locations couldn’t be read`, code, codeTitle: rule === 'r314' ? 'Smoke alarm locations' : 'Carbon monoxide alarms',
+    measured: `Legend: “${l.str.trim().slice(0, 100)}”. The symbols are drawn as graphics, not text`,
+    required: rule === 'r314' ? 'In each sleeping room, outside each sleeping area, and on every story' : 'Outside each sleeping area when the home has a fuel-burning appliance or an attached garage',
+    why: 'The plan has a legend entry, so the alarms are probably shown, but we can’t yet read where the symbols are. Confirm each bedroom and the hall.',
+    fix: 'Confirm the symbols are in each bedroom and outside the sleeping area.', regions: [pad(l, 8)],
+  })
+  const bedRegions = sleeping.map((r) => r.rect!).filter(Boolean)
+  const hall = rooms.find((r) => r.kind === 'hall')
+
   if (sleeping.length) {
-    const bedRegions = sleeping.map((r) => r.rect!).filter(Boolean)
     // R314 smoke alarms
-    if (!/SMOKE|\bS\.?D\.?\b/.test(text)) {
-      const hall = rooms.find((r) => r.kind === 'hall')
+    if (smokeSyms.length) {
+      const at = smokeSyms.map((o) => roomAt(o))
+      const missing = sleeping.filter((r) => !at.includes(r))
+      const outside = at.filter((r) => !r || r.kind !== 'sleeping').length
+      const where = [...new Set(at.filter(Boolean).map((r) => r!.name))].join(', ')
+      if (missing.length || !outside)
+        add({
+          id: `p${page}-r314`, topic: 'smoke', severity: 'major', confidence: 0.8, evidence: [...smokeToks].map((t) => `legend: ${t}`),
+          title: missing.length ? `No smoke alarm shown in ${missing.map((r) => r.name).join(', ')}` : 'No smoke alarm shown outside the bedrooms',
+          code: 'CRC R314.3', codeTitle: 'Smoke alarm locations',
+          measured: `${smokeSyms.length} smoke alarm symbol${smokeSyms.length > 1 ? 's' : ''} (${[...smokeToks].join(', ')}) found${where ? `, in ${where}` : ''}`,
+          required: 'In each sleeping room, outside each sleeping area, and on every story',
+          why: 'Each bedroom needs its own smoke alarm, plus one in the area outside the bedrooms. Reviewers check the plan symbol by symbol.',
+          fix: `Add a smoke alarm symbol ${missing.length ? `in ${missing.map((r) => r.name).join(', ')}` : 'in the hall outside the bedrooms'}.`,
+          regions: missing.length ? missing.map((r) => r.rect!).filter(Boolean) : hall?.rect ? [hall.rect] : bedRegions,
+        })
+      else pass({ id: `p${page}-r314`, title: 'Smoke alarms shown', code: 'CRC R314.3', detail: `${smokeSyms.length} smoke alarms (legend “${[...smokeToks].join(', ')}”), in ${where}`, confidence: 0.8, evidence: [...smokeToks] })
+    } else if (bareSD.length) {
       add({
-        id: `p${page}-r314`,
-        topic: 'smoke',
-        severity: 'major',
-        title: 'Smoke alarm locations are not shown',
-        code: 'CRC R314.3',
-        codeTitle: 'Smoke alarm locations',
-        measured: 'No smoke alarm symbol or note found',
+        id: `p${page}-r314`, topic: 'smoke', severity: 'minor', verdict: 'NEEDS_REVIEW', confidence: 0.5, evidence: bareSD.map((o) => o.str),
+        title: 'Smoke alarm marks found without a legend', code: 'CRC R314.3', codeTitle: 'Smoke alarm locations',
+        measured: `${bareSD.length} “${bareSD[0].str.trim()}” mark${bareSD.length > 1 ? 's' : ''}, no legend that defines them`,
+        required: 'Smoke alarms shown in each sleeping room and outside each sleeping area, with a legend',
+        why: 'Without a legend, a reviewer can’t tell that the marks are smoke alarms.', fix: 'Add a legend entry for the smoke alarm symbol.',
+        regions: bareSD.map((o) => pad(o, 8)),
+      })
+    } else if (smokeLegend) legendOnly('Smoke alarms', 'r314', 'CRC R314.3', smokeLegend)
+    else if (xrefs.some((x) => x.topic === 'smoke')) {
+      const x = xrefs.find((x) => x.topic === 'smoke')!
+      skip('r314', 'Smoke alarm locations', 'CRC R314.3', `The plan points to sheet ${x.sheet} (“${x.text}”)`)
+    } else {
+      const note = noteOf(/SMOKE (ALARM|DETECTOR)/)
+      add({
+        id: `p${page}-r314`, topic: 'smoke', severity: 'major', confidence: 0.85, evidence: note ? [note.str.trim()] : [],
+        title: note ? 'Smoke alarm locations are not shown (only a general note)' : 'Smoke alarm locations are not shown',
+        code: 'CRC R314.3', codeTitle: 'Smoke alarm locations',
+        measured: note ? `Note only: “${note.str.trim().slice(0, 120)}”. No smoke alarm symbols on the plan` : 'No smoke alarm symbol or note found',
         required: 'In each sleeping room, outside each sleeping area, and on every story',
-        why: 'This is one of the most common correction comments on single-family plans.',
+        why: note ? 'A note that alarms “shall be installed” doesn’t show where they go. Reviewers ask for the locations on the plan.' : 'This is one of the most common correction comments on single-family plans.',
         fix: 'Show smoke alarms in each bedroom and in the hall outside the bedrooms, with a legend.',
         regions: hall?.rect ? [...bedRegions, hall.rect] : bedRegions,
       })
-    } else pass({ id: `p${page}-r314`, title: 'Smoke alarms shown', code: 'CRC R314.3', detail: 'Smoke alarm notes found on the sheet' })
+    }
 
-    // R315 carbon monoxide alarms
-    if (!/CARBON MONOXIDE|\bCO\b|C\.O\./.test(text)) {
+    // R315 carbon monoxide alarms: outside each sleeping area
+    const coOut = coSyms.map((o) => roomAt(o)).filter((r) => !r || r.kind !== 'sleeping')
+    if (coSyms.length && coOut.length) pass({ id: `p${page}-r315`, title: 'CO alarms shown', code: 'CRC R315', detail: `${coSyms.length} CO alarm symbol${coSyms.length > 1 ? 's' : ''} (legend “${[...coToks].join(', ')}”) outside the bedrooms`, confidence: 0.8, evidence: [...coToks] })
+    else if (!coSyms.length && coLegend) legendOnly('CO alarms', 'r315', 'CRC R315', coLegend)
+    else if (!coSyms.length && xrefs.some((x) => x.topic === 'co')) {
+      const x = xrefs.find((x) => x.topic === 'co')!
+      skip('r315', 'Carbon monoxide alarms', 'CRC R315', `The plan points to sheet ${x.sheet} (“${x.text}”)`)
+    } else {
+      const note = noteOf(/CARBON MONOXIDE|\bCO (ALARM|DETECTOR)/)
       add({
-        id: `p${page}-r315`,
-        topic: 'co',
-        severity: 'major',
-        title: 'Carbon monoxide alarm locations are not shown',
-        code: 'CRC R315',
-        codeTitle: 'Carbon monoxide alarms',
-        measured: 'No CO alarm symbol or note found',
+        id: `p${page}-r315`, topic: 'co', severity: 'major', confidence: 0.8, evidence: note ? [note.str.trim()] : [],
+        title: coSyms.length ? 'No CO alarm shown outside the bedrooms' : note ? 'Carbon monoxide alarm locations are not shown (only a general note)' : 'Carbon monoxide alarm locations are not shown',
+        code: 'CRC R315', codeTitle: 'Carbon monoxide alarms',
+        measured: coSyms.length ? `${coSyms.length} CO symbol${coSyms.length > 1 ? 's' : ''}, all inside bedrooms` : note ? `Note only: “${note.str.trim().slice(0, 120)}”` : 'No CO alarm symbol or note found',
         required: 'Outside each sleeping area when the home has a fuel-burning appliance or an attached garage',
         why: 'Required in new homes with gas appliances or an attached garage, and often flagged when not shown.',
         fix: 'Show CO alarms outside each sleeping area, or note that the home is all-electric with no attached garage.',
         regions: bedRegions,
       })
-    } else pass({ id: `p${page}-r315`, title: 'CO alarms shown', code: 'CRC R315', detail: 'Carbon monoxide notes found on the sheet' })
-
-    // R310 emergency escape
-    if (!/EGRESS|E\.?E\.?R\.?O|EMERGENCY ESCAPE/.test(text)) {
-      add({
-        id: `p${page}-r310`,
-        topic: 'egress',
-        severity: 'major',
-        title: 'Bedroom emergency escape windows are not identified',
-        code: 'CRC R310.1',
-        codeTitle: 'Emergency escape and rescue openings',
-        measured: `${sleeping.length} bedroom${sleeping.length > 1 ? 's' : ''}, no egress window called out`,
-        required: 'Each sleeping room needs an escape opening: 5.7 sq ft net clear, 20" wide, 24" high, sill at 44" max',
-        why: 'Reviewers need to see which window serves as each bedroom’s escape opening and its net clear size.',
-        fix: 'Tag the egress window in each bedroom and add net clear opening dimensions and sill height to the window schedule.',
-        regions: bedRegions,
-      })
-    } else pass({ id: `p${page}-r310`, title: 'Egress windows identified', code: 'CRC R310.1', detail: 'Escape openings called out' })
+    }
+  } else if (floorLike && rooms.length) {
+    skip('r314', 'Smoke alarm locations', 'CRC R314.3', 'No bedrooms were identified on this sheet')
+    skip('r315', 'Carbon monoxide alarms', 'CRC R315', 'No bedrooms were identified on this sheet')
   }
 
 
@@ -376,7 +541,36 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
   const win = extWin ? { rows: opts.ext!.win, box: undefined, missing: [] as MissingRow[] } : ownWin
   const door = !ownDoor.rows.length && opts.ext?.door.length ? { rows: opts.ext.door, box: undefined, missing: [] as MissingRow[] } : ownDoor
   const schedNote = (own: boolean) => (own ? '' : ` (schedule on sheet ${opts.ext!.from})`)
-  if (win.rows.length && sleeping.length) {
+  // ---------- Emergency escape openings (R310) ----------
+  const EG = { area: param('egress-size', 'min_area', 5.7), grade: param('egress-size', 'grade_area', 5.0), w: param('egress-size', 'min_w_in', 20), h: param('egress-size', 'min_h_in', 24), sill: param('egress-sill', 'max_in', 44) }
+  // A grade-floor opening may be 5.0 sq ft. We can't see grade, so a first-floor or one-story plan gets the lower limit and a review flag.
+  const gradeFloor = /FIRST FLOOR|1ST FLOOR|GROUND FLOOR|MAIN FLOOR|ONE-STORY|ONE STORY|SINGLE-STORY|SINGLE STORY|STORIES\s*:?\s*1\b/.test(text)
+  if (isFloor && sleeping.length) {
+    const marked = win.rows.filter((w) => /EGRESS|E\.?E\.?R\.?O/.test(w.type))
+    if (marked.length) pass({ id: `p${page}-r310`, title: 'Escape windows identified', code: 'CRC R310.1', detail: `Window${marked.length > 1 ? 's' : ''} ${marked.map((w) => w.mark).join(', ')} marked EGRESS in the schedule${schedNote(!extWin)}`, confidence: 0.9 })
+    else if (/EGRESS|E\.?E\.?R\.?O|EMERGENCY ESCAPE/.test(text)) {
+      const note = items.find((i) => /EGRESS|E\.?E\.?R\.?O|EMERGENCY ESCAPE/.test(i.str.toUpperCase()))!
+      add({
+        id: `p${page}-r310`, topic: 'egress', severity: 'minor', verdict: 'NEEDS_REVIEW', confidence: 0.5, evidence: [note.str.trim()],
+        title: 'Escape windows are mentioned but not identified', code: 'CRC R310.1', codeTitle: 'Emergency escape and rescue openings',
+        measured: `Note: “${note.str.trim().slice(0, 120)}”. No window is marked as the escape opening in a schedule`,
+        required: `Each sleeping room needs an escape opening: ${EG.area} sq ft net clear, ${EG.w}" wide, ${EG.h}" high, sill at ${EG.sill}" max`,
+        why: 'Reviewers need to see which window serves each bedroom.', fix: 'Mark the escape window for each bedroom in the window schedule (for example, “EGRESS” in remarks).',
+        regions: [pad(note, Math.max(8, note.h))],
+      })
+    } else add({
+      id: `p${page}-r310`, topic: 'egress', severity: 'major', confidence: 0.8,
+      title: 'Bedroom emergency escape windows are not identified', code: 'CRC R310.1', codeTitle: 'Emergency escape and rescue openings',
+      measured: `${sleeping.length} bedroom${sleeping.length > 1 ? 's' : ''}, no egress window called out`,
+      required: `Each sleeping room needs an escape opening: ${EG.area} sq ft net clear, ${EG.w}" wide, ${EG.h}" high, sill at ${EG.sill}" max`,
+      why: 'Reviewers need to see which window serves as each bedroom’s escape opening and its net clear size.',
+      fix: 'Tag the egress window in each bedroom and add net clear opening dimensions and sill height to the window schedule.',
+      regions: bedRegions,
+    })
+  }
+  // Size, room by room, from the window tags and the schedule
+  if (isFloor && sleeping.length && !win.rows.length) for (const r of sleeping) skip(`r310-2-${r.name}`, `${r.name} escape window size`, 'CRC R310.2', 'No window schedule in this upload, so the escape opening’s size can’t be checked')
+  if (isFloor && win.rows.length && sleeping.length) {
     const marks = new Map(win.rows.map((w) => [w.mark, w]))
     const inSched = (i: TextItem) => [win.box, door.box].some((b) => b && i.x >= b.x - 4 && i.x <= b.x + b.w + 4 && i.y >= b.y - 4 && i.y <= b.y + b.h + 4)
     const reach = opts.units === 'px' ? W * 0.04 : 40
@@ -392,25 +586,35 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
       list.push({ w: marks.get(k)!, at: { x: t.x - t.h, y: t.y - t.h * 0.6, w: t.w + 2 * t.h, h: t.h * 2.2 } })
       tagsByRoom.set(best, list)
     }
+    const sillOf = (s: string) => { const m = s.match(/SILL\s*(?:HT\.?|HEIGHT)?\s*[:=@]?\s*(\d+(?:\.\d+)?)\s*(?:"|IN)/); return m ? Number(m[1]) : null }
+    const noteSill = sillOf(text)
     for (const r of sleeping) {
       const tags = tagsByRoom.get(r)
-      if (!tags?.length) continue
+      if (!tags?.length) { skip(`r310-2-${r.name}`, `${r.name} escape window size`, 'CRC R310.2', `No window tag was found in ${r.name}`); continue }
       const judged = tags.map((t) => ({ ...t, n: netClear(t.w) })).filter((t) => t.n)
-      if (!judged.length) continue
-      const okOne = judged.find((t) => egressOk(t.n!))
+      if (!judged.length) { skip(`r310-2-${r.name}`, `${r.name} escape window size`, 'CRC R310.2', `The schedule doesn’t give the window type, so its opening can’t be estimated`); continue }
+      const minArea = gradeFloor ? EG.grade : EG.area
+      const fits = (n: { wIn: number; hIn: number; area: number }) => n.wIn >= EG.w && n.hIn >= EG.h && n.area >= minArea
+      const okOne = judged.find((t) => fits(t.n!))
+      const t = okOne ?? judged.sort((a, b) => b.n!.area - a.n!.area)[0]
+      // Sill height: from the window's schedule row, else a general note; otherwise it can't be checked
+      const sill = sillOf(t.w.type) ?? noteSill
+      if (sill == null) skip(`r310-sill-${r.name}`, `${r.name} escape window sill height`, 'CRC R310.2.2', 'The sill height isn’t given in the window schedule or notes')
+      else if (sill > EG.sill) add({ id: `p${page}-r310-sill-${r.name}`, topic: 'egress', severity: 'major', confidence: 0.85, title: `${r.name}’s escape window sill is too high`, code: 'CRC R310.2.2', codeTitle: 'Sill height', measured: `${sill}" above the floor (window ${t.w.mark})`, required: `${EG.sill}" maximum`, why: 'The bottom of the clear opening must be within reach for escape.', fix: `Lower window ${t.w.mark}’s sill to ${EG.sill}" or less.`, regions: [t.at], evidence: [t.w.type] })
+      else pass({ id: `p${page}-r310-sill-${r.name}`, title: `${r.name} escape window sill`, code: 'CRC R310.2.2', detail: `${sill}", ${EG.sill}" maximum`, confidence: 0.85 })
+      const n = t.n!
       if (okOne) {
-        pass({ id: `p${page}-r310-2-${r.name}`, title: `${r.name} escape window`, code: 'CRC R310.2', detail: `Window ${okOne.w.mark}${schedNote(!extWin)} (${okOne.w.size} ${okOne.w.type.toLowerCase()}) ≈ ${inch(okOne.n!.wIn)} × ${inch(okOne.n!.hIn)} clear, ${okOne.n!.area.toFixed(1)} sq ft` })
+        pass({ id: `p${page}-r310-2-${r.name}`, title: `${r.name} escape window`, code: 'CRC R310.2', detail: `Window ${t.w.mark}${schedNote(!extWin)} (${t.w.size} ${t.w.type.toLowerCase()}) ≈ ${inch(n.wIn)} × ${inch(n.hIn)} clear, ${n.area.toFixed(1)} sq ft, estimated from the rough size`, confidence: 0.6, evidence: [`${t.w.mark} ${t.w.size} ${t.w.type}`] })
         continue
       }
-      const t = judged.sort((a, b) => b.n!.area - a.n!.area)[0]
-      const n = t.n!
-      const fails = [n.wIn < 20 && `width ≈ ${inch(n.wIn)} (20" min)`, n.hIn < 24 && `height ≈ ${inch(n.hIn)} (24" min)`, n.area < 5.7 && `area ≈ ${n.area.toFixed(1)} sq ft (5.7 min)`].filter(Boolean) as string[]
+      const fails = [n.wIn < EG.w && `width ≈ ${inch(n.wIn)} (${EG.w}" min)`, n.hIn < EG.h && `height ≈ ${inch(n.hIn)} (${EG.h}" min)`, n.area < minArea && `area ≈ ${n.area.toFixed(1)} sq ft (${minArea} min${gradeFloor ? ', grade-floor exception' : ''})`].filter(Boolean) as string[]
+      // Net clear is estimated from the rough size: a likely problem to confirm, not a measured failure
       add({
-        id: `p${page}-r310-2-${r.name}`, topic: 'egress', severity: 'critical',
+        id: `p${page}-r310-2-${r.name}`, topic: 'egress', severity: 'major', verdict: 'NEEDS_REVIEW', confidence: 0.6, evidence: [`${t.w.mark} ${t.w.size} ${t.w.type}`],
         title: `${r.name}’s window likely can’t serve as an escape opening`,
         code: 'CRC R310.2', codeTitle: 'Emergency escape opening size',
         measured: `Window ${t.w.mark}${schedNote(!extWin)}: ${t.w.size} ${t.w.type.toLowerCase()}. Estimated net clear ${fails.join(', ')}`,
-        required: `Net clear opening ≥ 5.7 sq ft, ≥ 20" wide, ≥ 24" high, sill ≤ 44" above the floor`,
+        required: `Net clear opening ≥ ${EG.area} sq ft (${EG.grade} sq ft for a grade-floor opening), ≥ ${EG.w}" wide, ≥ ${EG.h}" high, sill ≤ ${EG.sill}" above the floor`,
         why: `The schedule lists window ${t.w.mark} as a ${t.w.size} ${t.w.type.toLowerCase()}; ${n.basis}, so after the frame it opens to roughly ${inch(n.wIn)} × ${inch(n.hIn)}. That is under the minimum, and it is the only window tagged in ${r.name}. Estimated from the rough size: confirm with the manufacturer’s net clear figures.`,
         fix: `Change window ${t.w.mark} in ${r.name} to a casement, or enlarge it (a 4'-0" × 4'-0" slider opens to about 22" × 44"), and add net clear opening and sill height to the window schedule.`,
         regions: [...(r.rect ? [r.rect] : []), t.at, ...(extWin ? [] : [pad(t.w.rect, 3)])],
@@ -421,7 +625,7 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
   // R311.2 egress door from the door schedule
   if (door.rows.length && rooms.length) {
     const hinged = door.rows.filter((d) => /SWING|HINGED|ENTRY|EXTERIOR|FRONT/.test(d.type) || !/POCKET|SLID|BI-?FOLD|BARN|BYPASS/.test(d.type))
-    const okDoor = hinged.find((d) => d.wIn >= 36 && d.hIn >= 80)
+    const okDoor = hinged.find((d) => d.wIn >= param('egress-door', 'min_w_in', 36) && d.hIn >= param('egress-door', 'min_h_in', 80))
     if (okDoor) pass({ id: `p${page}-r311-2`, title: 'Egress door size', code: 'CRC R311.2', detail: `Door ${okDoor.mark}, ${okDoor.size} ${okDoor.type.toLowerCase()}` })
     else {
       const big = [...door.rows].sort((a, b) => b.wIn - a.wIn)[0]
@@ -607,22 +811,9 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
     })
   }
 
-  const sheetNumber = (() => {
-    const lbl = items.find((i) => /^SHEET (NUMBER|NO\.?)$/i.test(i.str.trim()))
-    if (!lbl) return undefined
-    const cand = items.filter((i) => i.y > lbl.y && i.y < lbl.y + 60 && Math.abs(i.x - lbl.x) < 30 && /^[A-Z]{1,2}-?\d/.test(i.str.trim()))
-    return cand[0]?.str.trim()
-  })() ?? cornerSheetNo(items, W, H)
-  const sheetTitle = (() => {
-    const lbl = items.find((i) => /^SHEET TITLE$/i.test(i.str.trim()))
-    if (!lbl) return undefined
-    const cand = items.filter((i) => i.y > lbl.y && i.y < lbl.y + 40 && Math.abs(i.x - lbl.x) < 30)
-    return cand[0] ? titleCase(cand[0].str.trim()) : undefined
-  })()
-
   extraChecks(page, items, text, add, pass)
 
   const order = { critical: 0, major: 1, minor: 2 }
   findings.sort((a, b) => order[a.severity] - order[b.severity])
-  return { page, width: W, height: H, sheetNumber, sheetTitle, scaleFtPerPt, rooms, findings, passed, readable, items, schedules: { win: ownWin.rows, door: ownDoor.rows } }
+  return { page, width: W, height: H, sheetNumber, sheetTitle, scaleFtPerPt, rooms, findings, passed, readable, items, schedules: { win: ownWin.rows, door: ownDoor.rows }, notChecked, kind: sheetKind, xrefs, alarms: { smoke: smokeSyms.length, co: coSyms.length, legend: smokeToks.size > 0 || coToks.size > 0, smokeLegend: smokeLegend?.str.trim(), coLegend: coLegend?.str.trim() } }
 }

@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { Finding, Note, ProjectInfo, ProjectKind, Review, Severity, Status } from '../lib/types'
+import type { Finding, Note, ProjectInfo, ProjectKind, Review, Severity, SheetKind, Status } from '../lib/types'
+import { analyzeSet } from '../lib/set'
+import { KIND_LABEL } from '../lib/sheets'
 import type { Source } from '../lib/pdf'
 import SheetViewer from './SheetViewer'
 import { buildReport, saveFile } from '../lib/report'
@@ -83,7 +85,9 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
   const reviseInput = useRef<HTMLInputElement>(null)
   const lastLocal = useRef(0)
   const hydrated = useRef(false)
-  const [tab, setTab] = useState<'findings' | 'passed' | 'city'>('findings')
+  const [tab, setTab] = useState<'findings' | 'passed' | 'notchecked' | 'city'>('findings')
+  // Sheet types the user corrected (PDFs only: images are read in pixels by OCR)
+  const [kinds, setKinds] = useState<Record<number, SheetKind>>(() => load(`gp:kinds:${review.id}`, {}))
   const [activeId, setActiveId] = useState<string | null>(null)
   const [toast, setToast] = useState<{ msg: string; undo?: () => void } | null>(null)
   const [menu, setMenu] = useState(false)
@@ -94,12 +98,17 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
   useEffect(() => save(`gp:status:${review.id}`, statuses), [statuses, review.id])
   useEffect(() => save(`gp:juris:${review.id}`, juris), [juris, review.id])
   useEffect(() => save(`gp:kind:${review.id}`, kind), [kind, review.id])
+  useEffect(() => save(`gp:kinds:${review.id}`, kinds), [kinds, review.id])
   useEffect(() => save(`gp:comments:${review.id}`, comments), [comments, review.id])
   useEffect(() => save(`gp:notes:${review.id}`, notes), [notes, review.id])
   useEffect(() => save(`gp:project:${review.id}`, project), [project, review.id])
   useEffect(() => save(`gp:name:${review.id}`, name), [name, review.id])
 
-  const withAi = useMemo(() => review.sheets.map((s) => (ai[String(s.page)]?.length ? { ...s, findings: [...s.findings, ...ai[String(s.page)]] } : s)), [review.sheets, ai])
+  const read = useMemo(
+    () => (Object.keys(kinds).length && source.kind === 'pdf' ? analyzeSet(review.sheets.map((s) => ({ page: s.page, width: s.width, height: s.height, items: s.items })), kinds) : review.sheets),
+    [review.sheets, kinds, source.kind],
+  )
+  const withAi = useMemo(() => read.map((s) => (ai[String(s.page)]?.length ? { ...s, findings: [...s.findings, ...ai[String(s.page)]] } : s)), [read, ai])
   const derived = useMemo(() => applyJurisdiction(withAi, juris, kind), [withAi, juris, kind])
   const view: Review = useMemo(() => ({ ...review, name, project, sheets: derived.sheets, jurisdiction: juris, projectKind: kind }), [review, name, project, derived, juris, kind])
 
@@ -219,7 +228,7 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
   async function exportReport() {
     setExporting(true)
     try {
-      const html = await buildReport(view, source, statuses, derived.setFindings, { notes, prior, round: roundNo, firm, setPassed: derived.setPassed })
+      const html = await buildReport(view, source, statuses, derived.setFindings, { notes, prior, round: roundNo, firm, setPassed: derived.setPassed, notChecked: notCheckedAll, guard: derived.guard })
       const base = `Golden-Permit-report-${name.replace(/[^A-Za-z0-9 _-]+/g, '').trim().replace(/\s+/g, '-') || 'plan'}`
       // A PDF when it renders; the HTML report otherwise
       let pdf: Blob | null = null
@@ -289,6 +298,8 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
   const tooSmall = derived.sheets.some((s) => s.tooSmall)
   const passedAll = useMemo(() => [...derived.setPassed, ...derived.sheets.flatMap((s) => s.passed)], [derived])
   const readSheets = derived.sheets.filter((s) => s.readable).length
+  const notCheckedAll = useMemo(() => [...(derived.setNotChecked ?? []), ...derived.sheets.flatMap((s) => s.notChecked ?? [])], [derived])
+  const reviewN = open.filter((f) => f.verdict === 'NEEDS_REVIEW').length
   const checksRun = passedAll.length + allFindings.filter((f) => !f.ai).length
   const ready = !unreadable && open.length === 0
 
@@ -297,7 +308,7 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
       ? 'We couldn’t read the rooms on this image'
       : 'This sheet couldn’t be read yet'
     : total === 0
-      ? 'No likely corrections found'
+      ? notCheckedAll.length ? `Nothing a reviewer is likely to flag, but ${notCheckedAll.length} item${notCheckedAll.length > 1 ? 's' : ''} couldn’t be checked` : 'Nothing a reviewer is likely to flag was found'
       : open.length === 0
         ? 'Every item is cleared'
         : `${open.length} item${open.length > 1 ? 's' : ''} to fix before you submit`
@@ -355,6 +366,18 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
           <div className="meta">
             {project.address ? <span>{project.address} ·</span> : null}
             <span>{((j) => (sheet.sheetTitle ? `${j} · ${sheet.sheetTitle}` : j))(juris === 'California' ? 'No permit office chosen' : juris)}</span>
+            {source.kind === 'pdf' && sheet.kind ? (
+              <label className="kind-pick" title="What this sheet is. Correct it if we got it wrong: checks follow the sheet type.">
+                <span className="sr-only">Sheet type</span>
+                <select value={sheet.kind} onChange={(e) => setKinds((k) => ({ ...k, [sheet.page]: e.target.value as SheetKind }))}>
+                  {(Object.keys(KIND_LABEL) as SheetKind[]).map((k) => (
+                    <option key={k} value={k}>
+                      {KIND_LABEL[k]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
             {review.demo ? <span className="chip">Demo plan</span> : null}
           </div>
         </div>
@@ -458,7 +481,7 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
                   }}
                 >
                   <b>{s.sheetNumber ?? `P${s.page}`}</b>
-                  <span>{s.sheetTitle ?? (s.rooms.length ? 'Floor plan' : s.readable ? 'Sheet' : 'Unreadable')}</span>
+                  <span>{s.kind ? KIND_LABEL[s.kind] : s.sheetTitle ?? (s.readable ? 'Sheet' : 'Unreadable')}</span>
                   {openHere ? <i className={s.findings.some((f) => f.severity === 'critical' && (statuses[f.id] ?? 'open') === 'open') ? 'crit' : ''}>{openHere}</i> : <i className="ok">✓</i>}
                 </button>
               )
@@ -530,16 +553,26 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
                 Done
               </button>
             </div>
-            {unreadable || ready ? null : (
+            {derived.guard ? (
+              <p className="guard-note" role="note">
+                <b>{derived.guard.message}.</b> {derived.guard.reason}. Only plan-completeness checks ran (scale, title block, schedules, rooms read); every code check is listed under Not checked.
+              </p>
+            ) : null}
+            {unreadable ? null : (
               <>
-                <div className="sevcounts">
+                <div className="sevcounts four">
                   {groups.map((g) => (
                     <div key={g} className={`sevcount ${g}`}>
                       <b>{counts(g)}</b>
                       <span>{SEV_LABEL[g]}</span>
                     </div>
                   ))}
+                  <button className={`sevcount notchecked${notCheckedAll.length ? ' has' : ''}`} onClick={() => setTab('notchecked')} title="Checks that couldn’t run, and why">
+                    <b>{notCheckedAll.length}</b>
+                    <span>Not checked</span>
+                  </button>
                 </div>
+                {reviewN ? <p className="review-line">{reviewN} of the open items need{reviewN === 1 ? 's' : ''} a look: found but uncertain (estimated, or read with low confidence).</p> : null}
                 {total ? (
                   <div className="cleared">
                     <div className="cleared-row">
@@ -561,6 +594,9 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
               </button>
               <button role="tab" aria-selected={tab === 'passed'} onClick={(e) => (setTab('passed'), resetPanelScroll(e))}>
                 Passed <span className="tab-n">{passedAll.length}</span>
+              </button>
+              <button role="tab" aria-selected={tab === 'notchecked'} onClick={(e) => (setTab('notchecked'), resetPanelScroll(e))}>
+                Not checked <span className={`tab-n${notCheckedAll.length ? ' warn' : ''}`}>{notCheckedAll.length}</span>
               </button>
               <button role="tab" aria-selected={tab === 'city'} onClick={(e) => (setTab('city'), resetPanelScroll(e))}>
                 City comments
@@ -674,11 +710,34 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
                 ) : null}
 
                 <p className="footnote">
-                  {codeEditionText(view.sheets)}
-                  {juris === SAN_JOSE ? ' and the City of San José’s plan-set instructions' : ''}. A pre-check to help you submit clean plans; the
-                  building department makes the final determination.
+                  {derived.guard ? `${derived.guard.message}: only plan-completeness checks ran` : codeEditionText(view.sheets)}
+                  {!derived.guard && juris === SAN_JOSE ? ' and the City of San José’s plan-set instructions' : ''}. Lists items a plan reviewer is likely to flag
+                  and items we could not check. It doesn’t say the plans comply; the building department makes the final determination.
                 </p>
               </>
+            ) : tab === 'notchecked' ? (
+              <div className="passed-tab">
+                <p className="city-intro">Checks that couldn’t run on this upload, and why. A reviewer can still flag these, so confirm them yourself.</p>
+                {notCheckedAll.length ? (
+                  <ul className="passed-list nc-list">
+                    {notCheckedAll.map((n) => (
+                      <li key={`${n.page}-${n.id}`}>
+                        <span className="pl-seal nc-dot" aria-hidden="true">?</span>
+                        <span className="pl-main">
+                          <b>{n.title}</b>
+                          <span>
+                            {n.reason}
+                            {n.page ? ` · ${derived.sheets.find((x) => x.page === n.page)?.sheetNumber ?? `page ${n.page}`}` : ''}
+                          </span>
+                        </span>
+                        <span className="pl-code">{n.code}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="empty-line">Every check ran.</p>
+                )}
+              </div>
             ) : tab === 'passed' ? (
               <div className="passed-tab">
                 <p className="city-intro">What Golden Permit checked and found in order, across all {readSheets} readable sheet{readSheets === 1 ? '' : 's'}.</p>
@@ -693,7 +752,8 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
                           <b>{p.title}</b>
                           <span>
                             {p.detail}
-                            {p.page ? ` · ${derived.sheets.find((x) => x.page === p.page)?.sheetNumber ?? `page ${p.page}`}` : ''}
+                            {p.sheets?.length ? ` · ${p.sheets.join(', ')}` : p.page ? ` · ${derived.sheets.find((x) => x.page === p.page)?.sheetNumber ?? `page ${p.page}`}` : ''}
+                            {p.confidence != null && p.confidence < 0.7 ? ' · estimated' : ''}
                           </span>
                         </span>
                         <span className="pl-code">{p.code}</span>
@@ -874,6 +934,7 @@ function FindingCard({
               {f.codeTitle}
             </span>
             {f.ai ? <span className="ai-tag">Claude’s read</span> : null}
+            {f.verdict === 'NEEDS_REVIEW' ? <span className="review-tag">Needs review</span> : null}
             {notes.length ? <span className="note-count">{notes.length} note{notes.length > 1 ? 's' : ''}</span> : null}
             {round === 'new' ? <span className="round-tag new">New this round</span> : round === 'still' ? <span className="round-tag still">Still open</span> : null}
             {!f.regions.length ? <span className="dismissed-tag">{f.page === 0 ? 'Plan set' : 'Whole sheet'}</span> : null}
@@ -883,6 +944,21 @@ function FindingCard({
       </button>
       {active ? (
         <div className="fdetail">
+          {f.rule && f.rule.status !== 'universal' ? (
+            <p className="cite-line">
+              {f.rule.edition ? `${f.rule.edition}, ${f.rule.section ?? ''}` : f.rule.code}
+              {f.rule.sources[0] ? (
+                <>
+                  {' · '}
+                  <a href={f.rule.sources[0].url} target="_blank" rel="noreferrer">
+                    {f.rule.sources[0].title}
+                  </a>
+                </>
+              ) : null}
+              {f.rule.status === 'draft' ? <span className="draft-tag">Citation not yet verified</span> : null}
+            </p>
+          ) : null}
+          {f.evidence?.length ? <p className="evidence-line">Read on the plan: “{f.evidence.join('”, “')}”{f.confidence != null ? ` · confidence ${Math.round(f.confidence * 100)}%` : ''}</p> : null}
           {f.measured || f.required ? (
             <dl className="mtable">
               {f.measured ? (

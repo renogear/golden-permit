@@ -1,4 +1,6 @@
-import type { CityRef, Finding, Passed, ProjectKind, SheetResult } from './types'
+import type { CityRef, Finding, NotChecked, Passed, ProjectKind, SheetResult } from './types'
+import { finalize } from './finalize'
+import type { Guard } from '../rules'
 
 /*
   City layer: the City of San José's own plan-set instructions, cited to page and item.
@@ -26,7 +28,16 @@ const SRC = {
 }
 const ref = (src: keyof typeof SRC, section: string): CityRef => ({ ...SRC[src], section })
 
-export function applyJurisdiction(base: SheetResult[], jurisdiction: Jurisdiction, kind: ProjectKind): { sheets: SheetResult[]; setFindings: Finding[]; setPassed: Passed[]; setNote?: string } {
+export type Derived = { sheets: SheetResult[]; setFindings: Finding[]; setPassed: Passed[]; setNotChecked: NotChecked[]; setNote?: string; guard?: Guard; edition: number }
+
+/* City layer (San José) on top of the sheets, then the set-level pass: cross-references, count once, jurisdiction guard, citations */
+export function applyJurisdiction(base: SheetResult[], jurisdiction: Jurisdiction, kind: ProjectKind): Derived {
+  const c = cityLayer(base, jurisdiction, kind)
+  const f = finalize(c.sheets, jurisdiction, { cityLayer: jurisdiction === SAN_JOSE })
+  return { ...f, setFindings: [...c.setFindings.map((x) => ({ ...x, rule: x.rule ?? { id: `ca-sanjose/${x.id}`, title: x.codeTitle, code: x.code, jurisdiction: SAN_JOSE, sources: x.cityRef ? [{ title: x.cityRef.name, url: x.cityRef.url }] : [], status: 'draft' as const } })), ...f.setFindings], setPassed: [...c.setPassed, ...f.setPassed], setNote: c.setNote }
+}
+
+function cityLayer(base: SheetResult[], jurisdiction: Jurisdiction, kind: ProjectKind): { sheets: SheetResult[]; setFindings: Finding[]; setPassed: Passed[]; setNote?: string } {
   if (kind === 'new-adu') kind = 'new'
   const sheets = base.map((s) => ({ ...s, findings: s.findings.map((f) => ({ ...f })), passed: s.passed.map((p) => ({ ...p })) }))
   // A missing preparer block is one comment for the set, not one per sheet

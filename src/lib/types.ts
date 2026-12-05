@@ -13,12 +13,14 @@ export type Room = {
   areaSqFt?: number
   ceilingFt?: number
   rect?: Rect
+  /** where the size came from: under the label, beside it, or dimension strings near it */
+  sizeFrom?: 'label' | 'beside' | 'dimstrings'
 }
 
 export type Topic =
   | 'area' | 'width' | 'ceiling' | 'smoke' | 'co' | 'egress' | 'titleblock' | 'schedule' | 'scale'
   | 'waterheater' | 'attic' | 'sheets' | 'existing' | 'hall' | 'door' | 'vent' | 'garage' | 'stairs' | 'vision' | 'other'
-  | 'setback' | 'vents' | 'codeyear' | 'ventrate'
+  | 'setback' | 'vents' | 'codeyear' | 'ventrate' | 'rooms' | 'contents' | 'energy'
 
 export type CityRef = { name: string; section: string; url: string }
 
@@ -37,9 +39,23 @@ export type Finding = {
   fix: string
   regions: Rect[]
   ai?: boolean
+  /** FAIL: a reviewer is likely to flag it. NEEDS_REVIEW: found but ambiguous (estimated, or read with low certainty). */
+  verdict?: 'FAIL' | 'NEEDS_REVIEW'
+  /** 0–1: how sure the reading is (exact text and schedule values high; estimates and nearby-text guesses lower) */
+  confidence?: number
+  /** the exact text the finding rests on */
+  evidence?: string[]
+  rule?: RuleCite
 }
 
-export type Passed = { id: string; page: number; title: string; code: string; detail: string; cityRef?: CityRef }
+export type RuleCite = { id: string; title: string; code: string; edition?: string; section?: string; jurisdiction: string; sources: { title: string; url: string }[]; status: 'verified' | 'draft' | 'universal'; note?: string }
+
+/* A check that could not run, and why. Shown and counted; never silently dropped. */
+export type NotChecked = { id: string; page: number; title: string; code: string; reason: string; rule?: RuleCite }
+
+export type SheetKind = 'cover' | 'site' | 'floor' | 'electrical' | 'rcp' | 'elevation' | 'section' | 'foundation' | 'framing' | 'roof' | 'mechanical' | 'plumbing' | 'energy' | 'structural' | 'details' | 'other'
+
+export type Passed = { id: string; page: number; title: string; code: string; detail: string; cityRef?: CityRef; rule?: RuleCite; confidence?: number; evidence?: string[]; sheets?: string[] }
 
 export type SchedRow = { mark: string; wIn: number; hIn: number; type: string; size: string; rect: Rect }
 
@@ -58,6 +74,13 @@ export type SheetResult = {
   tooSmall?: boolean
   /** window and door schedules read from this sheet */
   schedules?: { win: SchedRow[]; door: SchedRow[] }
+  notChecked?: NotChecked[]
+  /** what the sheet is (from its number, title and content); the user can correct it */
+  kind?: SheetKind
+  /** "SEE A2.2 FOR SMOKE ALARMS": topic -> referenced sheet number */
+  xrefs?: { topic: 'smoke' | 'co'; sheet: string; text: string }[]
+  /** alarm symbols read from a legend and located on the sheet */
+  alarms?: { smoke: number; co: number; legend: boolean; smokeLegend?: string; coLegend?: string }
 }
 
 export type Review = {
