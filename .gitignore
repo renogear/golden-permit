@@ -4,3 +4,9 @@ public/ocr/eng.traineddata.txt
 public/ocr/*.wasm.js
 *.png
 .DS_Store
+
+# Local backend data (database, encrypted plan files) and secrets: never commit
+.gp-data/
+.env
+.env.*
+!.env.example
