@@ -186,6 +186,12 @@ export function pinpoint(findings: Finding[], ctx: { items: TextItem[]; rooms: R
       if (f.topic === 'egress' && faces?.length && ptPerFt)
         for (const m of [...marks]) if (m.kind === 'text' && m.rect.w < ptPerFt * 6 && !fRooms.some((r) => r.label.str === m.str)) add(openingNear(segs, faces, m.rect, ptPerFt))
     }
+    // Lead with the thing to change: for an escape window that's the window itself, not the room's name
+    if (f.topic === 'egress' && marks.some((m) => m.kind === 'line' && m.role === 'opening')) {
+      const isRoomName = (m: Mark) => m.kind === 'text' && fRooms.some((r) => norm(r.label.str) === norm(m.str))
+      const rank = (m: Mark) => (m.kind === 'line' && m.role === 'opening' ? 0 : isRoomName(m) ? 3 : m.kind === 'text' && m.rect.w < (ptPerFt ?? 18) * 6 ? 1 : 2)
+      marks.sort((a, b) => rank(a) - rank(b))
+    }
     if (marks.length) f.marks = marks
   }
 }

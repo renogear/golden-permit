@@ -831,18 +831,28 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
   // Title block: preparer
   const tbText = titleBlock ? items.filter((i) => i.x >= titleBlock!.x).map((i) => i.str).join('\n').toUpperCase() : ''
   if (titleBlock && !/PREPARED BY|DESIGNED BY|DESIGNER|ARCHITECT|ENGINEER|LICEN[SC]E|LIC\.|SIGNATURE|STAMP|COUNTY OF|CITY OF|DEVELOPMENT SERVICES|STANDARD PLANS?/.test(tbText)) {
+    // Say only what's missing (a dated title block isn't missing its date), and point at where it goes:
+    // an empty box under a heading like CONSULTANT or DRAWN BY, else the largest blank space in the title block
+    const hasDate = /\b\d{1,2}\s*\/\s*\d{1,2}\s*\/\s*\d{2,4}\b/.test(tbText)
+    const tb = items.filter((i) => i.x >= titleBlock!.x && !i.vertical).sort((a, b) => a.y - b.y)
+    const gapAfter = (k: number) => (k + 1 < tb.length ? tb[k + 1].y - (tb[k].y + tb[k].h) : 0)
+    let k = tb.findIndex((i, n) => /^(CONSULTANT|DRAWN BY|PREPARED BY|DESIGNER|STAMP|SIGNATURE)S?:?$/.test(i.str.trim().toUpperCase()) && gapAfter(n) > i.h * 3)
+    if (k < 0 && tb.length > 1) k = tb.slice(0, -1).reduce((best, _i, n) => (gapAfter(n) > gapAfter(best) ? n : best), 0)
+    const slot = k >= 0 ? { x: titleBlock.x, y: tb[k].y - 2, w: titleBlock.w, h: Math.min(gapAfter(k) + tb[k].h + 4, 160) } : titleBlock
+    const what = hasDate ? 'Preparer’s name and signature' : 'Preparer’s name, signature and date'
     add({
       id: `p${page}-titleblock`,
       topic: 'titleblock',
       severity: 'minor',
-      title: 'Preparer’s name, signature and date are missing',
+      title: `${what} are missing`,
       code: 'Plan submittal',
       codeTitle: 'Title block',
-      measured: 'Not found in the title block',
+      measured: `Not found in the title block${hasDate ? ' (a date is shown)' : ''}${k >= 0 && /CONSULTANT|DRAWN BY|PREPARED BY|DESIGNER|STAMP|SIGNATURE/i.test(tb[k].str) ? `; the “${tb[k].str.trim()}” box is empty` : ''}`,
       required: 'Name, contact, signature and date of the person who prepared the plans',
       why: 'The most common reason a submittal is sent back before review even starts.',
-      fix: 'Add the preparer’s name, license number if any, signature and date to the title block.',
-      regions: [titleBlock],
+      fix: `Add the preparer’s name, license number if any${hasDate ? ' and signature' : ', signature and date'} to the title block${k >= 0 ? ' in the marked space' : ''}.`,
+      regions: [slot],
+      evidence: k >= 0 ? [tb[k].str.trim()] : [],
     })
   }
 

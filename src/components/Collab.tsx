@@ -179,6 +179,7 @@ export function ShortcutHelp({ onClose }: { onClose: () => void }) {
   const rows: [string, string][] = [
     ['J / ↓', 'Next item'],
     ['K / ↑', 'Previous item'],
+    ['← / →', 'Previous / next place on the sheet for this item'],
     ['F', 'Mark fixed'],
     ['N', 'Not an issue'],
     ['[ / ]', 'Previous / next sheet'],
