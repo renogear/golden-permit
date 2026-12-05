@@ -10,7 +10,7 @@ import type { SheetResult } from '../lib/types'
 
 type Src = { title: string; url: string; status?: string; note?: string }
 type PackRule = { title: string; code?: string; params?: Record<string, number>; sections?: Record<string, string>; sources?: string[]; status?: string; verified?: string; note?: string }
-export type Pack = { pack: string; jurisdiction: string; state: string; code: string; abbrev: string; edition_note?: string; editions: Record<string, { applies: string; base: string; from?: string; label?: string }>; sources: Record<string, Src>; rules: Record<string, PackRule>; universal: Record<string, PackRule> }
+export type Pack = { pack: string; jurisdiction: string; state: string; code: string; abbrev: string; edition_note?: string; editions: Record<string, { applies: string; base: string; from?: string; label?: string }>; sources: Record<string, Src>; rules: Record<string, PackRule>; universal: Record<string, PackRule>; ca_only?: Record<string, string> }
 export type RuleCite = { id: string; title: string; code: string; edition?: string; section?: string; jurisdiction: string; sources: { title: string; url: string }[]; status: 'verified' | 'draft' | 'universal'; note?: string }
 
 export const PACKS: Record<string, Pack> = { 'ca-crc': ca as Pack, 'fl-fbcr': fl as unknown as Pack }
@@ -54,7 +54,7 @@ export function cite(rule: string, edition: number, jurisdiction: string, pack: 
       status: r.status === 'verified' ? 'verified' : 'draft', note: r.note,
     }
   }
-  if (pack && pack !== CA && CA.rules[rule]) return { id: `${pack.pack}/${rule}`, title: CA.rules[rule].title, code: `${pack.abbrev} (section not mapped)`, jurisdiction, sources: [], status: 'draft', note: 'No section mapped in this pack yet' }
+  if (pack && pack !== CA && CA.rules[rule]) return { id: `${pack.pack}/${rule}`, title: CA.rules[rule].title, code: `${pack.abbrev}: not in rule pack`, jurisdiction, sources: [], status: 'draft', note: pack.ca_only?.[rule] ?? `No ${pack.abbrev} section is mapped for this check yet` }
   const u = CA.universal[rule]
   return { id: `universal/${rule}`, title: u?.title ?? rule, code: u?.code ?? 'Plan submittal', jurisdiction: 'any', sources: [], status: 'universal' }
 }

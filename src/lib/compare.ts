@@ -47,7 +47,7 @@ export function compare(raw: string, findings: Finding[]): Match[] {
   })
 }
 
-export const SAMPLE_COMMENTS = `1. Crawlspace ventilation: base the calculation on the net free area of the specified vents, not their face size (CRC R408.1). Revise.
+export const SAMPLE_COMMENTS = `1. Crawlspace ventilation: base the calculation on the net free area of the specified vents, not their face size (CRC R408.2). Revise.
 2. Update code references to the 2022 California codes. Notes still cite the 2016 CRC and CMC.
 3. Revise the whole-house mechanical ventilation calculation per Energy Code §150.0(o), Equation 150.0-B, with a separate calculation for the ADU.
 4. Provide structural calculations and a foundation plan signed by the engineer of record.
