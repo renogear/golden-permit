@@ -94,8 +94,8 @@ export default function App() {
       const raw: Parameters<typeof analyzeSet>[0] = []
       for (let i = 1; i <= n; i++) {
         progress(n > 1 ? `Reading sheet ${i} of ${n}…` : 'Reading the sheet…', 0.1 + (0.85 * (i - 1)) / n)
-        const { width, height, items } = await readPage(doc, i)
-        raw.push({ page: i, width, height, items })
+        const { width, height, items, segs } = await readPage(doc, i)
+        raw.push({ page: i, width, height, items, segs })
       }
       progress('Cross-checking the sheets…', 0.97)
       const sheets = analyzeSet(raw)

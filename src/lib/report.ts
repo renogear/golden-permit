@@ -2,6 +2,7 @@ import type { Finding, Note, NotChecked, Passed, Review, Severity, Status } from
 import type { Source } from './pdf'
 import { renderPage } from './pdf'
 import { cloudPath, sealPath } from './cloud'
+import { markBox } from './marks'
 import { briefFacts } from './brief'
 import { codeEditionText } from './checks-extra'
 import geist500 from '@fontsource/geist-sans/files/geist-sans-latin-500-normal.woff2?inline'
@@ -36,7 +37,7 @@ export async function sheetImage(review: Review, source: Source, page: number, s
   withRegions.forEach((f, i) => {
     const st = statuses[f.id] ?? 'open'
     if (st === 'dismissed') return
-    const q = f.regions[0]
+    const q = f.marks?.length ? markBox(f.marks[0]) : f.regions[0]
     const key = `${Math.round(q.x)}:${Math.round(q.y)}`
     const cur = balloon.get(key)
     if (!cur || (cur.st !== 'open' && st === 'open')) balloon.set(key, { st, i })
@@ -45,19 +46,63 @@ export async function sheetImage(review: Review, source: Source, page: number, s
   withRegions.map((f, i) => [f, i] as const).sort((a, b) => Number(statuses[a[0].id] === 'fixed') - Number(statuses[b[0].id] === 'fixed')).forEach(([f, i]) => {
     const st = statuses[f.id] ?? 'open'
     if (st === 'dismissed') return
-    f.regions.forEach((r, k) => {
-      const p = new Path2D(cloudPath(r))
-      ctx.lineWidth = 2.4 * u
-      ctx.strokeStyle = st === 'fixed' ? '#E9B824' : COLOR[f.severity]
-      ctx.setLineDash(f.severity === 'minor' && st !== 'fixed' ? [5 * u, 4 * u] : [])
+    const col = st === 'fixed' ? '#E9B824' : COLOR[f.severity]
+    // Exact marks: highlight and underline the text, lay a translucent stroke over the wall or line
+    for (const m of f.marks ?? []) {
       ctx.globalCompositeOperation = 'multiply'
-      ctx.stroke(p)
+      ctx.setLineDash(f.severity === 'minor' && st !== 'fixed' && m.kind === 'text' ? [3 * u, 2 * u] : [])
+      ctx.strokeStyle = col
+      if (m.kind === 'text') {
+        const { x, y, w, h } = m.rect
+        ctx.globalAlpha = 0.18
+        ctx.fillStyle = col
+        ctx.fillRect(x - 1, y - 1, w + 2, h + 2)
+        ctx.globalAlpha = 1
+        ctx.lineWidth = 1.8 * u
+        ctx.beginPath()
+        ctx.moveTo(x, y + h + Math.max(1, h * 0.12))
+        ctx.lineTo(x + w, y + h + Math.max(1, h * 0.12))
+        ctx.stroke()
+      } else {
+        ctx.globalAlpha = 0.6
+        ctx.lineWidth = 5 * u
+        ctx.lineCap = 'round'
+        if (m.role === 'dimension') ctx.setLineDash([6 * u, 3 * u])
+        ctx.beginPath()
+        ctx.moveTo(m.x1, m.y1)
+        ctx.lineTo(m.x2, m.y2)
+        ctx.stroke()
+        ctx.globalAlpha = 1
+      }
       ctx.globalCompositeOperation = 'source-over'
+    }
+    const shapes = f.marks?.length ? [markBox(f.marks[0])] : f.regions
+    shapes.forEach((r, k) => {
+      if (!f.marks?.length) {
+        const p = new Path2D(cloudPath(r))
+        ctx.lineWidth = 2.4 * u
+        ctx.strokeStyle = col
+        ctx.setLineDash(f.severity === 'minor' && st !== 'fixed' ? [5 * u, 4 * u] : [])
+        ctx.globalCompositeOperation = 'multiply'
+        ctx.stroke(p)
+        ctx.globalCompositeOperation = 'source-over'
+      }
       if (k === 0) {
         const key = `${Math.round(r.x)}:${Math.round(r.y)}`
         if (balloon.get(key)?.i !== i) return
-        const cx = r.x - 9 * u
-        const cy = r.y + r.h / 2
+        const lead = !!f.marks?.length
+        const cx = lead ? r.x - 20 * u : r.x - 9 * u
+        const cy = lead ? r.y - 14 * u : r.y + r.h / 2
+        if (lead) {
+          // a short leader from the balloon to the marked thing
+          ctx.setLineDash([])
+          ctx.lineWidth = 1.2 * u
+          ctx.strokeStyle = col
+          ctx.beginPath()
+          ctx.moveTo(cx + 7 * u, cy + 7 * u)
+          ctx.lineTo(r.x, r.y)
+          ctx.stroke()
+        }
         if (st === 'fixed') {
           ctx.setLineDash([])
           ctx.fillStyle = '#E9B824'

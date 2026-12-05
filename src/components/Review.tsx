@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Finding, Note, ProjectInfo, ProjectKind, Review, Severity, SheetKind, Status } from '../lib/types'
 import { analyzeSet } from '../lib/set'
 import { KIND_LABEL } from '../lib/sheets'
-import type { Source } from '../lib/pdf'
+import { cachedSegs, type Source } from '../lib/pdf'
 import SheetViewer from './SheetViewer'
 import { buildReport, saveFile } from '../lib/report'
 import { applyJurisdiction, PROJECT_KINDS, SAN_JOSE, type Jurisdiction } from '../lib/city'
@@ -113,7 +113,7 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
   useEffect(() => save(`gp:name:${review.id}`, name), [name, review.id])
 
   const read = useMemo(
-    () => (Object.keys(kinds).length && source.kind === 'pdf' ? analyzeSet(review.sheets.map((s) => ({ page: s.page, width: s.width, height: s.height, items: s.items })), kinds) : review.sheets),
+    () => (Object.keys(kinds).length && source.kind === 'pdf' ? analyzeSet(review.sheets.map((s) => ({ page: s.page, width: s.width, height: s.height, items: s.items, segs: cachedSegs(source.doc, s.page) })), kinds) : review.sheets),
     [review.sheets, kinds, source.kind],
   )
   const withAi = useMemo(() => read.map((s) => (ai[String(s.page)]?.length ? { ...s, findings: [...s.findings, ...ai[String(s.page)]] } : s)), [read, ai])

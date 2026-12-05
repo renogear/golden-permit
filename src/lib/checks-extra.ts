@@ -17,50 +17,28 @@ export function boxOf(L: Rect[], p: number): Rect {
   return padRect({ x, y, w: Math.max(...L.map((t) => t.x + t.w)) - x, h: Math.max(...L.map((t) => t.y + t.h)) - y }, p)
 }
 
-const titleCase = (s: string) => s.toLowerCase().replace(/\b([a-z])/g, (m) => m.toUpperCase())
+const titleCase = (s: string) => s.toLowerCase().replace(/(^|[^a-z'’])([a-z])/g, (_m, a: string, b: string) => a + b.toUpperCase())
 
 /* California code edition: the project brief's application date wins; otherwise the latest date on the plans. */
-export function codeEdition(sheets?: Pick<SheetResult, 'items'>[]): { y: number; dated: boolean; brief?: string } {
+/* Today's date (ISO). Tests and the eval pin it with globalThis.__gpToday so results don't drift with the calendar. */
+export const todayISO = (): string => (globalThis as { __gpToday?: string }).__gpToday ?? new Date().toISOString().slice(0, 10)
+
+/* California edition by application date (HSC §18938.5: the code in effect when the application is filed). */
+export const caEditionOn = (iso: string) => (iso >= '2026-01-01' ? 2025 : iso >= '2023-01-01' ? 2022 : 2019)
+
+/* Which California edition the review uses. This is a pre-submittal check: the application hasn't been filed,
+   so the edition is the one in effect today. A project that already applied gives its date in the brief.
+   (Dates printed on the plans are when they were drawn, not when the application is filed, so they don't decide it.) */
+export function codeEdition(_sheets?: Pick<SheetResult, 'items'>[]): { y: number; dated: boolean; brief?: string } {
   const B = briefEdition()
   if (B) return { y: B.y, dated: true, brief: B.dateTxt }
-  let y = 0
-  const R = /\b(\d{1,2})\s*\/\s*(\d{1,2})\s*\/\s*(\d{4}|\d{2})\b/g
-  for (const h of sheets || [])
-    for (const t of h.items || []) {
-      let m: RegExpExecArray | null
-      R.lastIndex = 0
-      while ((m = R.exec(t.str))) {
-        const a = +m[1], b = +m[2]
-        let c = +m[3]
-        if (c < 100) c += 2000
-        if (a >= 1 && a <= 12 && b >= 1 && b <= 31 && c >= 2015 && c <= 2035 && c > y) y = c
-      }
-    }
-  return y ? { y: y <= 2022 ? 2019 : y <= 2025 ? 2022 : 2025, dated: true } : { y: 2025, dated: false }
-}
-
-/* The latest mm/dd/yyyy date printed on the plans, as ISO */
-export function latestPlanDate(sheets?: Pick<SheetResult, 'items'>[]): string | null {
-  let best: string | null = null
-  const R = /\b(\d{1,2})\s*\/\s*(\d{1,2})\s*\/\s*(\d{4}|\d{2})\b/g
-  for (const h of sheets || []) for (const t of h.items || []) {
-    let m: RegExpExecArray | null
-    R.lastIndex = 0
-    while ((m = R.exec(t.str))) {
-      const a = +m[1], b = +m[2]
-      let c = +m[3]
-      if (c < 100) c += 2000
-      if (a < 1 || a > 12 || b < 1 || b > 31 || c < 2015 || c > 2035) continue
-      const iso = `${c}-${String(a).padStart(2, '0')}-${String(b).padStart(2, '0')}`
-      if (!best || iso > best) best = iso
-    }
-  }
-  return best
+  return { y: caEditionOn(todayISO()), dated: false }
 }
 
 export function codeEditionText(sheets?: Pick<SheetResult, 'items'>[]): string {
   const e = codeEdition(sheets)
-  return `Checked against the ${e.y} California codes${e.brief ? `, going by the ${e.brief} application date in your project brief` : e.dated ? ', going by the latest date on the plans' : ''}`
+  if (e.brief) return `Checked against the ${e.y} California codes, going by the ${e.brief} application date in your project brief`
+  return `Checked against the ${e.y} California codes, the edition for applications filed today. Already applied under an earlier edition? Add the application date in the project brief`
 }
 
 /* A plan set for a new home that also has an ADU */
@@ -104,19 +82,19 @@ export function extraChecks(page: number, a: TextItem[], o: string, add: Add, pa
 
   /* 1. Code editions cited on the sheet */
   const RE = /\b(2016|2019|2022|2025)\s*(?:CALIFORNIA\s+)?(CRC|CBC|CMC|CPC|CEC|CFC|CALGREEN|TITLE[- ]?24|BUILDING ENERGY|ENERGY CODE|RESIDENTIAL CODE|BUILDING CODE|MECHANICAL CODE|PLUMBING CODE|ELECTRICAL CODE)\b(\s*(?:R\d+(?:\.\d+)*|\d{3}(?:\.\d+)*|CHAPTER\s+\d+|CH\.?\s*\d+))?/g
-  const H: { t: TextItem; y: number; c: string; ref: string }[] = []
+  const H: { t: TextItem; y: number; c: string; ref: string; quote: string }[] = []
   for (const t of a) {
     const u = t.str.toUpperCase()
     let m: RegExpExecArray | null
     RE.lastIndex = 0
     while ((m = RE.exec(u))) {
       const c = m[2].replace(/TITLE[- ]?24|BUILDING ENERGY|ENERGY CODE/, 'Title 24').replace(/RESIDENTIAL CODE/, 'CRC').replace(/BUILDING CODE/, 'CBC').replace(/MECHANICAL CODE/, 'CMC').replace(/PLUMBING CODE/, 'CPC').replace(/ELECTRICAL CODE/, 'CEC')
-      H.push({ t, y: Number(m[1]), c, ref: `${m[1]} ${c}${m[3] ? ' ' + m[3].trim().replace(/CHAPTER/, 'Ch.') : ''}` })
+      H.push({ t, y: Number(m[1]), c, ref: `${m[1]} ${c}${m[3] ? ' ' + m[3].trim().replace(/CHAPTER/, 'Ch.') : ''}`, quote: t.str.substr(m.index, m[0].length).trim() })
     }
   }
   if (H.length) {
     const BQ = briefEdition()
-    const N = BQ ? BQ.y : Math.max(...H.map((h) => h.y))
+    const N = BQ ? BQ.y : caEditionOn(todayISO())
     const O = H.filter((h) => h.y < N)
     const nw = [...new Set(H.filter((h) => h.y === N).map((h) => `${N} ${h.c}`))]
     const WY = N === 2025
@@ -139,6 +117,8 @@ export function extraChecks(page: number, a: TextItem[], o: string, add: Add, pa
         why: `California adopts new codes every three years, and section numbers move between editions. ${WY}, so a reviewer will ask for current references.`,
         fix: R.length > 3 ? `Change the ${R.length} references to the ${years} codes to the ${N} edition, and check section numbers that moved.` : `Change ${R.join(' and ')} to the ${N} edition.`,
         regions: O.map((h) => padRect(h.t, 5)),
+        // the old citations themselves, so they can be underlined exactly
+        evidence: [...new Set(O.map((h) => h.quote))],
       })
     } else pass({ id: `p${page}-code-edition`, title: 'Code editions', code: 'Plan submittal', detail: `All references cite ${N}${BQ ? ', the edition for your brief’s application date' : ''}` })
   }
@@ -225,6 +205,7 @@ export function extraChecks(page: number, a: TextItem[], o: string, add: Add, pa
         why: `The code counts the net free area of each vent, not its face size, and the 1/4" mesh over the opening blocks part of it. To reach ${k.need} sq ft with ${k.n} vents, each would need ${Math.round(k.per)} of its ${k.face} sq in open (${Math.round((k.per / k.face) * 100)}%). Screened vents this size list far less, so the ${k.name.toLowerCase()} is likely short unless a Class I vapor retarder covers the ground (then 1 sq ft per 1,500 applies).`,
         fix: "Redo the calc with the specified vent's net free area from the manufacturer and add vents to cover the difference, or note a Class I vapor retarder over the ground.",
         regions: L.map((c) => boxOf(c.its, 9)),
+        evidence: L.map((c) => c.its[0].str.match(VR)![0].trim()),
       })
     } else pass({ id: `p${page}-r408-vents`, title: 'Crawlspace ventilation', code: 'CRC R408', detail: 'Vent calc shown' })
   }
@@ -252,6 +233,7 @@ export function extraChecks(page: number, a: TextItem[], o: string, add: Add, pa
       why: `The calc uses 1 cfm per 100 sq ft, from older editions of ASHRAE 62.2. The current Energy Code uses 3 cfm per 100 sq ft.${adu ? ` This project includes an ADU: if the ${A.toLocaleString('en-US')} sq ft covers both units, each dwelling unit needs its own calc, so both numbers would change.` : ''}${ok ? ` The ${fan} CFM fan shown still covers ${Math.round(q)} CFM, so only the calc needs fixing.` : fan != null ? ` The ${fan} CFM fan shown falls short of ${Math.round(q)} CFM.` : ''}`,
       fix: `Redo the calc as 0.03 × floor area + 7.5 × (bedrooms + 1)${adu ? ', once for each dwelling unit' : ''}. With the numbers shown, that is ${Math.round(q)} CFM${ok ? '' : '; size the fan to match'}.`,
       regions: [padRect(t, 9), ...(ft && ft !== t ? [padRect(ft, 9)] : [])],
+      evidence: [t.str.match(QV)![0].trim(), ...(ft && ft !== t && !ok ? [ft.str.match(/PROVIDES\s+\d+\s*CFM/i)![0]] : [])],
     })
     break
   }

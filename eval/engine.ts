@@ -2,6 +2,7 @@
   Runs the app's own engine on a plan file in Node, with no browser:
   PDFs through pdf.js (same text mapping as the app), images through Tesseract (same settings as the app).
 */
+import { extractSegments, type Seg } from '../src/lib/vectors'
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, extname, join } from 'node:path'
@@ -14,6 +15,9 @@ import type { ProjectKind, SheetResult } from '../src/lib/types'
 
 const req = createRequire(import.meta.url)
 const pdfjsDir = dirname(req.resolve('pdfjs-dist/package.json'))
+
+// Pin the review date so results don't drift with the calendar (the code edition depends on it)
+;(globalThis as { __gpToday?: string }).__gpToday ??= '2026-12-05'
 
 export type RunOpts = { juris?: string; kind?: ProjectKind; brief?: { edition?: { y: number; date: string; dateTxt: string }; setbacks?: { front: number | null; side: number | null; rear: number | null; district: string; kind?: string; ca: boolean } } }
 export type Run = { file: string; sheets: SheetResult[]; derived: ReturnType<typeof applyJurisdiction>; juris: string; kind: ProjectKind }
@@ -30,12 +34,14 @@ function withBrief<T>(b: RunOpts['brief'], f: () => Promise<T>): Promise<T> {
 async function readPdf(file: string) {
   const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs')
   const doc = await pdfjs.getDocument({ data: new Uint8Array(readFileSync(file)), standardFontDataUrl: join(pdfjsDir, 'standard_fonts') + '/', verbosity: 0 }).promise
-  const raw: { page: number; width: number; height: number; items: SheetResult['items'] }[] = []
+  const raw: { page: number; width: number; height: number; items: SheetResult['items']; segs?: Seg[] }[] = []
   for (let i = 1; i <= Math.min(doc.numPages, 60); i++) {
     const page = await doc.getPage(i)
     const vp = page.getViewport({ scale: 1 })
     const tc = await page.getTextContent()
-    raw.push({ page: i, width: vp.width, height: vp.height, items: textItems(vp.transform, tc.items as RawText[], pdfjs.Util.transform) })
+    const ol = await page.getOperatorList()
+    const segs = extractSegments(ol.fnArray, ol.argsArray, pdfjs.OPS as unknown as Record<string, number>, vp.transform)
+    raw.push({ page: i, width: vp.width, height: vp.height, items: textItems(vp.transform, tc.items as RawText[], pdfjs.Util.transform), segs })
   }
   await doc.cleanup?.()
   return analyzeSet(raw)

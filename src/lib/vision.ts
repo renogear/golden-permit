@@ -1,3 +1,4 @@
+import { codeEdition } from './checks-extra'
 import { use, type Sample } from './platform'
 import { API, backendOn, me } from './backend'
 import { ruleOf } from '../rules'
@@ -58,7 +59,8 @@ export async function claudeReview(
   if (!sample) throw Object.assign(new Error('Claude isn’t available here.'), { code: 'not_granted' })
   const img = await sheetBlob(sheet, source)
   const already = existing.map((f) => `- ${f.code}: ${f.title}`).join('\n') || '- (none)'
-  const prompt = `You are an experienced residential plan checker in ${jurisdiction}, reviewing one sheet of a permit plan set against the California Residential Code before it is submitted.
+  const ctx = codeContext(jurisdiction)
+  const prompt = `You are an experienced residential plan checker in ${jurisdiction}, reviewing one sheet of a permit plan set against the ${ctx.code} before it is submitted. ${ctx.sections}
 
 The image is the sheet. Automated text checks already reported:
 ${already}
@@ -66,7 +68,7 @@ ${already}
 Report up to 6 ADDITIONAL problems a city plan checker would likely write a correction comment for, that you can actually see on this sheet. Good examples: a door swinging into a required landing or over a step, a stair without dimensions, a bathroom with no window or exhaust fan noted, a missing smoke alarm symbol in a specific room, notes that contradict dimensions, a room whose label disagrees with its use, unlabeled walls, missing dimensions on a wall. Do not repeat the items above. Do not guess about things that aren't drawn on this sheet; if the sheet is not a floor plan or you cannot read it, return an empty list. Be specific to what is drawn.
 
 Return JSON only, no prose:
-{"findings":[{"title":"short plain sentence naming the room or element","severity":"critical|major|minor","code":"CRC section, e.g. CRC R311.3, or 'Plan submittal'","codeTitle":"section title","seen":"what is on the sheet","why":"why a reviewer would flag it, one or two sentences","fix":"what to change, one sentence","box":[x0,y0,x1,y1]}]}
+{"findings":[{"title":"short plain sentence naming the room or element","severity":"critical|major|minor","code":"CRC section in the edition named above, or 'Plan submittal'","codeTitle":"section title","seen":"what is on the sheet","why":"why a reviewer would flag it, one or two sentences","fix":"what to change, one sentence","box":[x0,y0,x1,y1]}]}
 box is the area on the image, as fractions of image width and height from the top-left (0 to 1). Use null if it applies to the whole sheet.`
 
   const out = (await sample.json(prompt, { images: [img], modelTier: 'complex', signal })) as { findings?: Raw[] } | null
@@ -89,10 +91,10 @@ box is the area on the image, as fractions of image width and height from the to
       page: sheet.page,
       severity: sev,
       title,
-      code: str(r.code, 40) || 'Plan check',
-      codeTitle: str(r.codeTitle, 80) || 'Second look by Claude',
+      code: 'Plan check',
+      codeTitle: 'Second look by Claude',
       measured: str(r.seen, 300) || undefined,
-      why: str(r.why, 500) || 'Flagged on a visual read of the sheet.',
+      why: (str(r.why, 500) || 'Flagged on a visual read of the sheet.') + suggested(str(r.code, 40), ctx),
       fix: str(r.fix, 300) || 'Review this area of the sheet.',
       regions,
       ai: true,
@@ -122,11 +124,26 @@ async function tiles(sheet: SheetResult, source: Source) {
   return out
 }
 
+/* The code the AI reviews against, named with its edition, and how its sections are numbered.
+   The AI's section numbers are never shown as citations: they appear as a suggestion to confirm. */
+function codeContext(jurisdiction: string): { code: string; sections: string } {
+  if (jurisdiction.endsWith(', FL')) return { code: 'Florida Building Code, Residential', sections: '' }
+  const ed = codeEdition().y
+  return {
+    code: `${ed} California Residential Code`,
+    sections:
+      ed >= 2025
+        ? 'The 2025 CRC renumbered Chapter 3: smoke alarms R310, carbon monoxide alarms R311, minimum room areas R312, ceiling height R313, means of egress (doors, landings, hallways, stairs) R318, emergency escape openings R319, glazing R324, light and ventilation R325.'
+        : 'This edition numbers Chapter 3 as: light and ventilation R303, minimum room areas R304, ceiling height R305, glazing R308, emergency escape openings R310, means of egress R311, smoke alarms R314, carbon monoxide alarms R315.',
+  }
+}
+const suggested = (code: string, ctx: { code: string }) => (code && !/^plan (check|submittal)$/i.test(code) ? ` Claude suggests ${code}; confirm the section in the ${ctx.code} before citing it.` : '')
+
 async function serverReview(sheet: SheetResult, source: Source, existing: Finding[], jurisdiction: string, signal?: AbortSignal): Promise<Finding[]> {
   // NEEDS REVIEW items become questions for the AI; its answers come back labeled as its answers
   const questions = existing.filter((f) => f.verdict === 'NEEDS_REVIEW').slice(0, 8).map((f) => ({ id: f.id, page: sheet.page, question: `${f.title}. ${f.measured ?? ''} Is this a problem a plan reviewer would flag? Quote what you see.`, box: f.regions[0] }))
   const input = {
-    jurisdiction, code: jurisdiction.endsWith(', FL') ? 'Florida Building Code, Residential' : 'California Residential Code',
+    jurisdiction, code: `${codeContext(jurisdiction).code}. ${codeContext(jurisdiction).sections}`.trim(),
     sheets: [{ page: sheet.page, sheet: sheet.sheetNumber ?? `P${sheet.page}`, kind: sheet.kind, rooms: sheet.rooms.map((r) => r.name), text: sheet.items.map((i) => ({ str: i.str, box: { x: i.x, y: i.y, w: i.w, h: i.h } })), findings: existing.map((f) => `${f.code}: ${f.title}`), notChecked: (sheet.notChecked ?? []).map((n) => `${n.title}: ${n.reason}`) }],
     questions,
   }
@@ -135,8 +152,8 @@ async function serverReview(sheet: SheetResult, source: Source, existing: Findin
   const out = (await r.json()) as { kept: { title: string; code?: string; severity?: Severity; box: { x: number; y: number; w: number; h: number }; evidence: string; why?: string; fix?: string; confidence?: number; verdict: 'FAIL' | 'NEEDS_REVIEW'; verifiedBy: string }[]; answers: { id: string; answer: string; evidence: string; label: string; box: { x: number; y: number; w: number; h: number } | null }[] }
   const found: Finding[] = out.kept.map((k, i) => ({
     id: `p${sheet.page}-ai-${i}-${k.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40)}`, topic: 'vision', page: sheet.page, severity: k.severity ?? 'minor',
-    title: k.title, code: str(k.code, 40) || 'Plan check', codeTitle: 'Claude’s read of the drawing', measured: `Seen: “${k.evidence}” (verified by ${k.verifiedBy === 'text' ? 'the sheet’s text' : 'a second look'})`,
-    why: str(k.why, 500) || 'Flagged on a visual read of the sheet.', fix: str(k.fix, 300) || 'Review this area of the sheet.', regions: [k.box], ai: true, verdict: k.verdict, confidence: k.confidence, evidence: [k.evidence],
+    title: k.title, code: 'Plan check', codeTitle: 'Claude’s read of the drawing', measured: `Seen: “${k.evidence}” (verified by ${k.verifiedBy === 'text' ? 'the sheet’s text' : 'a second look'})`,
+    why: (str(k.why, 500) || 'Flagged on a visual read of the sheet.') + suggested(str(k.code, 40), codeContext(jurisdiction)), fix: str(k.fix, 300) || 'Review this area of the sheet.', regions: [k.box], ai: true, verdict: k.verdict, confidence: k.confidence, evidence: [k.evidence],
   }))
   const answered: Finding[] = out.answers.map((a, i) => {
     const q = existing.find((f) => f.id === a.id)

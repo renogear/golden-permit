@@ -2,6 +2,8 @@ import type { Finding, NotChecked, Passed, Rect, Room, SchedRow, SheetKind, Shee
 import { param } from '../rules'
 import { classifySheet, drawingTitle } from './sheets'
 import { cornerSheetNo, extraChecks, isNoteLabel, refsOtherSheets, sizeTags } from './checks-extra'
+import { dimensionLines, roomFromWalls, spanningDims, wallCandidates, wallFaces, type Seg } from './vectors'
+import { pinpoint } from './pinpoint'
 
 /*
   Plan reading + code checks.
@@ -45,8 +47,9 @@ function roomKind(s: string): Room['kind'] | null {
   return null
 }
 
-function titleCase(s: string) {
-  return s.toLowerCase().replace(/\b([a-z])/g, (m) => m.toUpperCase())
+/* "OWNER'S SUITE" -> "Owner's Suite": capitalize words, not letters after an apostrophe */
+export function titleCase(s: string) {
+  return s.toLowerCase().replace(/(^|[^a-z'’])([a-z])/g, (_m, a: string, b: string) => a + b.toUpperCase())
 }
 
 function clampRect(r: Rect, W: number, H: number): Rect {
@@ -151,7 +154,7 @@ function rectDist(px: number, py: number, r: Rect) {
   return Math.hypot(dx, dy)
 }
 
-export function analyzeSheet(page: number, W: number, H: number, rawItems: TextItem[], opts: { units?: 'pt' | 'px'; roomBox?: (label: Rect) => Rect | undefined; ext?: { win: SchedRow[]; door: SchedRow[]; from: string }; kind?: SheetKind } = {}): SheetResult {
+export function analyzeSheet(page: number, W: number, H: number, rawItems: TextItem[], opts: { units?: 'pt' | 'px'; roomBox?: (label: Rect) => Rect | undefined; ext?: { win: SchedRow[]; door: SchedRow[]; from: string }; kind?: SheetKind; segs?: Seg[] } = {}): SheetResult {
   const items = rawItems.map((i) => ({ ...i, str: normalize(i.str) }))
   const text = items.map((i) => i.str).join('\n').toUpperCase()
   const readable = items.filter((i) => i.str.trim().length > 1).length >= 5
@@ -164,6 +167,9 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
     const inches = m[2] ? Number(m[1]) / Number(m[2]) : Number(m[1])
     if (inches > 0) scaleFtPerPt = 1 / (inches * 72)
   }
+  // Wall faces from the vector lines (CAD PDFs at a stated scale)
+  const faces = opts.segs?.length && scaleFtPerPt && opts.units !== 'px' ? wallFaces(opts.segs, 1 / scaleFtPerPt) : undefined
+  const wallLines = faces && scaleFtPerPt ? wallCandidates(opts.segs!, 1 / scaleFtPerPt) : undefined
 
   // Sheet number, title and kind (the user can correct the kind)
   const sheetNumber = (() => {
@@ -183,6 +189,16 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
   // Rooms: a room label with its dimension and ceiling notes just below it
   const rooms: Room[] = []
   const usedDims = new Set<TextItem>()
+  // For the vector room finder: walls drawn filled (poché) can't be skipped, and no box may swallow
+  // another room that states its own size (an open-plan "KITCHEN" with no size can sit inside a great room)
+  const hardWalls = faces ? new Set(faces.filter((f) => f.fill)) : undefined
+  const roomNames = wallLines
+    ? items.filter((o) => roomKind(o.str) && o.h >= 6 && items.some((d) => d !== o && DIM_RE.test(d.str) && d.y > o.y - 2 && d.y < o.y + o.h * 3.6 && Math.abs(d.x + d.w / 2 - (o.x + o.w / 2)) < Math.max(40, o.w))).map((o) => ({ it: o, x: o.x + o.w / 2, y: o.y + o.h / 2 }))
+    : []
+  // Dimension strings paired with the lines they label (vector PDFs at a stated scale)
+  const vecDims = wallLines && scaleFtPerPt
+    ? dimensionLines(opts.segs!, items.filter((o) => FT_ONLY.test(o.str)).map((o) => { const m = o.str.match(FT_ONLY)!; return { x: o.x, y: o.y, w: o.w, h: o.h, str: o.str, ft: ft(m[1], m[2]), src: o } }), 1 / scaleFtPerPt)
+    : []
   for (const it of items) {
     const kind = roomKind(it.str)
     if (!kind || it.h < 6 || isNoteLabel(it, items)) continue
@@ -196,7 +212,8 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
     const dimItem = under ?? beside
     if (dimItem) usedDims.add(dimItem)
     const clgItem = near.find((o) => CLG_RE.test(o.str))
-    const room: Room = { name: titleCase(it.str.trim()), kind, label: it }
+    const room: Room = { name: titleCase(it.str.trim()), kind, label: it, clgItem }
+    if (dimItem) room.sizeItems = [dimItem]
     let bottom = it.y + it.h
     if (dimItem) {
       const m = dimItem.str.match(DIM_RE)!
@@ -218,6 +235,18 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
         room.depthFt = ft(b[1], b[2])
         room.areaSqFt = room.widthFt * room.depthFt
         room.sizeFrom = 'dimstrings'
+        room.sizeItems = [hz, vt]
+      } else if (vecDims.length) {
+        // ...or the dimension lines drawn across the room, each checked against its drawn length
+        const sp = spanningDims(vecDims, it, 1 / scaleFtPerPt!)
+        if (sp.w && sp.d) {
+          room.widthFt = sp.w.ft
+          room.depthFt = sp.d.ft
+          room.areaSqFt = room.widthFt * room.depthFt
+          room.sizeFrom = 'dimstrings'
+          room.sizeItems = [sp.w.text.src as TextItem, sp.d.text.src as TextItem]
+          room.dimLines = [sp.w, sp.d].map((k) => [k.seg.x1, k.seg.y1, k.seg.x2, k.seg.y2] as [number, number, number, number])
+        }
       }
     }
     if (clgItem) {
@@ -226,7 +255,13 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
       bottom = Math.max(bottom, clgItem.y + clgItem.h)
     }
     const cy = (it.y + bottom) / 2
-    if (opts.units !== 'px' && scaleFtPerPt && room.widthFt && room.depthFt) {
+    // Vector walls: the room's real inner wall faces, used only when they agree with the stated size
+    const wb = wallLines && scaleFtPerPt ? roomFromWalls(wallLines, it, 1 / scaleFtPerPt, { w: room.widthFt, d: room.depthFt }, { hard: hardWalls, others: roomNames.filter((n) => n.it !== it) }) : undefined
+    if (wb && room.widthFt && room.depthFt) {
+      room.rect = wb.rect
+      const { x, y, w: rw, h: rh } = wb.rect
+      room.walls = { left: [x, y, x, y + rh], right: [x + rw, y, x + rw, y + rh], up: [x, y, x + rw, y], down: [x, y + rh, x + rw, y + rh] }
+    } else if (opts.units !== 'px' && scaleFtPerPt && room.widthFt && room.depthFt) {
       const w = room.widthFt / scaleFtPerPt
       const h = room.depthFt / scaleFtPerPt
       room.rect = clampRect({ x: cx - w / 2 + 6, y: cy - h / 2 + 6, w: w - 12, h: h - 12 }, W, H)
@@ -610,7 +645,7 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
       const fails = [n.wIn < EG.w && `width ≈ ${inch(n.wIn)} (${EG.w}" min)`, n.hIn < EG.h && `height ≈ ${inch(n.hIn)} (${EG.h}" min)`, n.area < minArea && `area ≈ ${n.area.toFixed(1)} sq ft (${minArea} min${gradeFloor ? ', grade-floor exception' : ''})`].filter(Boolean) as string[]
       // Net clear is estimated from the rough size: a likely problem to confirm, not a measured failure
       add({
-        id: `p${page}-r310-2-${r.name}`, topic: 'egress', severity: 'major', verdict: 'NEEDS_REVIEW', confidence: 0.6, evidence: [`${t.w.mark} ${t.w.size} ${t.w.type}`],
+        id: `p${page}-r310-2-${r.name}`, topic: 'egress', severity: 'major', verdict: 'NEEDS_REVIEW', confidence: 0.6, evidence: [t.w.mark, `${t.w.mark} ${t.w.size} ${t.w.type}`], // the tag on the plan, then its schedule row
         title: `${r.name}’s window likely can’t serve as an escape opening`,
         code: 'CRC R310.2', codeTitle: 'Emergency escape opening size',
         measured: `Window ${t.w.mark}${schedNote(!extWin)}: ${t.w.size} ${t.w.type.toLowerCase()}. Estimated net clear ${fails.join(', ')}`,
@@ -815,5 +850,6 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
 
   const order = { critical: 0, major: 1, minor: 2 }
   findings.sort((a, b) => order[a.severity] - order[b.severity])
+  pinpoint(findings, { items, rooms, segs: opts.units === 'px' ? undefined : opts.segs, faces, ptPerFt: scaleFtPerPt ? 1 / scaleFtPerPt : undefined })
   return { page, width: W, height: H, sheetNumber, sheetTitle, scaleFtPerPt, rooms, findings, passed, readable, items, schedules: { win: ownWin.rows, door: ownDoor.rows }, notChecked, kind: sheetKind, xrefs, alarms: { smoke: smokeSyms.length, co: coSyms.length, legend: smokeToks.size > 0 || coToks.size > 0, smokeLegend: smokeLegend?.str.trim(), coLegend: coLegend?.str.trim() } }
 }

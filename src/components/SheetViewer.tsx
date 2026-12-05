@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Finding, SheetResult, Status } from '../lib/types'
 import { cloudPath, sealPath, unionRect } from '../lib/cloud'
+import { markBox, markBoxes } from '../lib/marks'
 import { renderPage, type Source } from '../lib/pdf'
 import { FitIcon, MinusIcon, PlusIcon } from './ui'
 
@@ -89,7 +90,8 @@ export default function SheetViewer({ sheet, source, findings, numbers, statuses
     const f = findings.find((x) => x.id === activeId)
     const el = box.current
     if (!f || !el) return
-    const u = unionRect(f.regions)
+    // zoom to what is marked (with room for context), else the cloud
+    const u = f.marks?.length ? unionRect(markBoxes(f.marks, 90)) : unionRect(f.regions)
     if (!u) return fit(true)
     const cw = el.clientWidth
     const ch = el.clientHeight
@@ -131,13 +133,27 @@ export default function SheetViewer({ sheet, source, findings, numbers, statuses
   const sw = (2.6 * unit) / Math.sqrt(view.z * unit)
   const br = (11 * unit) / Math.sqrt(view.z * unit)
 
+  // A finding with marks is drawn exactly (underlines, highlighted lines); without marks it keeps its cloud
   const clouds = useMemo(
     () =>
       findings.flatMap((f) =>
-        f.regions.map((r, i) => ({ key: `${f.id}-${i}`, f, d: cloudPath(r), first: i === 0, r })),
+        f.marks?.length ? [] : f.regions.map((r, i) => ({ key: `${f.id}-${i}`, f, d: cloudPath(r), first: i === 0, r })),
       ),
     [findings],
   )
+  const anchors = useMemo(
+    () => [
+      ...findings.filter((f) => f.marks?.length).map((f) => ({ key: `${f.id}-m`, f, r: markBox(f.marks![0], 0), lead: true })),
+      ...clouds.filter((c) => c.first).map((c) => ({ key: c.key, f: c.f, r: c.r, lead: false })),
+    ],
+    [findings, clouds],
+  )
+  const stateCls = (f: Finding) => {
+    const st = statuses[f.id] ?? 'open'
+    return [f.severity, st === 'fixed' && 'fixed', st === 'dismissed' && 'dismissed', activeId && activeId !== f.id && 'dim', activeId === f.id && 'active', drawing && st === 'open' && 'draw']
+      .filter(Boolean)
+      .join(' ')
+  }
 
   return (
     <div
@@ -197,23 +213,50 @@ export default function SheetViewer({ sheet, source, findings, numbers, statuses
               />
             )
           })}
+          {findings.map((f) =>
+            f.marks?.map((m, i) => {
+              const cls = stateCls(f)
+              const on = activeId === f.id
+              if (m.kind === 'text') {
+                const { x, y, w, h } = m.rect
+                const uy = y + h + Math.max(1, h * 0.12)
+                return (
+                  <g key={`${f.id}-k${i}`} className={`mark ${cls}`} data-fid={f.id}>
+                    <rect className="mark-hl" x={x - 1} y={y - 1} width={w + 2} height={h + 2} rx={1} data-fid={f.id} />
+                    <path className="mark-ul" d={`M${x} ${uy} L${x + w} ${uy}`} strokeWidth={on ? sw * 1.1 : sw * 0.8} pathLength={drawing ? 1 : undefined} data-fid={f.id} />
+                    <title>{m.str}</title>
+                  </g>
+                )
+              }
+              const d = `M${m.x1} ${m.y1} L${m.x2} ${m.y2}`
+              return (
+                <g key={`${f.id}-k${i}`} className={`mark ${cls} ${m.role}`} data-fid={f.id}>
+                  <path className="mark-hit" d={d} strokeWidth={sw * 6} data-fid={f.id} />
+                  <path className="mark-line" d={d} strokeWidth={on ? sw * 2.6 : sw * 2} pathLength={drawing ? 1 : undefined} data-fid={f.id} />
+                  <title>{m.role === 'wall' ? 'Wall' : m.role === 'dimension' ? 'Dimension line' : 'Window opening'}</title>
+                </g>
+              )
+            }),
+          )}
           {(() => {
             const used = new Map<string, number>()
-            return clouds.filter((c) => c.first).map((c) => {
+            return anchors.map((c) => {
               const k = `${Math.round(c.r.x)}:${Math.round(c.r.y)}`
               const slot = used.get(k) ?? 0
               used.set(k, slot + 1)
               return { ...c, slot }
             })
           })()
-            .map(({ key, f, r, slot }) => {
+            .map(({ key, f, r, slot, lead }) => {
               const st = statuses[f.id] ?? 'open'
               const n = numbers.get(f.id) ?? 0
-              const cx = r.x + 2 + slot * br * 2.35
-              const cy = r.y + 2
+              // exact marks: the balloon sits up and to the left of the mark, on a short leader, so it never covers what it points at
+              const cx = lead ? r.x - br * 2.2 - slot * br * 2.35 : r.x + 2 + slot * br * 2.35
+              const cy = lead ? r.y - br * 1.6 : r.y + 2
               const color = f.severity === 'critical' ? '#C2321F' : f.severity === 'major' ? '#D9690B' : '#64748B'
               return (
                 <g key={`b-${key}`} className="balloon" data-fid={f.id} opacity={st === 'dismissed' ? 0.25 : activeId && activeId !== f.id ? 0.45 : 1}>
+                  {lead && <path className="leader" d={`M${cx + br * 0.7} ${cy + br * 0.7} L${r.x} ${r.y}`} stroke={color} strokeWidth={sw * 0.6} fill="none" />}
                   {st === 'fixed' ? (
                     <g className="seal-pop" key="sealed">
                       <path d={sealPath(cx, cy, br * 1.02, br * 0.33)} fill="#E9B824" stroke="#C9A227" strokeWidth={sw * 0.4} data-fid={f.id} />

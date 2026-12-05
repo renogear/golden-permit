@@ -155,8 +155,8 @@
         "2025": "R319.1"
       },
       "sources": [
-        "mn24",
-        "oc25"
+        "oc25",
+        "mn24"
       ],
       "status": "verified",
       "verified": "2026-12-04"
@@ -175,9 +175,10 @@
         "2025": "R319.2.1"
       },
       "sources": [
-        "mn24",
+        "oc25",
         "sbc25",
-        "sbc19"
+        "sbc19",
+        "mn24"
       ],
       "status": "verified",
       "verified": "2026-12-04"
@@ -193,8 +194,9 @@
         "2025": "R319.2.3"
       },
       "sources": [
-        "mn24",
-        "sbc25"
+        "oc25",
+        "sbc25",
+        "mn24"
       ],
       "status": "verified",
       "verified": "2026-12-04"

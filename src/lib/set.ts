@@ -1,3 +1,4 @@
+import type { Seg } from './vectors'
 import { analyzeSheet } from './engine'
 import type { Finding, Passed, SchedRow, SheetKind, SheetResult } from './types'
 
@@ -49,10 +50,10 @@ export function readSet(sheets: SheetResult[], reanalyze: (s: SheetResult, ext: 
 }
 
 /* Smoke, CO and escape openings are not here: a note on another sheet isn't evidence. finalize.ts resolves those from symbols and cross-references. */
-export function analyzeSet(raw: { page: number; width: number; height: number; items: SheetResult['items'] }[], kinds: Record<number, SheetKind> = {}): SheetResult[] {
-  const first = raw.map((r) => analyzeSheet(r.page, r.width, r.height, r.items, { kind: kinds[r.page] }))
+export function analyzeSet(raw: { page: number; width: number; height: number; items: SheetResult['items']; segs?: Seg[] }[], kinds: Record<number, SheetKind> = {}): SheetResult[] {
+  const first = raw.map((r) => analyzeSheet(r.page, r.width, r.height, r.items, { kind: kinds[r.page], segs: r.segs }))
   return readSet(first, (s, ext) => {
     const r = raw.find((x) => x.page === s.page)!
-    return analyzeSheet(r.page, r.width, r.height, r.items, { ext, kind: kinds[r.page] })
+    return analyzeSheet(r.page, r.width, r.height, r.items, { ext, kind: kinds[r.page], segs: r.segs })
   })
 }
