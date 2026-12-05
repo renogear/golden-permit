@@ -35,6 +35,8 @@ export type SavedDoc = {
   scope: Scope
   statuses: Record<string, Status>
   comments: string
+  /** designer's responses to the city comments, keyed by comment text */
+  responses?: Record<string, { text?: string; sheets?: string }>
   ai?: Record<string, Finding[]>
   /** keyed by finding key, so they carry across rounds */
   notes?: Record<string, Note[]>
