@@ -814,3 +814,19 @@ button.sevcount { font: inherit; text-align: left; background: none; cursor: poi
 }
 .code-chip { flex-wrap: wrap; row-gap: 2px; }
 .code-chip b { white-space: nowrap; }
+
+/* Response to plan check comments (City comments tab) */
+.respond-bar { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin-top: 16px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); }
+.respond-bar > div { display: grid; gap: 2px; font-size: 13px; color: var(--ink-3); min-width: 0; }
+.respond-bar b { color: var(--ink); font-size: 14px; }
+.respond-bar .btn { flex: none; }
+.respond { display: grid; grid-template-columns: minmax(0, 1fr) 110px; gap: 8px; margin-top: 8px; }
+.respond textarea { width: 100%; min-height: 44px; border: 1px solid var(--line-strong); border-radius: 8px; padding: 7px 9px; font: inherit; font-size: 13.5px; resize: vertical; background: var(--surface); }
+.respond-sheets { display: grid; gap: 2px; font-size: 11.5px; color: var(--ink-3); }
+.respond-sheets input { height: 34px; border: 1px solid var(--line-strong); border-radius: 8px; padding: 0 8px; font: inherit; font-size: 13px; background: var(--surface); min-width: 0; }
+.respond textarea:focus, .respond-sheets input:focus { outline: 2px solid var(--gold-deep); outline-offset: 1px; }
+.matches li > div { flex: 1; min-width: 0; }
+@media (max-width: 480px) {
+  .respond { grid-template-columns: 1fr; }
+  .respond-bar { flex-direction: column; align-items: stretch; }
+}

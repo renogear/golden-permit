@@ -8,6 +8,7 @@ import { buildReport, saveFile } from '../lib/report'
 import { applyJurisdiction, PROJECT_KINDS, SAN_JOSE, type Jurisdiction } from '../lib/city'
 import { briefTag, openBrief } from '../lib/brief'
 import { logAiDecision } from '../lib/backend'
+import { responseRows, missingResponses, type ResponseEntry } from '../lib/response'
 import { compare, SAMPLE_COMMENTS } from '../lib/compare'
 import { ArrowLeft, AuthorityField, PrintIcon, SealIcon, PlanIcon } from './ui'
 import { findingKey, moveReview, patchReview, platform, type SavedDoc, type SavedRef, type Settings } from '../lib/store'
@@ -74,6 +75,7 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
   const [juris, setJuris] = useState<Jurisdiction>(() => asJuris(saved?.doc.jurisdiction ?? load(`gp:juris:${review.id}`, review.jurisdiction)))
   const [kind, setKind] = useState<ProjectKind>(() => saved?.doc.projectKind ?? load(`gp:kind:${review.id}`, review.projectKind))
   const [comments, setComments] = useState<string>(() => saved?.doc.comments ?? load(`gp:comments:${review.id}`, ''))
+  const [responses, setResponses] = useState<Record<string, ResponseEntry>>(() => saved?.doc.responses ?? load(`gp:responses:${review.id}`, {}))
   const [ai, setAi] = useState<Record<string, Finding[]>>(() => saved?.doc.ai ?? {})
   const [aiState, setAiState] = useState<{ page: number; busy: boolean; error?: string } | null>(null)
   const [canAsk, setCanAsk] = useState(false)
@@ -105,6 +107,7 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
   useEffect(() => save(`gp:kind:${review.id}`, kind), [kind, review.id])
   useEffect(() => save(`gp:kinds:${review.id}`, kinds), [kinds, review.id])
   useEffect(() => save(`gp:comments:${review.id}`, comments), [comments, review.id])
+  useEffect(() => save(`gp:responses:${review.id}`, responses), [responses, review.id])
   useEffect(() => save(`gp:notes:${review.id}`, notes), [notes, review.id])
   useEffect(() => save(`gp:project:${review.id}`, project), [project, review.id])
   useEffect(() => save(`gp:name:${review.id}`, name), [name, review.id])
@@ -159,13 +162,13 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
       const open = fs.filter((f) => (statuses[f.id] ?? 'open') === 'open').length
       const sev = (g: Severity) => fs.filter((f) => f.severity === g && (statuses[f.id] ?? 'open') === 'open').length
       const counts = { critical: sev('critical'), major: sev('major'), minor: sev('minor') }
-      const body = { statuses, comments, jurisdiction: juris, projectKind: kind, ai, notes, assignees, project, name, open, total: fs.length, counts }
+      const body = { statuses, comments, responses, jurisdiction: juris, projectKind: kind, ai, notes, assignees, project, name, open, total: fs.length, counts }
       void patchReview(saved.ref, body)
       onSavedChange({ ref: saved.ref, doc: { ...saved.doc, ...body } })
     }, 700)
     return () => window.clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [statuses, comments, juris, kind, ai, notes, assignees, project, name, savedPath])
+  }, [statuses, comments, responses, juris, kind, ai, notes, assignees, project, name, savedPath])
 
   useEffect(() => {
     if (!savedPath) return
@@ -200,7 +203,7 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
     setSharing(true)
     try {
       const to = saved.ref.scope === 'team' ? 'private' : 'team'
-      const doc = { ...saved.doc, statuses, comments, jurisdiction: juris, projectKind: kind, ai, notes, assignees, project, name, scope: to } as SavedDoc
+      const doc = { ...saved.doc, statuses, comments, responses, jurisdiction: juris, projectKind: kind, ai, notes, assignees, project, name, scope: to } as SavedDoc
       const ref = await moveReview(saved.ref, doc, to)
       onSavedChange({ ref, doc })
       flash(to === 'team' ? 'Shared with everyone on this app' : 'Moved to your private reviews')
@@ -265,6 +268,22 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
     } catch (e) {
       console.warn('Markup export failed', e)
       flash('Couldn’t export the markups from this file')
+    } finally {
+      setExporting(false)
+    }
+  }
+
+  const sheetOf = (f: Finding) => (f.page ? derived.sheets.find((x) => x.page === f.page)?.sheetNumber ?? `page ${f.page}` : '')
+  async function exportResponse() {
+    setExporting(true)
+    try {
+      const { responseLetterPdf } = await import('../lib/response')
+      const rows = responseRows(matches, responses, statuses, sheetOf)
+      const blob = await responseLetterPdf({ project: name, address: project.address, permitNo: project.permitNo, round: roundNo, date: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }), firm, rows })
+      const res = await saveFile(`Response-to-comments-${name.replace(/[^A-Za-z0-9 _-]+/g, '').trim().replace(/\s+/g, '-') || 'plan'}.pdf`, blob)
+      const miss = missingResponses(rows).length
+      if (res === 'saved') flash(miss ? `Response letter saved. ${miss} comment${miss === 1 ? ' still needs' : 's still need'} a response` : 'Response letter saved')
+      else if (res === 'unavailable') flash('Saving files isn’t available here')
     } finally {
       setExporting(false)
     }
@@ -865,6 +884,21 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
                         <i style={{ width: `${(caught / matches.length) * 100}%` }} />
                       </div>
                     </div>
+                    {(() => {
+                      const rows = responseRows(matches, responses, statuses, sheetOf)
+                      const miss = missingResponses(rows).length
+                      return (
+                        <div className="respond-bar">
+                          <div>
+                            <b>Response letter</b>
+                            <span>{miss ? `${rows.length - miss} of ${rows.length} comments answered. Write a response under each one.` : `All ${rows.length} comments answered.`}</span>
+                          </div>
+                          <button className="btn btn-sm btn-dark" onClick={() => void exportResponse()} disabled={exporting}>
+                            Export response letter
+                          </button>
+                        </div>
+                      )
+                    })()}
                     <ol className="matches">
                       {matches.map((m, i) => (
                         <li key={i} className={m.findings.length ? 'hit' : 'miss'}>
@@ -894,6 +928,22 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
                                 Not caught. {m.topics.length ? 'This topic isn’t checked on these sheets yet.' : 'Outside what Golden Permit checks today.'}
                               </div>
                             )}
+                            {(() => {
+                              const row = responseRows([m], responses, statuses, sheetOf)[0]
+                              const set = (patch: ResponseEntry) => setResponses((r) => ({ ...r, [m.comment]: { text: row.response, sheets: row.sheets, ...r[m.comment], ...patch } }))
+                              return (
+                                <div className="respond">
+                                  <label>
+                                    <span className="sr-only">Response to comment {i + 1}</span>
+                                    <textarea rows={2} value={row.response} placeholder="Your response: what changed, and where" onChange={(e) => set({ text: e.target.value })} />
+                                  </label>
+                                  <label className="respond-sheets">
+                                    <span>Sheets</span>
+                                    <input value={row.sheets} placeholder={row.suggestedSheets || 'A2.1'} onChange={(e) => set({ sheets: e.target.value })} />
+                                  </label>
+                                </div>
+                              )
+                            })()}
                           </div>
                         </li>
                       ))}
