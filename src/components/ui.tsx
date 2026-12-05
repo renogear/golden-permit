@@ -68,6 +68,8 @@ export const UsersIcon = I('M17 19c0-2.2-2.7-4-6-4s-6 1.8-6 4M11 12a3.5 3.5 0 10
 export const GearIcon = I('M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 13.5l1.6 1.2-2 3.4-1.9-.7a7 7 0 01-2.1 1.2L14.7 21h-4l-.3-2a7 7 0 01-2.1-1.2l-1.9.7-2-3.4 1.6-1.2a7 7 0 010-2.4L4.4 9.3l2-3.4 1.9.7a7 7 0 012.1-1.2L10.7 3h4l.3 2a7 7 0 012.1 1.2l1.9-.7 2 3.4-1.6 1.2a7 7 0 010 2.4z')
 export const SearchIcon = I('M11 18a7 7 0 100-14 7 7 0 000 14zM21 21l-5-5')
 export const MenuIcon = I('M4 7h16M4 12h16M4 17h16')
+// A sheet with a fold: the plan drawing
+export const PlanIcon = I('M5 4h10l4 4v12H5zM15 4v4h4M8 12h8M8 16h5')
 
 /* Permitting authority: a search over every U.S. permit office, rendered by public/brief.js */
 export function AuthorityField({ value, onPick }: { value: string; onPick: (v: string) => void }) {

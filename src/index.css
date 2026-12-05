@@ -732,3 +732,85 @@ button.sevcount { font: inherit; text-align: left; background: none; cursor: poi
 .signin label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }
 .signin input { font: inherit; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 9px; }
 .signin-oauth { display: grid; gap: 8px; }
+
+/* ---------- Review readability (Dec 5) ----------
+   One scroll for the whole panel: the summary scrolls away as you read, the tab bar and the
+   severity heading stay pinned. Before this the list scrolled inside a box under a fixed summary
+   (37px tall on phones, 31px on a 1024px tablet, 482px on desktop). */
+.review { height: 100%; height: 100dvh; }
+.rmain { grid-template-columns: minmax(0, 1fr) 440px; }
+.panel { display: block; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; min-width: 0; }
+.panel-head { border-bottom: 0; padding-bottom: 14px; }
+.panel-body { overflow: visible; }
+.panel-tabs { position: sticky; top: 0; z-index: 4; display: flex; align-items: flex-end; gap: 8px; padding: 0 16px; background: #fffffff5; backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.panel-tabs .tabs { margin: 0; padding: 0; flex: 1; min-width: 0; }
+.panel-tabs .tabs button { min-height: 44px; }
+.group-h { top: 45px; z-index: 3; }
+.fcard { scroll-margin-top: 92px; }
+.frow { width: 100%; text-align: left; border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+.ftitle { display: block; font-size: 15px; }
+.fdetail p, .fix { font-size: 14px; line-height: 1.5; }
+.plan-toggle { display: none; align-self: center; flex: none; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); font: inherit; font-size: 13px; font-weight: 500; color: var(--ink-2); cursor: pointer; }
+.plan-toggle svg { width: 16px; height: 16px; }
+.plan-toggle:hover { background: var(--surface-2); color: var(--ink); }
+.sevcounts.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.sevcount { min-width: 0; }
+.sevcount span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rtitle { flex: 1 1 auto; }
+.rtitle .meta { flex-wrap: nowrap; overflow: hidden; white-space: nowrap; }
+.rtitle .meta > span:not(.chip) { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.rtitle .meta > * { flex: none; }
+.rtitle .meta > span:not(.chip):nth-last-child(n+2) { flex: 0 1 auto; }
+:focus-visible { outline: 2px solid var(--gold-deep); outline-offset: 2px; }
+.hide-xs { display: inline; }
+
+/* Landscape tablets and small laptops (901–1100px): keep the plan and the list side by side */
+@media (max-width: 1100px) {
+  .rmain, .rmain.has-rail { grid-template-columns: minmax(0, 1fr) clamp(340px, 38vw, 420px); grid-template-rows: minmax(0, 1fr); }
+  .panel { border-left: 1px solid var(--line); border-top: 0; }
+  .rbar .hide-md { display: none; }
+  .rbar .spacer { display: none; }
+  .rtitle .meta { flex-wrap: wrap; row-gap: 4px; }
+  .rtitle .meta > span:not(.chip):first-of-type { flex: 1 1 100%; }
+  .kind-pick select { max-width: 132px; }
+  .panel-tabs .hide-xs { display: none; }
+  .legend { display: none; }
+}
+/* Phones and portrait tablets: plan on top, list below; the plan can be hidden for full-screen reading */
+@media (max-width: 900px) {
+  .rmain, .rmain.has-rail { grid-template-columns: minmax(0, 1fr); grid-template-rows: clamp(220px, 40vh, 480px) minmax(0, 1fr); }
+  .rmain.plan-min, .rmain.has-rail.plan-min { grid-template-rows: 0 minmax(0, 1fr); }
+  .rmain.plan-min .viewer { visibility: hidden; }
+  .panel { border-left: 0; border-top: 1px solid var(--line); }
+  .plan-toggle { display: inline-flex; }
+  .panel-tabs .hide-xs { display: inline; }
+  .rbar .btn .hide-sm { display: none; }
+  .rbar .btn .show-sm { display: inline; }
+}
+@media (max-width: 720px) {
+  .rmain, .rmain.has-rail { grid-template-rows: clamp(180px, 34vh, 320px) minmax(0, 1fr); }
+  .panel-head { padding: 14px 14px 12px; }
+  .verdict-h, .verdict h2 { font-size: 19px; }
+  .sevcounts.four { gap: 6px; margin-top: 12px; }
+  .sevcount { padding: 6px 8px; }
+  .sevcount b { font-size: 19px; }
+  .sevcount span { font-size: 11.5px; }
+  .panel-tabs { padding: 0 8px; gap: 4px; }
+  .group-h { padding: 9px 14px; }
+  .fcard { padding: 14px 14px; }
+  .fdetail { margin-left: 0; }
+  .vtools { bottom: 10px; }
+}
+@media (max-width: 480px) {
+  .hide-xs, .panel-tabs .hide-xs { display: none; }
+  .panel-tabs .tabs button { padding: 10px 5px 12px; font-size: 12.5px; gap: 4px; }
+  .plan-toggle { padding: 0 8px; }
+  .tab-n { margin-left: 2px; padding: 0 5px; }
+  .rbar .revise-btn { display: none; } /* still in the ⋯ menu */
+  .sheet-select { max-width: 118px; }
+}
+@media print {
+  .review { height: auto; }
+}
+.code-chip { flex-wrap: wrap; row-gap: 2px; }
+.code-chip b { white-space: nowrap; }
