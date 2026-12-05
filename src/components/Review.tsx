@@ -225,6 +225,19 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
     }
   }
 
+  async function exportLetter() {
+    setExporting(true)
+    try {
+      const { correctionLetter } = await import('../lib/letter')
+      const blob = await correctionLetter({ review: view, source, statuses, setFindings: derived.setFindings, setPassed: derived.setPassed, notChecked: notCheckedAll, checkedAgainst: derived.checkedAgainst, firm, prior, round: roundNo })
+      const res = await saveFile(`Correction-list-${name.replace(/[^A-Za-z0-9 _-]+/g, '').trim().replace(/\s+/g, '-') || 'plan'}.pdf`, blob)
+      if (res === 'saved') flash('Correction list saved')
+      else if (res === 'unavailable') flash('Saving files isn’t available here')
+    } finally {
+      setExporting(false)
+    }
+  }
+
   async function exportReport() {
     setExporting(true)
     try {
@@ -442,6 +455,9 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
             <>
               <div className="menu-scrim" onClick={() => setMenu(false)} />
               <div className="menu" role="menu">
+                <button role="menuitem" onClick={() => (setMenu(false), void exportLetter())}>
+                  Export correction list (PDF)
+                </button>
                 <button role="menuitem" onClick={() => (setMenu(false), setDialog('project'))}>
                   Project details
                 </button>

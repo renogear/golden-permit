@@ -145,3 +145,15 @@ Neither phase changes the engine, so the fixture numbers are unchanged: **59 of 
 1. Run `/api/ai/vision` over the synthetic variants whose alarms are drawn as graphics, and over `three-sheet-set` (legend on E1, symbols as vectors).
 2. Score kept findings against the planted violations.
 3. Track drop reasons as the hallucination rate.
+
+## Phase 6: Dec 4 (output firms use)
+
+- **Correction list export** (review menu → "Export correction list (PDF)"):
+  - Real-text PDF that can be searched and copied.
+  - Comments are numbered and grouped by discipline, then by sheet.
+  - Each comment is written the way a plan checker writes one: finding, what's on the plan, what's required, the code section and edition, then "Revise." (or "Confirm." for needs-review items), plus how to fix it.
+  - A coverage section gives the counts (checked / likely flagged / needs review / not checked) and lists what wasn't checked and why. The redlined sheets are appended.
+  - On a revised set it tags each comment new or still open and gives the closed / still open / new counts.
+- **Unit test:** the comment wording reads like a reviewer's comment, cites the edition, and never says the plans comply.
+- **Round-over-round** (closed, still open, new) already existed in the app and the report. The letter adds it per comment.
+- **Fixture and backend numbers unchanged: 74 of 74 tests pass.**
