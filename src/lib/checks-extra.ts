@@ -39,6 +39,25 @@ export function codeEdition(sheets?: Pick<SheetResult, 'items'>[]): { y: number;
   return y ? { y: y <= 2022 ? 2019 : y <= 2025 ? 2022 : 2025, dated: true } : { y: 2025, dated: false }
 }
 
+/* The latest mm/dd/yyyy date printed on the plans, as ISO */
+export function latestPlanDate(sheets?: Pick<SheetResult, 'items'>[]): string | null {
+  let best: string | null = null
+  const R = /\b(\d{1,2})\s*\/\s*(\d{1,2})\s*\/\s*(\d{4}|\d{2})\b/g
+  for (const h of sheets || []) for (const t of h.items || []) {
+    let m: RegExpExecArray | null
+    R.lastIndex = 0
+    while ((m = R.exec(t.str))) {
+      const a = +m[1], b = +m[2]
+      let c = +m[3]
+      if (c < 100) c += 2000
+      if (a < 1 || a > 12 || b < 1 || b > 31 || c < 2015 || c > 2035) continue
+      const iso = `${c}-${String(a).padStart(2, '0')}-${String(b).padStart(2, '0')}`
+      if (!best || iso > best) best = iso
+    }
+  }
+  return best
+}
+
 export function codeEditionText(sheets?: Pick<SheetResult, 'items'>[]): string {
   const e = codeEdition(sheets)
   return `Checked against the ${e.y} California codes${e.brief ? `, going by the ${e.brief} application date in your project brief` : e.dated ? ', going by the latest date on the plans' : ''}`

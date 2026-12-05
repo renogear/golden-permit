@@ -31,4 +31,5 @@ export const briefApp = () => w().__gpBriefApp?.() ?? null
 export const briefTag = () => w().__gpBriefTag?.() ?? ''
 export const briefFacts = () => w().__gpBriefFacts?.() ?? []
 export const hasBrief = () => !!w().__gpBriefGet?.()
+export const briefDate = (): string | null => ((w().__gpBriefGet?.() as { date?: string } | null)?.date ?? null)
 export const openBrief = () => w().__gpOpenBrief?.()

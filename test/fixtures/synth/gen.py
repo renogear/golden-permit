@@ -113,9 +113,15 @@ def main():
     m['violations'] = [{'id': 'rooms', 'rule': 'rooms-detected', 'subject': '', 'accept': ['FAIL', 'NEEDS_REVIEW', 'NOT_CHECKED'], 'why': 'an unknown room word: the sheet must say rooms were missed'}] + [v for v in m['violations'] if v['id'] in ('smoke', 'co')]
     man.append(m)
     # Florida plans: the jurisdiction guard must fire
-    name = 'florida-guard'; f = f'{name}.pdf'
+    name = 'florida-pack'; f = f'{name}.pdf'
     draw(os.path.join(OUT, f), 'BEDROOM 2', 'under', 'boilerplate', extra_notes=['2. ALL WORK SHALL COMPLY WITH THE FLORIDA BUILDING CODE, RESIDENTIAL, 8TH EDITION (2023).', '3. 812 LAKE AVE, ORLANDO, ORANGE COUNTY, FL 32801.'])
-    man.append(manifest_for(name, f, 'BEDROOM 2', 'under', 'boilerplate', {'expect_guard': True}))
+    man.append(manifest_for(name, f, 'BEDROOM 2', 'under', 'boilerplate', {'expect_guard': False, 'expect_pack': 'fl-fbcr'}))
+    # A state with no rule pack: the guard must fire and code checks must not run
+    name = 'texas-guard'; f = f'{name}.pdf'
+    draw(os.path.join(OUT, f), 'BEDROOM 2', 'under', 'boilerplate', extra_notes=['2. ALL WORK SHALL COMPLY WITH THE 2021 INTERNATIONAL RESIDENTIAL CODE AS AMENDED.', '3. 1200 OAK ST, AUSTIN, TX 78701.'])
+    m = manifest_for(name, f, 'BEDROOM 2', 'under', 'boilerplate', {'expect_guard': True})
+    m['violations'] = [{**v, 'accept': ['NOT_CHECKED']} for v in m['violations']]
+    man.append(m)
     json.dump(man, open(os.path.join(OUT, 'manifest.json'), 'w'), indent=1)
     print(len(man), 'variants')
 

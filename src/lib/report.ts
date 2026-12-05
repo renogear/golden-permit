@@ -89,7 +89,7 @@ async function sheetImage(review: Review, source: Source, page: number, statuses
   return c.toDataURL('image/jpeg', 0.86)
 }
 
-export type ReportExtra = { notChecked?: NotChecked[]; guard?: { message: string; reason: string }; notes?: Record<string, Note[]>; prior?: { n: number; items: Record<string, [string, Severity]> }; round?: number; setPassed?: Passed[]; firm?: { firm?: string; license?: string; phone?: string } }
+export type ReportExtra = { checkedAgainst?: string; notChecked?: NotChecked[]; guard?: { message: string; reason: string }; notes?: Record<string, Note[]>; prior?: { n: number; items: Record<string, [string, Severity]> }; round?: number; setPassed?: Passed[]; firm?: { firm?: string; license?: string; phone?: string } }
 
 const keyOf = (f: Finding) => f.id.replace(/^p\d+-/, '')
 
@@ -193,7 +193,7 @@ ${summary}${index}${sections.join('')}${
           .join('')}</tbody></table></section>`
       : ''
   }
-<footer>${extra.firm?.firm ? `Prepared by ${esc(extra.firm.firm)}${extra.firm.license ? `, Lic. ${esc(extra.firm.license)}` : ''} with Golden Permit. ` : ''}${extra.guard ? esc(extra.guard.message) + ': only plan-completeness checks ran' : codeEditionText(review.sheets)}${extra.guard ? '' : review.jurisdiction === 'City of San José, CA' ? ' and the City of San José plan-set instructions' : ''}. Lists items a plan reviewer is likely to flag and items we could not check; it doesn’t say the plans comply. The building department makes the final determination.</footer></main></body></html>`
+<footer>${extra.firm?.firm ? `Prepared by ${esc(extra.firm.firm)}${extra.firm.license ? `, Lic. ${esc(extra.firm.license)}` : ''} with Golden Permit. ` : ''}${esc(extra.checkedAgainst ?? codeEditionText(review.sheets))}${extra.guard ? '' : review.jurisdiction === 'City of San José, CA' ? ' and the City of San José plan-set instructions' : ''}. Lists items a plan reviewer is likely to flag and items we could not check; it doesn’t say the plans comply. The building department makes the final determination.</footer></main></body></html>`
 }
 
 type DL = { save: (r: { filename: string; data: string | Blob | Uint8Array }) => Promise<unknown> }

@@ -28,7 +28,7 @@ const SRC = {
 }
 const ref = (src: keyof typeof SRC, section: string): CityRef => ({ ...SRC[src], section })
 
-export type Derived = { sheets: SheetResult[]; setFindings: Finding[]; setPassed: Passed[]; setNotChecked: NotChecked[]; setNote?: string; guard?: Guard; edition: number }
+export type Derived = { sheets: SheetResult[]; setFindings: Finding[]; setPassed: Passed[]; setNotChecked: NotChecked[]; setNote?: string; guard?: Guard; edition: number; pack?: string; checkedAgainst: string }
 
 /* City layer (San José) on top of the sheets, then the set-level pass: cross-references, count once, jurisdiction guard, citations */
 export function applyJurisdiction(base: SheetResult[], jurisdiction: Jurisdiction, kind: ProjectKind): Derived {

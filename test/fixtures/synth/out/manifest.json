@@ -3228,8 +3228,8 @@
   ]
  },
  {
-  "name": "florida-guard",
-  "file": "florida-guard.pdf",
+  "name": "florida-pack",
+  "file": "florida-pack.pdf",
   "juris": "California",
   "kind": "new",
   "room_label": "BEDROOM 2",
@@ -3276,6 +3276,65 @@
     "accept": [
      "FAIL",
      "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ],
+  "expect_guard": false,
+  "expect_pack": "fl-fbcr"
+ },
+ {
+  "name": "texas-guard",
+  "file": "texas-guard.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "BEDROOM 2",
+  "placement": "under",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "BEDROOM 2",
+    "accept": [
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "BEDROOM 2",
+    "accept": [
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
      "NOT_CHECKED"
     ],
     "why": "no CO alarm locations shown"

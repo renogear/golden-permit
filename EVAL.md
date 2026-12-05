@@ -111,3 +111,21 @@ Run it with `npm run eval` (it writes `eval/results/latest.json`). `npm test` is
   3. The grade-floor test reads the sheet title ("first floor", "one-story"), not grade.
   4. Set contents look at sheet types and titles. A combined sheet, such as sections on the elevations sheet, can be missed.
   5. The edition still comes from plan dates when there's no project brief.
+
+## Phase 4: Dec 4 (Florida rule pack)
+
+- **Pack:** `src/rules/fl-fbcr.json`, the Florida Building Code, Residential, statewide. It applies to all 376 Florida permit offices in the authorities list.
+- **Edition by application date:**
+  - The project brief's date wins; otherwise the latest date on the plans.
+  - 8th Edition (2023) for applications first submitted from Dec 31, 2023; 9th Edition (2026) from Dec 31, 2026.
+  - The 9th Edition is based on the 2024 IRC, so it inherits the Chapter 3 renumbering. The edition note flags that Miami-Dade and Tampa date the change differently.
+- **Status: every Florida rule is DRAFT.** I haven't read the FBC-R text for Florida amendments to these sections, so citations show "Citation not yet verified" and they're excluded from verified scoring. The edition dates are verified (Greenberg Traurig, Miami-Dade RER, ICC).
+- **Florida energy compliance** (Form R405/R402) is checked at set level. CALGreen and Title 24 are California-only.
+- **Fixtures:**
+  - The Florida look-alike (`r4`) and the synthetic `florida-pack` now run under the Florida pack, with no guard.
+  - New `texas-guard` variant: a 2021 IRC plan in Austin, TX gets the guard, and every code check is NOT CHECKED.
+  - **59 of 59 fixtures pass. 0 silent misses.**
+- **Target office for data:**
+  - Hillsborough County (unincorporated) and the City of Tampa.
+  - Why: high volume (2,042 + 815 new single-family homes, Jan–Oct 2026). Tampa runs permits through Accela and publishes a guide to finding permit status and comments there, so pairing plans with comments by Florida public-records request (Ch. 119) looks most practical. Whether Tampa's comments are public without a login still needs checking.
+  - Orange County / Orlando is second: Orlando publishes permit data on its open data site.

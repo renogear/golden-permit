@@ -1,0 +1,37 @@
+{
+  "pack": "fl-fbcr",
+  "jurisdiction": "Florida (statewide)",
+  "state": "FL",
+  "code": "Florida Building Code, Residential",
+  "abbrev": "FBC-R",
+  "editions": {
+    "2023": { "applies": "Permit applications first submitted December 31, 2023 – December 30, 2026", "base": "2021 IRC", "from": "2023-12-31", "label": "8th Edition (2023)" },
+    "2026": { "applies": "Permit applications first submitted on or after December 31, 2026", "base": "2024 IRC (Chapter 3 renumbered)", "from": "2026-12-31", "label": "9th Edition (2026)" }
+  },
+  "edition_note": "Miami-Dade applies the 9th Edition to portal submissions after 4 PM on December 30, 2026; Tampa’s notice says January 1, 2027. Confirm how the office dates the application.",
+  "sources": {
+    "gt": { "title": "Greenberg Traurig, New Florida Building Code edition takes effect Dec. 31, 2026", "url": "https://www.gtlaw.com/ar/insights/2026/11/new-florida-building-code-edition-takes-effect-dec-31-2026-permitting-implications-and-key-changes" },
+    "md9": { "title": "Miami-Dade RER, Florida Building Code 9th Edition code change notice", "url": "https://www.miamidade.gov/resources/economy/building/documents/fbc-ninth-code-change.pdf" },
+    "tampa": { "title": "City of Tampa, 9th Edition announcement (effective January 1, 2027)", "url": "https://www.tampa.gov/sites/default/files/document/2026/building_code_announcement_2026_9th-edition_ada.pdf" },
+    "icc9": { "title": "ICC, Florida Building Code, Residential, 9th Edition (2026) front matter (based on the 2024 IRC)", "url": "https://shop.iccsafe.org/media/wysiwyg/material/5610L26-TOC.pdf" },
+    "icc24": { "title": "ICC, 2024 IRC Significant Changes: Chapter 3 reorganization table", "url": "https://www.iccsafe.org/wp-content/uploads/Session-1-and-31-2024-IRC-Significant-Changes.pdf" },
+    "fbc": { "title": "Florida Building Commission", "url": "https://floridabuilding.org/c/Default.aspx" }
+  },
+  "rules": {
+    "room-area":         { "title": "Minimum habitable room area", "params": { "min_sqft": 70 }, "sections": { "2023": "R304.1", "2026": "R312.1" }, "sources": ["icc9", "icc24"], "status": "draft", "note": "Florida amendments to these sections not yet checked against the FBC-R text" },
+    "room-width":        { "title": "Minimum room dimension", "params": { "min_ft": 7 }, "sections": { "2023": "R304.2", "2026": "R312.2" }, "sources": ["icc9", "icc24"], "status": "draft" },
+    "ceiling-height":    { "title": "Minimum ceiling height", "params": { "min_ft": 7 }, "sections": { "2023": "R305.1", "2026": "R313.1" }, "sources": ["icc9", "icc24"], "status": "draft" },
+    "ceiling-noted":     { "title": "Ceiling heights shown", "sections": { "2023": "R305.1", "2026": "R313.1" }, "sources": ["icc9"], "status": "draft" },
+    "smoke-alarms":      { "title": "Smoke alarm locations", "sections": { "2023": "R314.3", "2026": "R310.3" }, "sources": ["icc9", "icc24"], "status": "draft" },
+    "co-alarms":         { "title": "Carbon monoxide alarms", "sections": { "2023": "R315", "2026": "R311" }, "sources": ["icc9", "icc24"], "status": "draft", "note": "Florida also has a statutory CO alarm requirement (s. 553.885, F.S.); not yet cited" },
+    "egress-identified": { "title": "Emergency escape and rescue openings", "sections": { "2023": "R310.1", "2026": "R319.1" }, "sources": ["icc9", "icc24"], "status": "draft" },
+    "egress-size":       { "title": "Emergency escape opening size", "params": { "min_area": 5.7, "grade_area": 5.0, "min_w_in": 20, "min_h_in": 24 }, "sections": { "2023": "R310.2.1", "2026": "R319.2.1" }, "sources": ["icc9", "icc24"], "status": "draft" },
+    "egress-sill":       { "title": "Escape opening sill height", "params": { "max_in": 44 }, "sections": { "2023": "R310.2.2", "2026": "R319.2.3" }, "sources": ["icc9", "icc24"], "status": "draft" },
+    "egress-door":       { "title": "Egress door", "sections": { "2023": "R311.2", "2026": "R318.2" }, "sources": ["icc24"], "status": "draft" },
+    "hall-width":        { "title": "Hallway width", "sections": { "2023": "R311.6", "2026": "R318.6" }, "sources": ["icc24"], "status": "draft" },
+    "stairs":            { "title": "Stairways", "sections": { "2023": "R311.7", "2026": "R318.7" }, "sources": ["icc24"], "status": "draft" },
+    "bath-exhaust":      { "title": "Bathroom ventilation", "sections": { "2023": "R303.3", "2026": "R325.3" }, "sources": ["icc24"], "status": "draft" },
+    "garage-separation": { "title": "Dwelling–garage separation", "sections": { "2023": "R302.6", "2026": "R302.6" }, "sources": ["icc9"], "status": "draft" },
+    "energy-docs":       { "title": "Energy code compliance (Form R405 or R402)", "code": "FBC Energy Conservation", "sections": { "2023": "R405", "2026": "R405" }, "sources": ["fbc"], "status": "draft" }
+  }
+}
