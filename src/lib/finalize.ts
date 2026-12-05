@@ -1,6 +1,7 @@
 import type { Finding, NotChecked, Passed, SheetResult } from './types'
-import { cite, isUniversal, ruleOf, selectPack, type Guard } from '../rules'
-import { codeEdition } from './checks-extra'
+import { cite, editionFor, isUniversal, ruleOf, selectPack, type Guard } from '../rules'
+import { codeEdition, codeEditionText, latestPlanDate } from './checks-extra'
+import { briefDate } from './brief'
 
 /*
   The set-level pass, run after every sheet is read:
@@ -10,7 +11,7 @@ import { codeEdition } from './checks-extra'
    4. the most-flagged set items (plan set contents, energy documents, CALGreen, structural calcs, site dimensions)
    5. every finding, pass and not-checked item is cited from the rule pack, in the edition that applies
 */
-export type Final = { sheets: SheetResult[]; setFindings: Finding[]; setPassed: Passed[]; setNotChecked: NotChecked[]; guard?: Guard; edition: number }
+export type Final = { sheets: SheetResult[]; setFindings: Finding[]; setPassed: Passed[]; setNotChecked: NotChecked[]; guard?: Guard; edition: number; pack?: string; checkedAgainst: string }
 
 const label = (s: SheetResult) => s.sheetNumber ?? `page ${s.page}`
 const textOf = (s: SheetResult) => s.items.map((i) => i.str).join('\n').toUpperCase()
@@ -95,7 +96,14 @@ export function finalize(input: SheetResult[], juris: string, opts: { cityLayer?
 
   // 3. Jurisdiction guard
   const sel = selectPack(juris, sheets)
-  const edition = codeEdition(sheets).y
+  const isCA = sel.pack?.state === 'CA'
+  const date = briefDate() ?? latestPlanDate(sheets)
+  const edition = isCA || !sel.pack ? codeEdition(sheets).y : Number(editionFor(sel.pack, briefDate() ?? latestPlanDate(sheets)))
+  const edLabel = sel.pack && !isCA ? sel.pack.editions[String(edition)]?.label : undefined
+  const checkedAgainst = sel.guard
+    ? `${sel.guard.message}: only plan-completeness checks ran`
+    : isCA ? codeEditionText(sheets)
+    : `Checked against the ${sel.pack!.code}, ${edLabel}${briefDate() ? `, going by the ${date} application date in your project brief` : date ? ', going by the latest date on the plans' : ''}`
   if (sel.guard) {
     const reason = `${sel.guard.message}. ${sel.guard.reason}.`
     const keep = <T extends { id: string }>(x: T) => isUniversal(ruleOf(x.id).rule)
@@ -105,13 +113,18 @@ export function finalize(input: SheetResult[], juris: string, opts: { cityLayer?
       return { ...s, findings: s.findings.filter(keep), passed: s.passed.filter(keep), notChecked: [...s.notChecked.filter(keep), ...prior, ...dedupe(out)] }
     })
   } else {
-    // CA pack only: energy documents and CALGreen notes, flagged in most public correction letters
-    if (!opts.cityLayer) {
+    // Energy documents and CALGreen notes, flagged in most public correction letters (state-specific)
+    if (!isCA && sel.pack?.state === 'FL') {
+      if (/R405|R402|ENERGYGAUGE|ENERGY CONSERVATION|ENERGY CODE COMPLIANCE/.test(all)) setPassed.push({ id: 'set-energy-docs', page: sheets[0].page, title: 'Energy code compliance referenced', code: 'FBC Energy', detail: 'Florida energy compliance (R405/R402) is referenced in the set', confidence: 0.6 })
+      else if (many) setFindings.push({ id: 'set-energy-docs', page: sheets[0].page, topic: 'energy', severity: 'minor', title: 'No Florida energy code compliance in the set', code: 'FBC Energy', codeTitle: 'Energy compliance', why: 'New Florida homes need energy code compliance documentation (Form R405 or R402) with the permit.', fix: 'Add the energy compliance form and its summary to the plans.', regions: [], confidence: 0.5 })
+      else setNotChecked.push({ id: 'set-energy-docs', page: 0, title: 'Energy compliance documents', code: 'FBC Energy', reason: 'Only one sheet was uploaded' })
+    }
+    if (isCA && !opts.cityLayer) {
       if (/TITLE 24|T-24|CF1R|ENERGY COMPLIANCE|ENERGY CODE/.test(all)) setPassed.push({ id: 'set-energy-docs', page: sheets[0].page, title: 'Energy compliance documents referenced', code: 'Plan submittal', detail: 'Title 24 energy compliance is referenced in the set', confidence: 0.6 })
       else if (many) setFindings.push({ id: 'set-energy-docs', page: sheets[0].page, topic: 'energy', severity: 'minor', title: 'No Title 24 energy compliance in the set', code: 'Plan submittal', codeTitle: 'Energy compliance', why: 'New homes and additions need the signed CF1R on the plans. Reviewers ask for it when it’s missing.', fix: 'Add the signed CF1R and list the HERS-verified measures on the plans.', regions: [], confidence: 0.6 })
       else setNotChecked.push({ id: 'set-energy-docs', page: 0, title: 'Energy compliance documents', code: 'Plan submittal', reason: 'Only one sheet was uploaded' })
     }
-    if (/CALGREEN|GREEN BUILDING STANDARDS/.test(all)) setPassed.push({ id: 'set-calgreen', page: sheets[0].page, title: 'CALGreen measures noted', code: 'Plan submittal', detail: 'CALGreen is referenced in the set', confidence: 0.6 })
+    if (!isCA) { /* CALGreen is California-only */ } else if (/CALGREEN|GREEN BUILDING STANDARDS/.test(all)) setPassed.push({ id: 'set-calgreen', page: sheets[0].page, title: 'CALGreen measures noted', code: 'Plan submittal', detail: 'CALGreen is referenced in the set', confidence: 0.6 })
     else if (many) setFindings.push({ id: 'set-calgreen', page: sheets[0].page, topic: 'other', severity: 'minor', title: 'No CALGreen mandatory measures in the set', code: 'Plan submittal', codeTitle: 'CALGreen', why: 'California requires the CALGreen mandatory measures on new construction plans.', fix: 'Add the CALGreen mandatory measures checklist or notes.', regions: [], confidence: 0.6 })
   }
   if (!/STRUCTURAL CALC|CALCULATIONS BY|ENGINEER OF RECORD|STRUCTURAL ENGINEER|\bCALCS\b/.test(all) && many && !kinds.has('structural'))
@@ -124,7 +137,7 @@ export function finalize(input: SheetResult[], juris: string, opts: { cityLayer?
   }
   const j = sel.guard ? `${sel.guard.state}` : juris
   sheets = sheets.map((s) => ({ ...s, findings: s.findings.map((f) => ({ ...c(f, j), cityRef: f.cityRef })), passed: s.passed.map((p) => c(p, j)), notChecked: s.notChecked.map((n) => c(n, j)) }))
-  return { sheets, setFindings: setFindings.map((f) => c(f, j)), setPassed: setPassed.map((p) => c(p, j)), setNotChecked: setNotChecked.map((n) => c(n, j)), guard: sel.guard, edition }
+  return { sheets, setFindings: setFindings.map((f) => c(f, j)), setPassed: setPassed.map((p) => c(p, j)), setNotChecked: setNotChecked.map((n) => c(n, j)), guard: sel.guard, edition, pack: sel.pack?.pack, checkedAgainst }
 }
 
 function dedupe(list: NotChecked[]) {

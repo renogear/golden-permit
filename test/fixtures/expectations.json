@@ -97,9 +97,10 @@
  {
   "name": "r4-florida",
   "file": "test/fixtures/reconstructed/r4-florida.pdf",
-  "about": "p4: Florida Building Code, Residential, 8th Ed., Orange County FL",
-  "expect_guard": true,
-  "violations": []
+  "about": "p4: Florida Building Code, Residential, 8th Ed., Orange County FL (Florida pack since Phase 4)",
+  "expect_guard": false,
+  "violations": [],
+  "expect_pack": "fl-fbcr"
  },
  {
   "name": "r5-sdcounty",

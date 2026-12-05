@@ -5,14 +5,16 @@
 */
 import ca from './ca-crc.json'
 import sj from './ca-sanjose.json'
+import fl from './fl-fbcr.json'
 import type { SheetResult } from '../lib/types'
 
 type Src = { title: string; url: string; status?: string; note?: string }
 type PackRule = { title: string; code?: string; params?: Record<string, number>; sections?: Record<string, string>; sources?: string[]; status?: string; verified?: string; note?: string }
-export type Pack = { pack: string; jurisdiction: string; state: string; code: string; abbrev: string; editions: Record<string, { applies: string; base: string }>; sources: Record<string, Src>; rules: Record<string, PackRule>; universal: Record<string, PackRule> }
+export type Pack = { pack: string; jurisdiction: string; state: string; code: string; abbrev: string; edition_note?: string; editions: Record<string, { applies: string; base: string; from?: string; label?: string }>; sources: Record<string, Src>; rules: Record<string, PackRule>; universal: Record<string, PackRule> }
 export type RuleCite = { id: string; title: string; code: string; edition?: string; section?: string; jurisdiction: string; sources: { title: string; url: string }[]; status: 'verified' | 'draft' | 'universal'; note?: string }
 
-export const PACKS: Record<string, Pack> = { 'ca-crc': ca as Pack }
+export const PACKS: Record<string, Pack> = { 'ca-crc': ca as Pack, 'fl-fbcr': fl as unknown as Pack }
+const BY_STATE: Record<string, Pack> = { CA: PACKS['ca-crc'], FL: PACKS['fl-fbcr'] }
 export const CA = PACKS['ca-crc']
 export const SAN_JOSE_SOURCES = (sj as { sources: Record<string, Src> }).sources
 
@@ -39,7 +41,7 @@ export function ruleOf(id: string): { rule: string; subject: string } {
   if (bare in CA.rules || bare in CA.universal) return { rule: bare, subject: '' }
   return { rule: suf, subject: '' }
 }
-export const isUniversal = (rule: string) => rule in CA.universal
+export const isUniversal = (rule: string) => rule in CA.universal && !(rule in CA.rules)
 
 export function cite(rule: string, edition: number, jurisdiction: string, pack: Pack | null = CA): RuleCite {
   if (pack && pack.rules[rule]) {
@@ -47,11 +49,12 @@ export function cite(rule: string, edition: number, jurisdiction: string, pack: 
     const ed = String(edition)
     const section = r.sections?.[ed]
     return {
-      id: `${pack.pack}/${rule}`, title: r.title, code: `${r.code ?? pack.abbrev}${section ? ' ' + section : ''}`, edition: `${ed} ${r.code === 'CPC' ? 'California Plumbing Code' : r.code ?? pack.code}`,
+      id: `${pack.pack}/${rule}`, title: r.title, code: `${r.code ?? pack.abbrev}${section ? ' ' + section : ''}`, edition: pack.editions[ed]?.label ? `${r.code ?? pack.code}, ${pack.editions[ed].label}` : `${ed} ${r.code === 'CPC' ? 'California Plumbing Code' : r.code ?? pack.code}`,
       section, jurisdiction, sources: (r.sources ?? []).map((k) => pack.sources[k]).filter(Boolean).map((s) => ({ title: s.title, url: s.url })),
       status: r.status === 'verified' ? 'verified' : 'draft', note: r.note,
     }
   }
+  if (pack && pack !== CA && CA.rules[rule]) return { id: `${pack.pack}/${rule}`, title: CA.rules[rule].title, code: `${pack.abbrev} (section not mapped)`, jurisdiction, sources: [], status: 'draft', note: 'No section mapped in this pack yet' }
   const u = CA.universal[rule]
   return { id: `universal/${rule}`, title: u?.title ?? rule, code: u?.code ?? 'Plan submittal', jurisdiction: 'any', sources: [], status: 'universal' }
 }
@@ -90,13 +93,24 @@ export function officeState(j: string): string | undefined {
   return m ? m[1] : undefined
 }
 
+/* Which edition applies: the project brief's application date, else the latest date on the plans */
+export function editionFor(pack: Pack, iso: string | null): string {
+  const eds = Object.entries(pack.editions).filter(([, e]) => e.from).sort((a, b) => a[1].from!.localeCompare(b[1].from!))
+  if (!eds.length) return ''
+  if (!iso) return eds[eds.length - 1][0]
+  let pick = eds[0][0]
+  for (const [k, e] of eds) if (iso >= e.from!) pick = k
+  return pick
+}
+
 export type Guard = { state: string; message: string; reason: string }
 /* Which rule pack runs. Only California has one; anything else gets the guard and universal checks only. */
 export function selectPack(juris: string, sheets: Pick<SheetResult, 'items'>[]): { pack: Pack | null; guard?: Guard; plan: PlanJurisdiction } {
   const plan = detectPlanJurisdiction(sheets)
   const office = officeState(juris)
   const state = office ?? plan.state
-  if (!state || state === 'CA') return { pack: CA, plan }
+  if (!state) return { pack: CA, plan }
+  if (BY_STATE[state]) return { pack: BY_STATE[state], plan }
   const what = plan.state === state && plan.code ? plan.code : `${stateName(state)} building codes`
   return {
     pack: null, plan,
