@@ -82,7 +82,11 @@ export function detectPlanJurisdiction(sheets: Pick<SheetResult, 'items'>[]): Pl
   // An address line: "..., FL 32801" or "ORANGE COUNTY, FL"
   const addr = text.match(/,\s*([A-Z]{2})\s+\d{5}\b/) ?? text.match(/\bCOUNTY,\s*([A-Z]{2})\b/)
   if (addr && STATES[addr[1]] && addr[1] !== 'CA') return { state: addr[1], evidence: addr[0].trim() }
-  for (const [re, state, code] of CODE_NAMES) if (state === 'CA' && re.test(text)) return { state: 'CA', code }
+  for (const [re, state, code] of CODE_NAMES) {
+    const m = state === 'CA' ? text.match(re) : null
+    if (m) return { state: 'CA', code, evidence: m[0] }
+  }
+  if (addr?.[1] === 'CA') return { state: 'CA', evidence: addr[0].trim() }
   return {}
 }
 
@@ -104,16 +108,19 @@ export function editionFor(pack: Pack, iso: string | null): string {
 }
 
 export type Guard = { state: string; message: string; reason: string }
-/* Which rule pack runs. Only California has one; anything else gets the guard and universal checks only. */
-export function selectPack(juris: string, sheets: Pick<SheetResult, 'items'>[]): { pack: Pack | null; guard?: Guard; plan: PlanJurisdiction } {
+export type Mismatch = { office: string; officeState: string; planState: string; evidence: string }
+/* Which rule pack runs: California or Florida. Any other state gets the guard and universal checks only. */
+export function selectPack(juris: string, sheets: Pick<SheetResult, 'items'>[]): { pack: Pack | null; guard?: Guard; plan: PlanJurisdiction; mismatch?: Mismatch } {
   const plan = detectPlanJurisdiction(sheets)
   const office = officeState(juris)
   const state = office ?? plan.state
+  // The office's state decides the code, but plans drawn for another state are flagged, never silently re-checked
+  const mismatch = office && plan.state && plan.state !== office ? { office: juris, officeState: office, planState: plan.state, evidence: plan.code ? `${plan.evidence} (${plan.code})` : plan.evidence ?? '' } : undefined
   if (!state) return { pack: CA, plan }
-  if (BY_STATE[state]) return { pack: BY_STATE[state], plan }
+  if (BY_STATE[state]) return { pack: BY_STATE[state], plan, mismatch }
   const what = plan.state === state && plan.code ? plan.code : `${stateName(state)} building codes`
   return {
-    pack: null, plan,
+    pack: null, plan, mismatch,
     guard: {
       state,
       message: `We don’t check ${what} yet`,

@@ -157,3 +157,14 @@ Neither phase changes the engine, so the fixture numbers are unchanged: **59 of 
 - **Unit test:** the comment wording reads like a reviewer's comment, cites the edition, and never says the plans comply.
 - **Round-over-round** (closed, still open, new) already existed in the app and the report. The letter adds it per comment.
 - **Fixture and backend numbers unchanged: 74 of 74 tests pass.**
+
+## Dec 5: fixes after merging the stack
+
+- **Jurisdiction guard, plans vs office.** Plans that cite another state's code or give another state's address are now flagged (`set-jurisdiction-match`, NEEDS REVIEW, major). Before this, a California plan checked for a Tampa office ran against Florida rules with no warning. The office's state still decides the code. Covered by the new `test/guard.test.ts`.
+- **Office label.** It used to say every non-California office was checked against California code. It now says Florida offices get Florida checks (draft rules), and other states get general checks only.
+- **Demo.** The demo now uses the project brief's permit office instead of always using California.
+- **Thumbnails.** A newer render of a canvas cancels the older one, which fixes "Cannot use the same canvas during multiple render() operations".
+- **Review tabs.** All four tabs fit on one line.
+- **`e2e_large_encrypted`.** It was clicking `.saved-open`, a button the app-shell redesign removed. It now opens the review from the current list and asserts the 26 MB file is stored as 3 encrypted parts with no page errors. All six browser tests pass.
+- **Numbers: 79 of 79 tests pass** (74 before, plus 5 guard tests). There are no new false positives on the fixtures.
+- **Known gap.** The Florida pack has no under-floor ventilation section mapped yet, so that finding shows "FBC-R (section not mapped)".

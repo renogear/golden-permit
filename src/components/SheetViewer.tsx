@@ -34,7 +34,9 @@ export default function SheetViewer({ sheet, source, findings, numbers, statuses
     let cancelled = false
     setRendered(false)
     if (source.kind === 'pdf' && canvas.current) {
-      renderPage(source.doc, sheet.page, canvas.current, RENDER_SCALE).then(() => !cancelled && setRendered(true))
+      renderPage(source.doc, sheet.page, canvas.current, RENDER_SCALE)
+        .then(() => !cancelled && setRendered(true))
+        .catch(() => !cancelled && setRendered(true))
     } else setRendered(true)
     setDrawing(true)
     const t = setTimeout(() => setDrawing(false), 1400)

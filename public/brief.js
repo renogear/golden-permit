@@ -490,7 +490,9 @@
   function shownAs(v) { return v === 'California' ? '' : v || ''; }
   window.__gpAuthLabel = function (v) {
     if (v === 'California') return 'No permit office chosen · California code';
-    return /, CA$/.test(v || '') ? v : v + ' · plan checks use California code';
+    if (/, CA$/.test(v || '')) return v;
+    if (/, FL$/.test(v || '')) return v + ' · Florida code checks (draft rules)';
+    return v + ' · general checks only, state code not supported yet';
   };
   window.__gpAuthInput = function (host, value, onPick) {
     host.__gpPick = onPick;
@@ -905,7 +907,9 @@
         el('button', { class: 'btn btn-ghost btn-sm', type: 'button', on: { click: function () { go('demo'); } }, text: 'Try it on the demo plan' })
       ]));
     } else {
-      box.appendChild(el('p', { text: 'Plan checks for ' + jd.short + ' aren’t built yet. Today Golden Permit checks plans against California code. This brief is what we can give you for ' + jd.short + ' now.' }));
+      box.appendChild(el('p', { text: (jd.state || jd.st) === 'FL'
+        ? 'Golden Permit checks ' + jd.short + ' plans against the Florida Building Code, Residential. Those rules are drafts until each citation is verified, so treat the findings as leads, not a full review.'
+        : 'Code checks for ' + jd.short + ' aren’t built yet. Golden Permit runs only its general checks on these plans and lists every code check it skipped as not checked. This brief is what we can give you for ' + jd.short + ' now.' }));
     }
     ck.push(box);
     sec.push(el('section', null, ck));
