@@ -1,5 +1,5 @@
 import { analyzeSheet } from './engine'
-import type { Finding, Passed, SchedRow, SheetResult } from './types'
+import type { Finding, Passed, SchedRow, SheetKind, SheetResult } from './types'
 
 /*
   A plan set is read as a whole. Real sets put the smoke alarm legend on the
@@ -9,9 +9,6 @@ import type { Finding, Passed, SchedRow, SheetResult } from './types'
 */
 
 const NOTE_CHECKS: { suffix: RegExp; re: RegExp; what: string }[] = [
-  { suffix: /^r314$/, re: /SMOKE (ALARM|DETECTOR)/, what: 'Smoke alarms' },
-  { suffix: /^r315$/, re: /CARBON MONOXIDE|\bC\.?O\.? (ALARM|DETECTOR)/, what: 'CO alarms' },
-  { suffix: /^r310$/, re: /EGRESS|E\.?E\.?R\.?O|EMERGENCY ESCAPE/, what: 'Escape openings' },
   { suffix: /^r303-3$/, re: /EXHAUST|EXH\.? ?FAN|HUMIDISTAT|\bFAN\b/, what: 'Bathroom exhaust' },
   { suffix: /^r302-6$/, re: /TYPE ?.?X.?|5\/8"? ?(GYP|TYPE)|SELF.?CLOSING/, what: 'Garage separation' },
   { suffix: /^cpc-507-2$/, re: /STRAP|SEISMIC|EARTHQUAKE/, what: 'Water heater strapping' },
@@ -51,10 +48,11 @@ export function readSet(sheets: SheetResult[], reanalyze: (s: SheetResult, ext: 
   })
 }
 
-export function analyzeSet(raw: { page: number; width: number; height: number; items: SheetResult['items'] }[]): SheetResult[] {
-  const first = raw.map((r) => analyzeSheet(r.page, r.width, r.height, r.items))
+/* Smoke, CO and escape openings are not here: a note on another sheet isn't evidence. finalize.ts resolves those from symbols and cross-references. */
+export function analyzeSet(raw: { page: number; width: number; height: number; items: SheetResult['items'] }[], kinds: Record<number, SheetKind> = {}): SheetResult[] {
+  const first = raw.map((r) => analyzeSheet(r.page, r.width, r.height, r.items, { kind: kinds[r.page] }))
   return readSet(first, (s, ext) => {
     const r = raw.find((x) => x.page === s.page)!
-    return analyzeSheet(r.page, r.width, r.height, r.items, { ext })
+    return analyzeSheet(r.page, r.width, r.height, r.items, { ext, kind: kinds[r.page] })
   })
 }
