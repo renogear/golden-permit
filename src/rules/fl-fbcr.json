@@ -51,6 +51,18 @@
     "fbc9-analysis": {
       "title": "Florida Building Commission, Analysis of changes, 9th Edition (2026) FBC Residential",
       "url": "https://www.floridabuilding.org/fbc/thecode/2026_Code_Development/Analysis_Code_Changes/Analysis_of_changes_9th_Edition-2026-FBC-Residential.pdf"
+    },
+    "icc-fbcb23": {
+      "title": "2023 Florida Building Code, Building, 8th Edition, Chapter 1 (ICC Digital Codes)",
+      "url": "https://codes.iccsafe.org/content/FLBC2023P1/chapter-1-scope-and-administration"
+    },
+    "pbc-fbc23": {
+      "title": "Palm Beach County Amendments to the Florida Building Code, 8th Edition (2023): §107.3.4, §107.3.5",
+      "url": "https://discover.pbc.gov/pzb/building/BuildingCodes/PBC-Amendments-to-the-Florida-Building-Code-8th-Edition-2023.pdf"
+    },
+    "oakland-park": {
+      "title": "City of Oakland Park, Most common reasons plans are rejected",
+      "url": "https://oaklandparkfl.gov/DocumentCenter/View/15626/Most-Common-Reasons-Plans-Are-Rejecteddocx?bidId="
     }
   },
   "rules": {
@@ -260,6 +272,50 @@
       ],
       "status": "draft",
       "note": "8th Edition R408.2: net vent area at least 1 sq ft per 150 sq ft of under-floor area, one opening within 3 ft of each external corner (read from UpCodes; official ICC text not yet checked). The Commission's 9th Edition analysis lists no change to R408.1–R408.3."
+    },
+    "wind-data": {
+      "title": "Wind design data on the plans",
+      "code": "FBC Building",
+      "sections": {
+        "2023": "107.3.5",
+        "2026": "107.3.5"
+      },
+      "sources": [
+        "icc-fbcb23",
+        "pbc-fbc23",
+        "oakland-park"
+      ],
+      "status": "draft",
+      "note": "107.3.5 (one- and two-family) lists wind requirements among the minimum plan review criteria. Read from Palm Beach County's copy of the 8th Edition; the ICC page wasn't reachable to confirm. 9th Edition (2026) Chapter 1 numbering not yet checked; mapped to the same section."
+    },
+    "product-approvals": {
+      "title": "Product approvals for windows and doors",
+      "code": "FBC Building",
+      "sections": {
+        "2023": "107.3.4",
+        "2026": "107.3.4"
+      },
+      "sources": [
+        "pbc-fbc23",
+        "oakland-park"
+      ],
+      "status": "draft",
+      "note": "107.3.4: products regulated by FAC Rule 61G20 are reviewed and approved in writing by the designer of record before submittal. Read from Palm Beach County's copy of the 8th Edition. 9th Edition (2026) Chapter 1 numbering not yet checked; mapped to the same section."
+    },
+    "flood-data": {
+      "title": "Flood zone and floor elevation on the plans",
+      "code": "FBC Building",
+      "sections": {
+        "2023": "107.3.5",
+        "2026": "107.3.5"
+      },
+      "sources": [
+        "icc-fbcb23",
+        "pbc-fbc23",
+        "oakland-park"
+      ],
+      "status": "draft",
+      "note": "107.3.5 (one- and two-family) lists flood hazard areas, flood zones and design flood elevations. Oakland Park lists missing finished floor elevation on site plans (FBC ADM 107.2.5) as a common rejection. 9th Edition (2026) Chapter 1 numbering not yet checked; mapped to the same section."
     }
   },
   "ca_only": {

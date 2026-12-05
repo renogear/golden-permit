@@ -175,3 +175,20 @@ Neither phase changes the engine, so the fixture numbers are unchanged: **59 of 
 - **Florida crawlspace vents.** Mapped to FBC-R R408.2 for both editions. The 8th Edition text comes from UpCodes' copy, and the Florida Building Commission's 9th Edition analysis lists no change to R408.1–R408.3. Draft, like the rest of the Florida pack.
 - **California-only checks under a Florida office** (Title 24 §150.0(o) ventilation rate, CPC §507.2 water-heater strapping) now go to Not checked with the reason. Before, they were reported as findings or passes cited "FBC-R (section not mapped)". No citation says "section not mapped" anymore. An unmapped check reads "<code>: not in rule pack" and gives the reason.
 - **Tests: 83 of 83** (4 new in `test/packs.test.ts`, written first and failing before the fix). No fixture changes, and all 6 browser tests pass with 0 page errors.
+
+## Dec 5: Florida top-rejection checks
+
+New plan-set checks, Florida pack only. All are **draft**: section numbers were read from Palm Beach County's copy of the 8th Edition FBC-Building, because the ICC page wasn't reachable.
+
+| Check | Cite | Passes when | Flags |
+|---|---|---|---|
+| Wind design data | FBC Building 107.3.5 | wind speed (mph) and exposure category are both read | partial: minor, needs review. None on a readable multi-sheet set: major |
+| Product approvals | FBC Building 107.3.4 | FL product approval number, NOA, or "product approval" is read | windows or doors with no approvals: major, needs review (some offices take approvals separately) |
+| Flood zone and floor elevation | FBC Building 107.3.5 | a flood zone and an elevation reference are both read | A/V zone with no elevation: major. Partial, or nothing at all: minor, needs review |
+
+With one uploaded sheet, a check that finds nothing reports Not checked, never a finding: the data can be on another sheet.
+
+- **Before / after:** the Florida pack went from 16 to 19 rules. 59 of 59 fixtures pass with 0 silent misses. 101 of 101 unit tests pass (10 new in `test/fl-checks.test.ts`, written first).
+- **False positive found and fixed while building this:** the approval pattern read the address "ORLANDO, FL 32801" in `r4-florida` as an approval number, which made a false pass. Five-digit Florida ZIP codes after "FL " are now rejected, and a regression test covers it.
+- **Sample 5-sheet set checked as Tampa:** all three checks flag, which is correct because that set is a California plan.
+- **Remaining false-positive risk:** "WIND LOAD … 140 MPH" in a general note counts as the wind speed. Approval numbers written in unusual forms will be missed. Neither will be measurable until real Florida sets are tested.

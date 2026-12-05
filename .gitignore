@@ -10,3 +10,6 @@ public/ocr/*.wasm.js
 .env
 .env.*
 !.env.example
+
+# Scratch output of npm run eval (rewritten every run)
+eval/results/latest.json
