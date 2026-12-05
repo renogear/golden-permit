@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import SignIn from './components/SignIn'
+import { backendOn, me } from './lib/backend'
 import Home from './components/Home'
 import ReviewView, { type Prior } from './components/Review'
 import { Logo } from './components/ui'
@@ -36,6 +38,9 @@ export default function App() {
   const ws = useWorkspace()
   const [route, setRoute] = useState<Route>(() => routeFromHash() ?? 'dashboard')
   const [state, setState] = useState<State>(() => (routeFromHash() ? { screen: 'app' } : { screen: 'home' }))
+  // With the backend on, the workspace needs a signed-in person
+  const [signedOut, setSignedOut] = useState(false)
+  useEffect(() => { if (backendOn()) void me().then((m) => setSignedOut(!m)) }, [])
   const upload = useRef<HTMLInputElement>(null)
   const decided = useRef(!!routeFromHash())
 
@@ -307,6 +312,7 @@ export default function App() {
       }}
     />
   )
+  if (state.screen === 'app' && signedOut) return <SignIn />
   if (state.screen === 'app') {
     const onUpload = () => upload.current?.click()
     return (

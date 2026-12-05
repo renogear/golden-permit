@@ -1,3 +1,4 @@
+import { backendAssets, backendDb, backendOn, backendUser, me } from './backend'
 /* Access to the artifact platform (database, people, file storage, Claude).
    Every capability may be missing: locally, signed out, or not granted. Callers get null and degrade. */
 type Claude = { use: (name: string) => Promise<unknown> }
@@ -18,6 +19,13 @@ function host(): Promise<Claude | null> {
 }
 
 export function use<T>(name: string): Promise<T | null> {
+  // With the Golden Permit backend configured, data, people and files go there instead of the artifact runtime
+  if (backendOn()) {
+    if (name === 'db') return me().then((m) => (m ? (backendDb as T) : null))
+    if (name === 'user') return me().then((m) => (m ? (backendUser as T) : null))
+    if (name === 'assets') return me().then((m) => (m && m.role !== 'viewer' ? (backendAssets as T) : null))
+    return Promise.resolve(null) // AI goes through the server's /api/ai/vision (see vision.ts)
+  }
   if (!cache.has(name)) {
     cache.set(
       name,

@@ -1,4 +1,6 @@
 import { use, type Sample } from './platform'
+import { API, backendOn, me } from './backend'
+import { ruleOf } from '../rules'
 import { renderPage, type Source } from './pdf'
 import type { Finding, Severity, SheetResult } from './types'
 
@@ -10,6 +12,7 @@ import type { Finding, Severity, SheetResult } from './types'
 */
 
 export async function visionAvailable(): Promise<boolean> {
+  if (backendOn()) return !!(await me())?.ai
   const s = await use<Sample>('sample')
   if (!s) return false
   try {
@@ -50,6 +53,7 @@ export async function claudeReview(
   jurisdiction: string,
   signal?: AbortSignal,
 ): Promise<Finding[]> {
+  if (backendOn()) return serverReview(sheet, source, existing, jurisdiction, signal)
   const sample = await use<Sample>('sample')
   if (!sample) throw Object.assign(new Error('Claude isn’t available here.'), { code: 'not_granted' })
   const img = await sheetBlob(sheet, source)
@@ -95,4 +99,48 @@ box is the area on the image, as fractions of image width and height from the to
     }
     return [f]
   })
+}
+
+/* ---------- Phase 3: server-side vision on tiles (backend mode) ---------- */
+const TILE_DPI = 150, TILE_PX = 1600
+
+async function tiles(sheet: SheetResult, source: Source) {
+  if (source.kind !== 'pdf') throw Object.assign(new Error('Tiled review needs the PDF; images are read at their own resolution.'), { code: 'not_granted' })
+  const full = document.createElement('canvas')
+  const k = TILE_DPI / 72
+  await renderPage(source.doc, sheet.page, full, k)
+  const side = (TILE_PX / TILE_DPI) * 72, step = side * 0.92
+  const out: { page: number; sheet: string; box: { x: number; y: number; w: number; h: number }; dpi: number; image: string }[] = []
+  for (let y = 0; y < sheet.height; y += step)
+    for (let x = 0; x < sheet.width; x += step) {
+      const box = { x, y, w: Math.min(side, sheet.width - x), h: Math.min(side, sheet.height - y) }
+      const c = document.createElement('canvas')
+      c.width = Math.round(box.w * k); c.height = Math.round(box.h * k)
+      c.getContext('2d')!.drawImage(full, box.x * k, box.y * k, c.width, c.height, 0, 0, c.width, c.height)
+      out.push({ page: sheet.page, sheet: sheet.sheetNumber ?? `P${sheet.page}`, box, dpi: TILE_DPI, image: c.toDataURL('image/jpeg', 0.85).split(',')[1] })
+    }
+  return out
+}
+
+async function serverReview(sheet: SheetResult, source: Source, existing: Finding[], jurisdiction: string, signal?: AbortSignal): Promise<Finding[]> {
+  // NEEDS REVIEW items become questions for the AI; its answers come back labeled as its answers
+  const questions = existing.filter((f) => f.verdict === 'NEEDS_REVIEW').slice(0, 8).map((f) => ({ id: f.id, page: sheet.page, question: `${f.title}. ${f.measured ?? ''} Is this a problem a plan reviewer would flag? Quote what you see.`, box: f.regions[0] }))
+  const input = {
+    jurisdiction, code: jurisdiction.endsWith(', FL') ? 'Florida Building Code, Residential' : 'California Residential Code',
+    sheets: [{ page: sheet.page, sheet: sheet.sheetNumber ?? `P${sheet.page}`, kind: sheet.kind, rooms: sheet.rooms.map((r) => r.name), text: sheet.items.map((i) => ({ str: i.str, box: { x: i.x, y: i.y, w: i.w, h: i.h } })), findings: existing.map((f) => `${f.code}: ${f.title}`), notChecked: (sheet.notChecked ?? []).map((n) => `${n.title}: ${n.reason}`) }],
+    questions,
+  }
+  const r = await fetch(`${API}/api/ai/vision`, { method: 'POST', credentials: 'include', signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ tiles: await tiles(sheet, source), input }) })
+  if (!r.ok) throw Object.assign(new Error('AI review is off on this server.'), { code: r.status === 503 ? 'not_granted' : 'unavailable' })
+  const out = (await r.json()) as { kept: { title: string; code?: string; severity?: Severity; box: { x: number; y: number; w: number; h: number }; evidence: string; why?: string; fix?: string; confidence?: number; verdict: 'FAIL' | 'NEEDS_REVIEW'; verifiedBy: string }[]; answers: { id: string; answer: string; evidence: string; label: string; box: { x: number; y: number; w: number; h: number } | null }[] }
+  const found: Finding[] = out.kept.map((k, i) => ({
+    id: `p${sheet.page}-ai-${i}-${k.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40)}`, topic: 'vision', page: sheet.page, severity: k.severity ?? 'minor',
+    title: k.title, code: str(k.code, 40) || 'Plan check', codeTitle: 'Claude’s read of the drawing', measured: `Seen: “${k.evidence}” (verified by ${k.verifiedBy === 'text' ? 'the sheet’s text' : 'a second look'})`,
+    why: str(k.why, 500) || 'Flagged on a visual read of the sheet.', fix: str(k.fix, 300) || 'Review this area of the sheet.', regions: [k.box], ai: true, verdict: k.verdict, confidence: k.confidence, evidence: [k.evidence],
+  }))
+  const answered: Finding[] = out.answers.map((a, i) => {
+    const q = existing.find((f) => f.id === a.id)
+    return { id: `p${sheet.page}-ai-answer-${i}`, topic: 'vision', page: sheet.page, severity: 'minor', verdict: 'NEEDS_REVIEW', title: `${a.label}: ${q?.title ?? 'review item'}`, code: q ? ruleOf(q.id).rule : 'Plan check', codeTitle: a.label, measured: `${a.answer} (seen: “${a.evidence}”)`, why: 'An AI answer to an item the rules couldn’t settle. It never counts as a pass; confirm it.', fix: q?.fix ?? 'Confirm on the sheet.', regions: a.box ? [a.box] : q?.regions ?? [], ai: true, evidence: [a.evidence] }
+  })
+  return [...found, ...answered]
 }

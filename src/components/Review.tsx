@@ -7,6 +7,7 @@ import SheetViewer from './SheetViewer'
 import { buildReport, saveFile } from '../lib/report'
 import { applyJurisdiction, PROJECT_KINDS, SAN_JOSE, type Jurisdiction } from '../lib/city'
 import { briefTag, openBrief } from '../lib/brief'
+import { logAiDecision } from '../lib/backend'
 import { compare, SAMPLE_COMMENTS } from '../lib/compare'
 import { ArrowLeft, AuthorityField, PrintIcon, SealIcon } from './ui'
 import { findingKey, moveReview, patchReview, platform, type SavedDoc, type SavedRef, type Settings } from '../lib/store'
@@ -250,6 +251,7 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
     const to: Status = was === s ? 'open' : s
     setStatuses((prev) => ({ ...prev, [f.id]: to }))
     const undo = () => setStatuses((prev) => ({ ...prev, [f.id]: was }))
+    if (f.ai && to !== 'open') void logAiDecision(f.id, to === 'fixed' ? 'accepted' : 'dismissed')
     if (to === 'fixed') {
       flash(`Sealed: ${f.title}`, undo)
       const next = sheet.findings.find((x) => x.id !== f.id && x.regions.length && (statuses[x.id] ?? 'open') === 'open')
