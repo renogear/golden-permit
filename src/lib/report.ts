@@ -12,7 +12,7 @@ const LABEL: Record<Severity, string> = { critical: 'Critical', major: 'Major', 
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
 
-async function sheetImage(review: Review, source: Source, page: number, statuses: Record<string, Status>) {
+export async function sheetImage(review: Review, source: Source, page: number, statuses: Record<string, Status>) {
   const sheet = review.sheets.find((s) => s.page === page)!
   const scale = 1.4
   const c = document.createElement('canvas')
