@@ -18,6 +18,7 @@ export type Room = {
 export type Topic =
   | 'area' | 'width' | 'ceiling' | 'smoke' | 'co' | 'egress' | 'titleblock' | 'schedule' | 'scale'
   | 'waterheater' | 'attic' | 'sheets' | 'existing' | 'hall' | 'door' | 'vent' | 'garage' | 'stairs' | 'vision' | 'other'
+  | 'setback' | 'vents' | 'codeyear' | 'ventrate'
 
 export type CityRef = { name: string; section: string; url: string }
 
@@ -71,7 +72,7 @@ export type Review = {
   project?: ProjectInfo
 }
 
-export type ProjectKind = 'new' | 'addition' | 'remodel' | 'adu'
+export type ProjectKind = 'new' | 'addition' | 'remodel' | 'adu' | 'new-adu'
 
 export type Status = 'open' | 'fixed' | 'dismissed'
 

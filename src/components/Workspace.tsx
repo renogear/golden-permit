@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { deleteReview, findingKey, loadSettings, platform, saveSettings, subscribeReviews, type ListState, type SavedItem, type Settings } from '../lib/store'
-import { JURISDICTIONS, PROJECT_KINDS } from '../lib/city'
+import { PROJECT_KINDS } from '../lib/city'
+import { hasBrief, openBrief } from '../lib/brief'
 import type { ProjectKind, Severity, Status } from '../lib/types'
 import { ago } from './Collab'
-import { CheckUserIcon, GearIcon, GridIcon, ListIcon, MenuIcon, PlayIcon, SearchIcon, UploadIcon, UsersIcon, Wordmark } from './ui'
+import { CheckUserIcon, GearIcon, GridIcon, ListIcon, MenuIcon, PlayIcon, SearchIcon, UploadIcon, UsersIcon, Wordmark, AuthorityField } from './ui'
 
 export type Route = 'dashboard' | 'reviews' | 'assigned' | 'team' | 'settings'
 
@@ -138,6 +139,10 @@ export function Shell({
   onLanding: () => void
   children: ReactNode
 }) {
+  useEffect(() => {
+    window.__gpDemo = onDemo
+    window.__gpUpload = onUpload
+  })
   const [menu, setMenu] = useState(false)
   const mine = assignedTo(ws.items, ws.me?.id ?? null).filter((a) => a.status === 'open').length
   const initials = (ws.me?.name || 'You')
@@ -149,11 +154,14 @@ export function Shell({
   return (
     <div className={`shell${menu ? ' menu-open' : ''}`}>
       <aside className="side" aria-label="Main">
-        <button className="side-brand" onClick={onLanding} aria-label="The Golden Permit">
+        <button className="side-brand" onClick={onLanding} aria-label="Golden Permit">
           <Wordmark />
         </button>
         <button className="btn btn-primary side-new" onClick={onUpload}>
           <UploadIcon /> New review
+        </button>
+        <button className="side-brief" onClick={openBrief}>
+          Project brief
         </button>
         <nav>
           {NAV.map(([r, label, Icon]) => (
@@ -254,6 +262,7 @@ function Setup({ ws, onUpload, onDemo, go, demoSeen }: { ws: WS; onUpload: () =>
     }
   })
   const steps: [string, string, boolean, () => void][] = [
+    ['Make a project brief', 'Codes, rules and zoning for your next project', hasBrief(), openBrief],
     ['See it catch an error', 'Open the demo plan: 2 minutes', demoSeen, onDemo],
     ['Check your first plan set', 'Upload the PDF you’d submit', ws.items.length > 0, onUpload],
     ['Add your firm to reports', 'Name and license, printed on every export', !!ws.settings.firm, () => go('settings')],
@@ -342,6 +351,9 @@ export function Dashboard({ ws, onOpen, onUpload, onDemo, go, demoSeen }: { ws: 
           </p>
         </div>
         <div className="page-actions">
+          <button className="btn btn-ghost" onClick={openBrief}>
+            Project brief
+          </button>
           <button className="btn btn-ghost" onClick={onDemo}>
             <PlayIcon /> Demo plan
           </button>
@@ -801,13 +813,7 @@ export function SettingsPage({ ws }: { ws: WS }) {
         <h2 style={{ marginTop: 18 }}>Defaults for new reviews</h2>
         <label>
           <span>Permitting authority</span>
-          <select value={v.defaultJurisdiction ?? 'California'} onChange={(e) => (setV({ ...v, defaultJurisdiction: e.target.value }), setSaved(false))}>
-            {JURISDICTIONS.map((j) => (
-              <option key={j} value={j}>
-                {j === 'California' ? 'California (state code)' : j}
-              </option>
-            ))}
-          </select>
+          <AuthorityField value={v.defaultJurisdiction ?? 'California'} onPick={(j) => (setV({ ...v, defaultJurisdiction: j }), setSaved(false))} />
         </label>
         <label>
           <span>Project type</span>

@@ -3,9 +3,11 @@ import type { Finding, Note, ProjectInfo, ProjectKind, Review, Severity, Status 
 import type { Source } from '../lib/pdf'
 import SheetViewer from './SheetViewer'
 import { buildReport, saveFile } from '../lib/report'
-import { applyJurisdiction, JURISDICTIONS, PROJECT_KINDS, type Jurisdiction } from '../lib/city'
+import { applyJurisdiction, PROJECT_KINDS, SAN_JOSE, type Jurisdiction } from '../lib/city'
+import { briefTag, openBrief } from '../lib/brief'
+import { codeEditionText } from '../lib/checks-extra'
 import { compare, SAMPLE_COMMENTS } from '../lib/compare'
-import { ArrowLeft, PrintIcon, SealIcon } from './ui'
+import { ArrowLeft, AuthorityField, PrintIcon, SealIcon } from './ui'
 import { findingKey, moveReview, patchReview, platform, type SavedDoc, type SavedRef, type Settings } from '../lib/store'
 import { claudeReview, visionAvailable } from '../lib/vision'
 import type { DocSnap } from '../lib/platform'
@@ -45,7 +47,22 @@ type Props = {
   firm?: Settings
 }
 
-const asJuris = (j: string): Jurisdiction => ((JURISDICTIONS as readonly string[]).includes(j) ? (j as Jurisdiction) : 'California')
+const asJuris = (j: unknown): Jurisdiction => (typeof j === 'string' && j.trim() ? j : 'California')
+/* Brings the card into view inside whichever panel scrolls */
+function scrollCardIntoView(id: string) {
+  const c = document.getElementById(`f-${id}`)
+  if (!c) return
+  let p = c.parentElement
+  while (p && !(/(auto|scroll)/.test(getComputedStyle(p).overflowY) && p.scrollHeight > p.clientHeight)) p = p.parentElement
+  if (!p) return
+  const r = c.getBoundingClientRect(), q = p.getBoundingClientRect()
+  if (r.top < q.top + 44 || r.bottom > q.bottom) p.scrollBy({ top: r.top - q.top - 48, behavior: 'smooth' })
+}
+/* Switching tabs starts the new list at the top */
+function resetPanelScroll(e: { currentTarget: HTMLElement }) {
+  for (let n = e.currentTarget.parentElement; n; n = n.parentElement) if (n.scrollHeight > n.clientHeight + 2 && getComputedStyle(n).overflowY != 'visible') n.scrollTop = 0
+  document.querySelectorAll('.panel-body').forEach((b) => (b.scrollTop = 0))
+}
 
 export default function ReviewView({ review, source, saved, prior, initialFlash, initialStatuses, onHome, onRevision, onSavedChange, firm }: Props) {
   const [statuses, setStatuses] = useState<Record<string, Status>>(() => saved?.doc.statuses ?? initialStatuses ?? load(`gp:status:${review.id}`, {}))
@@ -203,8 +220,16 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
     setExporting(true)
     try {
       const html = await buildReport(view, source, statuses, derived.setFindings, { notes, prior, round: roundNo, firm, setPassed: derived.setPassed })
-      const safe = name.replace(/[^A-Za-z0-9 _-]+/g, '').trim().replace(/\s+/g, '-') || 'plan'
-      const res = await saveFile(`Golden-Permit-report-${safe}.html`, html)
+      const base = `Golden-Permit-report-${name.replace(/[^A-Za-z0-9 _-]+/g, '').trim().replace(/\s+/g, '-') || 'plan'}`
+      // A PDF when it renders; the HTML report otherwise
+      let pdf: Blob | null = null
+      try {
+        const { reportPdf } = await import('../lib/pdfExport')
+        pdf = await reportPdf(html, { title: `Golden Permit pre-check report: ${name || 'plan set'}` })
+      } catch (e) {
+        console.warn('PDF export failed', e)
+      }
+      const res = await saveFile(pdf ? `${base}.pdf` : `${base}.html`, pdf || html)
       if (res === 'saved') flash('Report saved')
       else if (res === 'unavailable') flash('Saving files isn’t available here')
     } finally {
@@ -220,7 +245,7 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
     if (to === 'fixed') {
       flash(`Sealed: ${f.title}`, undo)
       const next = sheet.findings.find((x) => x.id !== f.id && x.regions.length && (statuses[x.id] ?? 'open') === 'open')
-      window.setTimeout(() => setActiveId(next ? next.id : null), 700)
+      window.setTimeout(() => setActiveId(next ? next.id : null), 1000)
     } else if (to === 'dismissed') flash('Marked not an issue', undo)
     else flash('Reopened', undo)
   }
@@ -275,7 +300,7 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
       ? 'No likely corrections found'
       : open.length === 0
         ? 'Every item is cleared'
-        : `${open.length} item${open.length > 1 ? 's' : ''} a plan reviewer would likely send back`
+        : `${open.length} item${open.length > 1 ? 's' : ''} to fix before you submit`
 
   const groups: Severity[] = ['critical', 'major', 'minor']
   const diff = useMemo(() => {
@@ -298,7 +323,11 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
       n={numbers.get(f.id) ?? 0}
       status={statuses[f.id] ?? 'open'}
       active={activeId === f.id}
-      onToggle={() => setActiveId(activeId === f.id ? null : f.id)}
+      onToggle={() => {
+        const was = activeId === f.id
+        setActiveId(was ? null : f.id)
+        if (!was) window.setTimeout(() => scrollCardIntoView(f.id), 60)
+      }}
       onStatus={(s) => setStatus(f, s)}
       round={roundTag(f)}
       notes={notes[findingKey(f)] ?? []}
@@ -325,8 +354,7 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
           </h1>
           <div className="meta">
             {project.address ? <span>{project.address} ·</span> : null}
-            <span>{juris}</span>
-            {sheet.sheetTitle ? <span>· {sheet.sheetTitle}</span> : null}
+            <span>{((j) => (sheet.sheetTitle ? `${j} · ${sheet.sheetTitle}` : j))(juris === 'California' ? 'No permit office chosen' : juris)}</span>
             {review.demo ? <span className="chip">Demo plan</span> : null}
           </div>
         </div>
@@ -472,23 +500,21 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
             )}
             {!editScope ? (
               <p className="scope-line">
-                {juris === 'California' ? 'California code' : juris} · {PROJECT_KINDS.find((k) => k.id === kind)?.label}
+                {window.__gpAuthLabel?.(juris) ?? (juris === 'California' ? 'California code' : juris)} · {PROJECT_KINDS.find((k) => k.id === kind)?.label}
+                {briefTag()}
                 {!unreadable ? ` · ${checksRun} checks on ${readSheets} sheet${readSheets === 1 ? '' : 's'}` : ''}
                 <button className="linkish" onClick={() => setEditScope(true)}>
                   Change
+                </button>
+                <button className="linkish" style={{ marginLeft: 14 }} onClick={openBrief}>
+                  {briefTag() ? 'Edit project brief' : 'Add a project brief'}
                 </button>
               </p>
             ) : null}
             <div className="scope" hidden={!editScope}>
               <label>
                 <span className="sr-only">Permitting authority</span>
-                <select value={juris} onChange={(e) => setJuris(e.target.value as Jurisdiction)}>
-                  {JURISDICTIONS.map((j) => (
-                    <option key={j} value={j}>
-                      {j === 'California' ? 'California (state code)' : j}
-                    </option>
-                  ))}
-                </select>
+                <AuthorityField value={juris} onPick={setJuris} />
               </label>
               <label>
                 <span className="sr-only">Project type</span>
@@ -500,6 +526,9 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
                   ))}
                 </select>
               </label>
+              <button className="linkish" style={{ alignSelf: 'center' }} onClick={() => setEditScope(false)}>
+                Done
+              </button>
             </div>
             {unreadable || ready ? null : (
               <>
@@ -527,13 +556,13 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
               </>
             )}
             <div className="tabs" role="tablist">
-              <button role="tab" aria-selected={tab === 'findings'} onClick={() => setTab('findings')}>
+              <button role="tab" aria-selected={tab === 'findings'} onClick={(e) => (setTab('findings'), resetPanelScroll(e))}>
                 To fix <span className="tab-n">{open.length}</span>
               </button>
-              <button role="tab" aria-selected={tab === 'passed'} onClick={() => setTab('passed')}>
+              <button role="tab" aria-selected={tab === 'passed'} onClick={(e) => (setTab('passed'), resetPanelScroll(e))}>
                 Passed <span className="tab-n">{passedAll.length}</span>
               </button>
-              <button role="tab" aria-selected={tab === 'city'} onClick={() => setTab('city')}>
+              <button role="tab" aria-selected={tab === 'city'} onClick={(e) => (setTab('city'), resetPanelScroll(e))}>
                 City comments
                 {matches.length ? (
                   <span className="tab-badge">
@@ -645,14 +674,14 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
                 ) : null}
 
                 <p className="footnote">
-                  Checked against the 2025 California Residential Code
-                  {juris === 'City of San José, CA' ? ' and the City of San José’s plan-set instructions' : ''}. A pre-check to help you submit clean plans; the
+                  {codeEditionText(view.sheets)}
+                  {juris === SAN_JOSE ? ' and the City of San José’s plan-set instructions' : ''}. A pre-check to help you submit clean plans; the
                   building department makes the final determination.
                 </p>
               </>
             ) : tab === 'passed' ? (
               <div className="passed-tab">
-                <p className="city-intro">What The Golden Permit checked and found in order, across all {readSheets} readable sheet{readSheets === 1 ? '' : 's'}.</p>
+                <p className="city-intro">What Golden Permit checked and found in order, across all {readSheets} readable sheet{readSheets === 1 ? '' : 's'}.</p>
                 {passedAll.length ? (
                   <ul className="passed-list">
                     {passedAll.map((p) => (
@@ -678,7 +707,7 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
             ) : (
               <div className="city">
                 <p className="city-intro">
-                  Paste the comments from a city correction letter for this plan. Each comment is matched to what The Golden Permit found, so you can see what it
+                  Paste the comments from a city correction letter for this plan. Each comment is matched to what Golden Permit found, so you can see what it
                   would have caught before submittal.
                 </p>
                 <textarea
@@ -739,7 +768,7 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
                               </div>
                             ) : (
                               <div className="by">
-                                Not caught. {m.topics.length ? 'This topic isn’t checked on these sheets yet.' : 'Outside what The Golden Permit checks today.'}
+                                Not caught. {m.topics.length ? 'This topic isn’t checked on these sheets yet.' : 'Outside what Golden Permit checks today.'}
                               </div>
                             )}
                           </div>
