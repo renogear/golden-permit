@@ -1,0 +1,10 @@
+META: No permit office chosen · Floor Plan
+VERDICT: 2 items to fix before you submit
+SCOPE: No permit office chosen · California code · New single-family home · 6 checks on 1 sheet Change Add a project brief
+FOOT: Checked against the 2025 California codes, going by the latest date on the plans. A pre-check to help you submit clean plans; the building department makes the final determination.
+TABS: To fix 2 | Passed 4 | City comments
+SHEET[0]: A2.1
+FIX[0]: • | No window schedule on this sheet | Plan submittal | Drawing completeness | Whole sheet | Window sizes and types are needed to check egress, light and ventilation. | HOW TO FIX | Add a window schedule or reference the sheet where it appears. | Add | Mark fixed | Not an issue
+FIX[0]: 1 | Preparer’s name, signature and date are missing | Plan submittal | Title block | On the plan | Not found in the title block | Required | Name, contact, signature and date of the person who prepared the plans | The most common reason a submittal is sent back before review even starts. | HOW TO FIX | Add the preparer’s name, license number if any, signature and date to the title block. | Add | Mark fixed | Not an issue
+PASSED: What Golden Permit checked and found in order, across all 1 readable sheet. | Living Room floor area | 224 sq ft, 70 sq ft required · A2.1 | CRC R304.1 | Ceiling heights | Noted for all 2 rooms, all 7'-0" or more · A2.1 | CRC R305.1 | Drawing scale stated | SCALE: 1/4" = 1'-0" · A2.1 | Submittal | Code editions | All references cite 2025 · A2.1 | Plan submittal
+ERRORS: none

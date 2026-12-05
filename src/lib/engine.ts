@@ -1,4 +1,5 @@
 import type { Finding, Passed, Rect, Room, SchedRow, SheetResult, TextItem } from './types'
+import { cornerSheetNo, extraChecks, isNoteLabel, refsOtherSheets, sizeTags } from './checks-extra'
 
 /*
   Plan reading + code checks.
@@ -163,7 +164,7 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
   const rooms: Room[] = []
   for (const it of items) {
     const kind = roomKind(it.str)
-    if (!kind || it.h < 6) continue
+    if (!kind || it.h < 6 || isNoteLabel(it, items)) continue
     const cx = it.x + it.w / 2
     const near = items
       .filter((o) => o !== it && o.y > it.y - 2 && o.y < it.y + it.h * 3.6 && Math.abs(o.x + o.w / 2 - cx) < Math.max(40, it.w))
@@ -278,7 +279,8 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
     })
   }
   if (missingClg.length) {
-    add({
+    // Every room lacks a height on a sheet that points to other sheets (an electrical or reflected plan): heights live there
+    if (!(missingClg.length === needsCeiling.length && refsOtherSheets(items, cornerSheetNo(items, W, H)))) add({
       id: `p${page}-r305-missing`,
       topic: 'ceiling',
       severity: 'major',
@@ -576,13 +578,15 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
 
   // Schedules
   if (rooms.length) {
-    if (/WINDOW SCHEDULE/.test(text)) pass({ id: `p${page}-win`, title: 'Window schedule', code: 'Submittal', detail: 'Present on the sheet' })
+    const tags = sizeTags(items)
+    if (tags.length >= 3 && !/WINDOW SCHEDULE/.test(text)) pass({ id: `p${page}-win`, title: 'Window and door sizes', code: 'Submittal', detail: `Given in the tags on the plan (${tags.length} tags, e.g. ${tags.find((t) => /[A-Z]/.test(t.str))?.str.trim() ?? tags[0].str.trim()})` })
+    else if (/WINDOW SCHEDULE/.test(text)) pass({ id: `p${page}-win`, title: 'Window schedule', code: 'Submittal', detail: 'Present on the sheet' })
     else add({ id: `p${page}-win`, topic: 'schedule', severity: 'minor', title: 'No window schedule on this sheet', code: 'Plan submittal', codeTitle: 'Drawing completeness', why: 'Window sizes and types are needed to check egress, light and ventilation.', fix: 'Add a window schedule or reference the sheet where it appears.', regions: [] })
     if (/DOOR SCHEDULE/.test(text)) pass({ id: `p${page}-door`, title: 'Door schedule', code: 'Submittal', detail: 'Present on the sheet' })
   }
 
   // Scale
-  if (scaleFtPerPt) pass({ id: `p${page}-scale`, title: 'Drawing scale stated', code: 'Submittal', detail: scaleItem!.str.trim() })
+  if (scaleFtPerPt || /SCALE\s*:?\s*(AS NOTED|AS SHOWN|N\.?T\.?S\.?|NOT TO SCALE)|\d+\s*["”″]\s*=\s*\d+\s*['’′]/.test(text)) pass({ id: `p${page}-scale`, title: 'Drawing scale stated', code: 'Submittal', detail: scaleItem ? scaleItem.str.trim() : 'Scale noted on the sheet' })
   else if (rooms.length) add({ id: `p${page}-scale`, topic: 'scale', severity: 'minor', title: 'Drawing scale is not stated', code: 'Plan submittal', codeTitle: 'Drawing completeness', why: 'Plans must be drawn to a stated scale so reviewers can measure them.', fix: 'Add the scale under the drawing title, for example 1/4" = 1\'-0".', regions: [] })
 
   // Title block: preparer
@@ -608,13 +612,15 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
     if (!lbl) return undefined
     const cand = items.filter((i) => i.y > lbl.y && i.y < lbl.y + 60 && Math.abs(i.x - lbl.x) < 30 && /^[A-Z]{1,2}-?\d/.test(i.str.trim()))
     return cand[0]?.str.trim()
-  })()
+  })() ?? cornerSheetNo(items, W, H)
   const sheetTitle = (() => {
     const lbl = items.find((i) => /^SHEET TITLE$/i.test(i.str.trim()))
     if (!lbl) return undefined
     const cand = items.filter((i) => i.y > lbl.y && i.y < lbl.y + 40 && Math.abs(i.x - lbl.x) < 30)
     return cand[0] ? titleCase(cand[0].str.trim()) : undefined
   })()
+
+  extraChecks(page, items, text, add, pass)
 
   const order = { critical: 0, major: 1, minor: 2 }
   findings.sort((a, b) => order[a.severity] - order[b.severity])
