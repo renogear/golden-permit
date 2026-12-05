@@ -1,4 +1,5 @@
 import type { Rect, TextItem } from './types'
+import { ocrLines, ocrScale, type OcrBlock } from './ocrcore'
 
 /*
   Reads text from photos, scans and screenshots in the browser (Tesseract, LSTM engine).
@@ -47,7 +48,7 @@ export async function ocrImage(url: string, onProgress?: (p: number) => void): P
   const W = img.naturalWidth
   const H = img.naturalHeight
   // Small images: upscale before reading, then map coordinates back
-  const k = W < 1800 ? Math.min(3, 2400 / W) : 1
+  const k = ocrScale(W)
   const c = document.createElement('canvas')
   c.width = Math.round(W * k)
   c.height = Math.round(H * k)
@@ -71,15 +72,7 @@ export async function ocrImage(url: string, onProgress?: (p: number) => void): P
   try {
     await worker.setParameters({ tessedit_pageseg_mode: '11' as never, preserve_interword_spaces: '1' })
     const res = await worker.recognize(c, {}, { blocks: true })
-    const items: TextItem[] = []
-    type Line = { text: string; confidence: number; bbox: { x0: number; y0: number; x1: number; y1: number } }
-    for (const b of res.data.blocks ?? [])
-      for (const p of b.paragraphs)
-        for (const l of p.lines as Line[]) {
-          const t = l.text.trim()
-          if (!t || l.confidence < 35) continue
-          items.push({ str: t, x: l.bbox.x0 / k, y: l.bbox.y0 / k, w: (l.bbox.x1 - l.bbox.x0) / k, h: (l.bbox.y1 - l.bbox.y0) / k })
-        }
+    const items = ocrLines((res.data.blocks ?? []) as unknown as OcrBlock[], k)
     const meaningful = items.filter((i) => /[A-Za-z]{3,}/.test(i.str)).length
     // grayscale copy at original size for wall finding
     const g = document.createElement('canvas')

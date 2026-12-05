@@ -1,0 +1,3242 @@
+[
+ {
+  "name": "lex-bedroom-under",
+  "file": "lex-bedroom-under.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "BEDROOM 2",
+  "placement": "under",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "BEDROOM 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "BEDROOM 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "lex-bedroom-beside",
+  "file": "lex-bedroom-beside.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "BEDROOM 2",
+  "placement": "beside",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "BEDROOM 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "BEDROOM 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "lex-bedroom-dimstrings",
+  "file": "lex-bedroom-dimstrings.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "BEDROOM 2",
+  "placement": "dimstrings",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "BEDROOM 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "BEDROOM 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "lex-bedroom-none",
+  "file": "lex-bedroom-none.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "BEDROOM 2",
+  "placement": "none",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "BEDROOM 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "BEDROOM 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "lex-br-under",
+  "file": "lex-br-under.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "BR 2",
+  "placement": "under",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "BR 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "BR 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "lex-br-beside",
+  "file": "lex-br-beside.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "BR 2",
+  "placement": "beside",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "BR 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "BR 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "lex-br-dimstrings",
+  "file": "lex-br-dimstrings.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "BR 2",
+  "placement": "dimstrings",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "BR 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "BR 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "lex-br-none",
+  "file": "lex-br-none.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "BR 2",
+  "placement": "none",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "BR 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "BR 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "lex-bdrm-under",
+  "file": "lex-bdrm-under.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "BDRM 2",
+  "placement": "under",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "BDRM 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "BDRM 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "lex-bdrm-beside",
+  "file": "lex-bdrm-beside.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "BDRM 2",
+  "placement": "beside",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "BDRM 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "BDRM 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "lex-bdrm-dimstrings",
+  "file": "lex-bdrm-dimstrings.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "BDRM 2",
+  "placement": "dimstrings",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "BDRM 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "BDRM 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "lex-bdrm-none",
+  "file": "lex-bdrm-none.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "BDRM 2",
+  "placement": "none",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "BDRM 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "BDRM 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "lex-bed-under",
+  "file": "lex-bed-under.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "BED 2",
+  "placement": "under",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "BED 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "BED 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "lex-bed-beside",
+  "file": "lex-bed-beside.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "BED 2",
+  "placement": "beside",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "BED 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "BED 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "lex-bed-dimstrings",
+  "file": "lex-bed-dimstrings.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "BED 2",
+  "placement": "dimstrings",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "BED 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "BED 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "lex-bed-none",
+  "file": "lex-bed-none.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "BED 2",
+  "placement": "none",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "BED 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "BED 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "lex-owners-under",
+  "file": "lex-owners-under.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "OWNER'S SUITE",
+  "placement": "under",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "OWNER'S SUITE",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "OWNER'S SUITE",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "lex-owners-beside",
+  "file": "lex-owners-beside.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "OWNER'S SUITE",
+  "placement": "beside",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "OWNER'S SUITE",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "OWNER'S SUITE",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "lex-owners-dimstrings",
+  "file": "lex-owners-dimstrings.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "OWNER'S SUITE",
+  "placement": "dimstrings",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "OWNER'S SUITE",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "OWNER'S SUITE",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "lex-owners-none",
+  "file": "lex-owners-none.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "OWNER'S SUITE",
+  "placement": "none",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "OWNER'S SUITE",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "OWNER'S SUITE",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "lex-primary-under",
+  "file": "lex-primary-under.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "PRIMARY SUITE",
+  "placement": "under",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "PRIMARY SUITE",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "PRIMARY SUITE",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "lex-primary-beside",
+  "file": "lex-primary-beside.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "PRIMARY SUITE",
+  "placement": "beside",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "PRIMARY SUITE",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "PRIMARY SUITE",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "lex-primary-dimstrings",
+  "file": "lex-primary-dimstrings.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "PRIMARY SUITE",
+  "placement": "dimstrings",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "PRIMARY SUITE",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "PRIMARY SUITE",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "lex-primary-none",
+  "file": "lex-primary-none.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "PRIMARY SUITE",
+  "placement": "none",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "PRIMARY SUITE",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "PRIMARY SUITE",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "lex-guest-under",
+  "file": "lex-guest-under.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "GUEST ROOM",
+  "placement": "under",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "GUEST ROOM",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "GUEST ROOM",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "lex-guest-beside",
+  "file": "lex-guest-beside.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "GUEST ROOM",
+  "placement": "beside",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "GUEST ROOM",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "GUEST ROOM",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "lex-guest-dimstrings",
+  "file": "lex-guest-dimstrings.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "GUEST ROOM",
+  "placement": "dimstrings",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "GUEST ROOM",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "GUEST ROOM",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "lex-guest-none",
+  "file": "lex-guest-none.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "GUEST ROOM",
+  "placement": "none",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "GUEST ROOM",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "GUEST ROOM",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "lex-nursery-under",
+  "file": "lex-nursery-under.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "NURSERY",
+  "placement": "under",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "NURSERY",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "NURSERY",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "lex-nursery-beside",
+  "file": "lex-nursery-beside.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "NURSERY",
+  "placement": "beside",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "NURSERY",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "NURSERY",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "lex-nursery-dimstrings",
+  "file": "lex-nursery-dimstrings.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "NURSERY",
+  "placement": "dimstrings",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "NURSERY",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "NURSERY",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "lex-nursery-none",
+  "file": "lex-nursery-none.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "NURSERY",
+  "placement": "none",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "NURSERY",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "NURSERY",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "lex-jadu-under",
+  "file": "lex-jadu-under.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "JADU",
+  "placement": "under",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "JADU",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "JADU",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "lex-jadu-beside",
+  "file": "lex-jadu-beside.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "JADU",
+  "placement": "beside",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "JADU",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "JADU",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "lex-jadu-dimstrings",
+  "file": "lex-jadu-dimstrings.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "JADU",
+  "placement": "dimstrings",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "JADU",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "JADU",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "lex-jadu-none",
+  "file": "lex-jadu-none.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "JADU",
+  "placement": "none",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "JADU",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "JADU",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "lex-adubed-under",
+  "file": "lex-adubed-under.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "ADU BEDROOM",
+  "placement": "under",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "ADU BEDROOM",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "ADU BEDROOM",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "lex-adubed-beside",
+  "file": "lex-adubed-beside.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "ADU BEDROOM",
+  "placement": "beside",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "ADU BEDROOM",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "ADU BEDROOM",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "lex-adubed-dimstrings",
+  "file": "lex-adubed-dimstrings.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "ADU BEDROOM",
+  "placement": "dimstrings",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "ADU BEDROOM",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "ADU BEDROOM",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "lex-adubed-none",
+  "file": "lex-adubed-none.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "ADU BEDROOM",
+  "placement": "none",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "ADU BEDROOM",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "ADU BEDROOM",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "notes-xref",
+  "file": "notes-xref.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "BEDROOM 2",
+  "placement": "under",
+  "notes": "xref",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "BEDROOM 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "BEDROOM 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "cross-reference to A2.2, which is not in the upload"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "notes-none",
+  "file": "notes-none.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "BEDROOM 2",
+  "placement": "under",
+  "notes": "none",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "BEDROOM 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "BEDROOM 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no alarms shown"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "notes-symbols",
+  "file": "notes-symbols.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "BEDROOM 2",
+  "placement": "under",
+  "notes": "symbols",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "BEDROOM 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "BEDROOM 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "smoke-alarms",
+    "never": [
+     "FAIL"
+    ],
+    "why": "SD symbols are drawn in the bedroom and hall"
+   },
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "rot90-bedroom-under",
+  "file": "rot90-bedroom-under.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "BEDROOM 2",
+  "placement": "under",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "BEDROOM 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "BEDROOM 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "rot90-br-under",
+  "file": "rot90-br-under.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "BR 2",
+  "placement": "under",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "BR 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "BR 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "png150-bedroom-under",
+  "file": "png150-bedroom-under.png",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "BEDROOM 2",
+  "placement": "under",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "BEDROOM 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "BEDROOM 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ],
+  "raster_dpi": 150
+ },
+ {
+  "name": "png300-bedroom-under",
+  "file": "png300-bedroom-under.png",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "BEDROOM 2",
+  "placement": "under",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "BEDROOM 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "BEDROOM 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ],
+  "raster_dpi": 300
+ },
+ {
+  "name": "png150-owners-under",
+  "file": "png150-owners-under.png",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "OWNER'S SUITE",
+  "placement": "under",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "OWNER'S SUITE",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "OWNER'S SUITE",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ],
+  "raster_dpi": 150
+ },
+ {
+  "name": "png300-owners-under",
+  "file": "png300-owners-under.png",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "OWNER'S SUITE",
+  "placement": "under",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "OWNER'S SUITE",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "OWNER'S SUITE",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ],
+  "raster_dpi": 300
+ },
+ {
+  "name": "florida-guard",
+  "file": "florida-guard.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "BEDROOM 2",
+  "placement": "under",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "BEDROOM 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "BEDROOM 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ],
+  "expect_guard": true
+ }
+]

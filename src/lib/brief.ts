@@ -23,10 +23,12 @@ declare global {
   }
 }
 
-export const briefEdition = () => window.__gpBriefEd?.() ?? null
-export const briefSetbacks = () => window.__gpBriefSetbacks?.() ?? null
-export const briefApp = () => window.__gpBriefApp?.() ?? null
-export const briefTag = () => window.__gpBriefTag?.() ?? ''
-export const briefFacts = () => window.__gpBriefFacts?.() ?? []
-export const hasBrief = () => !!window.__gpBriefGet?.()
-export const openBrief = () => window.__gpOpenBrief?.()
+/* No window in the Node evaluation harness: every hook reads as absent there */
+const w = (): Partial<Window> => (typeof window === 'undefined' ? {} : window)
+export const briefEdition = () => w().__gpBriefEd?.() ?? null
+export const briefSetbacks = () => w().__gpBriefSetbacks?.() ?? null
+export const briefApp = () => w().__gpBriefApp?.() ?? null
+export const briefTag = () => w().__gpBriefTag?.() ?? ''
+export const briefFacts = () => w().__gpBriefFacts?.() ?? []
+export const hasBrief = () => !!w().__gpBriefGet?.()
+export const openBrief = () => w().__gpOpenBrief?.()
