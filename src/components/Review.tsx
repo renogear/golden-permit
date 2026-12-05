@@ -9,7 +9,7 @@ import { applyJurisdiction, PROJECT_KINDS, SAN_JOSE, type Jurisdiction } from '.
 import { briefTag, openBrief } from '../lib/brief'
 import { logAiDecision } from '../lib/backend'
 import { compare, SAMPLE_COMMENTS } from '../lib/compare'
-import { ArrowLeft, AuthorityField, PrintIcon, SealIcon } from './ui'
+import { ArrowLeft, AuthorityField, PrintIcon, SealIcon, PlanIcon } from './ui'
 import { findingKey, moveReview, patchReview, platform, type SavedDoc, type SavedRef, type Settings } from '../lib/store'
 import { claudeReview, visionAvailable } from '../lib/vision'
 import type { DocSnap } from '../lib/platform'
@@ -57,13 +57,16 @@ function scrollCardIntoView(id: string) {
   let p = c.parentElement
   while (p && !(/(auto|scroll)/.test(getComputedStyle(p).overflowY) && p.scrollHeight > p.clientHeight)) p = p.parentElement
   if (!p) return
+  // The tab bar and the severity heading stick to the top of the panel and cover that much of it
+  const cover = (p.querySelector<HTMLElement>('.panel-tabs')?.offsetHeight ?? 0) + (c.closest('section')?.querySelector<HTMLElement>('.group-h')?.offsetHeight ?? 0)
   const r = c.getBoundingClientRect(), q = p.getBoundingClientRect()
-  if (r.top < q.top + 44 || r.bottom > q.bottom) p.scrollBy({ top: r.top - q.top - 48, behavior: 'smooth' })
+  if (r.top < q.top + cover || r.bottom > q.bottom) p.scrollBy({ top: r.top - q.top - cover - 4, behavior: 'smooth' })
 }
-/* Switching tabs starts the new list at the top */
+/* Switching tabs starts the new list at its top: just under the tab bar, keeping the summary scrolled away if it was */
 function resetPanelScroll(e: { currentTarget: HTMLElement }) {
-  for (let n = e.currentTarget.parentElement; n; n = n.parentElement) if (n.scrollHeight > n.clientHeight + 2 && getComputedStyle(n).overflowY != 'visible') n.scrollTop = 0
-  document.querySelectorAll('.panel-body').forEach((b) => (b.scrollTop = 0))
+  const panel = e.currentTarget.closest<HTMLElement>('.panel')
+  const head = panel?.querySelector<HTMLElement>('.panel-head')
+  if (panel && head && panel.scrollTop > head.offsetHeight) panel.scrollTop = head.offsetHeight
 }
 
 export default function ReviewView({ review, source, saved, prior, initialFlash, initialStatuses, onHome, onRevision, onSavedChange, firm }: Props) {
@@ -89,6 +92,8 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
   // Sheet types the user corrected (PDFs only: images are read in pixels by OCR)
   const [kinds, setKinds] = useState<Record<number, SheetKind>>(() => load(`gp:kinds:${review.id}`, {}))
   const [activeId, setActiveId] = useState<string | null>(null)
+  // Phones and tablets: the plan can be hidden so the list gets the whole screen
+  const [planMin, setPlanMin] = useState(false)
   const [toast, setToast] = useState<{ msg: string; undo?: () => void } | null>(null)
   const [menu, setMenu] = useState(false)
   const [editScope, setEditScope] = useState(false)
@@ -351,6 +356,7 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
       onToggle={() => {
         const was = activeId === f.id
         setActiveId(was ? null : f.id)
+        if (!was && f.regions.length) setPlanMin(false)
         if (!was) window.setTimeout(() => scrollCardIntoView(f.id), 60)
       }}
       onStatus={(s) => setStatus(f, s)}
@@ -426,7 +432,7 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
             {roundNo > 1 ? <span className="muted"> · Round {roundNo}</span> : null}
           </button>
         ) : review.demo ? (
-          <span className="chip hide-sm">Demo · not saved</span>
+          <span className="chip hide-sm hide-md">Demo · not saved</span>
         ) : null}
         <input
           ref={reviseInput}
@@ -439,7 +445,7 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
             if (f) onRevision(f, { findings: allFindings, statuses, juris, kind })
           }}
         />
-        <button className="btn btn-ghost btn-sm" onClick={() => reviseInput.current?.click()} title="Upload the corrected plan set and see what was cleared">
+        <button className="btn btn-ghost btn-sm revise-btn" onClick={() => reviseInput.current?.click()} title="Upload the corrected plan set and see what was cleared">
           <span className="hide-sm">Upload revised set</span>
           <span className="show-sm">Revise</span>
         </button>
@@ -481,7 +487,7 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
         </div>
       </header>
 
-      <div className={`rmain no-print${derived.sheets.length > 1 ? ' has-rail' : ''}`}>
+      <div className={`rmain no-print${derived.sheets.length > 1 ? ' has-rail' : ''}${planMin ? ' plan-min' : ''}`}>
         {derived.sheets.length > 1 ? (
           <nav className="rail" aria-label="Sheets">
             <div className="rail-h">Sheets</div>
@@ -605,6 +611,9 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
                 ) : null}
               </>
             )}
+          </div>
+
+          <div className="panel-tabs">
             <div className="tabs" role="tablist">
               <button role="tab" aria-selected={tab === 'findings'} onClick={(e) => (setTab('findings'), resetPanelScroll(e))}>
                 To fix <span className="tab-n">{open.length}</span>
@@ -616,7 +625,7 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
                 Not checked <span className={`tab-n${notCheckedAll.length ? ' warn' : ''}`}>{notCheckedAll.length}</span>
               </button>
               <button role="tab" aria-selected={tab === 'city'} onClick={(e) => (setTab('city'), resetPanelScroll(e))}>
-                City comments
+                City<span className="hide-xs"> comments</span>
                 {matches.length ? (
                   <span className="tab-badge">
                     {caught}/{matches.length}
@@ -624,6 +633,10 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
                 ) : null}
               </button>
             </div>
+            <button className="plan-toggle" onClick={() => setPlanMin((m) => !m)} aria-label={planMin ? 'Show plan' : 'Hide plan'} title={planMin ? 'Show the plan above the list' : 'Hide the plan to read the list full screen'}>
+              <PlanIcon />
+              <span className="hide-xs" aria-hidden="true">{planMin ? 'Show plan' : 'Hide plan'}</span>
+            </button>
           </div>
 
           <div className="panel-body">
