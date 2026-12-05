@@ -3174,6 +3174,60 @@
   "raster_dpi": 300
  },
  {
+  "name": "norooms-chambre",
+  "file": "norooms-chambre.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "CHAMBRE 2",
+  "placement": "under",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "rooms",
+    "rule": "rooms-detected",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "an unknown room word: the sheet must say rooms were missed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
   "name": "florida-guard",
   "file": "florida-guard.pdf",
   "juris": "California",

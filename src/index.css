@@ -707,3 +707,19 @@ body {
 .search input {
     background-color: transparent
 }
+
+/* Verdicts: not checked, needs review, citations (Phase 2) */
+.sevcounts.four { grid-template-columns: repeat(4, 1fr); }
+button.sevcount { font: inherit; text-align: left; background: none; cursor: pointer; color: inherit; }
+.sevcount.notchecked b { color: var(--ink-3); }
+.sevcount.notchecked.has { border-style: dashed; border-color: var(--line-strong); }
+.sevcount.notchecked.has b { color: var(--ink); }
+.tab-n.warn { background: var(--surface-3); color: var(--ink); }
+.review-line { font-size: 12.5px; color: var(--ink-3); margin: 8px 0 0; }
+.guard-note { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--surface-2); font-size: 13px; line-height: 1.45; }
+.review-tag { font-size: 11.5px; font-weight: 600; border-radius: 999px; padding: 1px 8px; color: var(--ink); background: var(--surface-3); border: 1px solid var(--line-strong); }
+.draft-tag { margin-left: 8px; font-size: 11px; color: var(--ink-3); border: 1px dashed var(--line-strong); border-radius: 999px; padding: 0 6px; }
+.cite-line, .evidence-line { font-size: 12.5px; color: var(--ink-3); margin: 0 0 8px; }
+.cite-line a { color: inherit; }
+.nc-dot { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 1px dashed var(--line-strong); font-size: 11px; font-weight: 600; color: var(--ink-3); }
+.kind-pick select { font: inherit; font-size: 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); padding: 1px 4px; color: var(--ink-2); }

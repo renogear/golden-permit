@@ -1,0 +1,9 @@
+{
+  "pack": "ca-sanjose",
+  "extends": "ca-crc",
+  "jurisdiction": "City of San José, CA",
+  "sources": {
+    "f352": { "title": "San José Form #352, Single-Family Plan Set Instructions (11/05/2024)", "url": "https://sanjoseca.gov/home/showpublisheddocument/107050/638664092003500000", "status": "draft", "note": "cited version still served on Dec 4, 2026; that no newer version exists is unconfirmed" },
+    "b211": { "title": "San José Bulletin #211, ADU Building Plan Requirements (8/20/2024)", "url": "https://sanjoseca.gov/home/showpublisheddocument/39040", "status": "draft" }
+  }
+}

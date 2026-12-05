@@ -1,4 +1,4 @@
-import type { Finding, Note, Passed, Review, Severity, Status } from './types'
+import type { Finding, Note, NotChecked, Passed, Review, Severity, Status } from './types'
 import type { Source } from './pdf'
 import { renderPage } from './pdf'
 import { cloudPath, sealPath } from './cloud'
@@ -89,7 +89,7 @@ async function sheetImage(review: Review, source: Source, page: number, statuses
   return c.toDataURL('image/jpeg', 0.86)
 }
 
-export type ReportExtra = { notes?: Record<string, Note[]>; prior?: { n: number; items: Record<string, [string, Severity]> }; round?: number; setPassed?: Passed[]; firm?: { firm?: string; license?: string; phone?: string } }
+export type ReportExtra = { notChecked?: NotChecked[]; guard?: { message: string; reason: string }; notes?: Record<string, Note[]>; prior?: { n: number; items: Record<string, [string, Severity]> }; round?: number; setPassed?: Passed[]; firm?: { firm?: string; license?: string; phone?: string } }
 
 const keyOf = (f: Finding) => f.id.replace(/^p\d+-/, '')
 
@@ -121,9 +121,15 @@ export async function buildReport(review: Review, source: Source, statuses: Reco
   const verdict = !open.length
     ? all.length
       ? { cls: 'ok', h: 'Ready to submit', p: `All ${all.length} items found in this pre-check have been resolved.` }
-      : { cls: 'ok', h: 'No likely corrections found', p: `${passedAll.length} checks passed on ${readable.length} sheet${readable.length === 1 ? '' : 's'}.` }
+      : { cls: 'ok', h: 'Nothing a reviewer is likely to flag was found', p: `${passedAll.length} checks passed on ${readable.length} sheet${readable.length === 1 ? '' : 's'}.` }
     : { cls: crit ? 'bad' : 'warn', h: `${open.length} item${open.length > 1 ? 's' : ''} to resolve before submittal`, p: crit ? `${crit} critical item${crit > 1 ? 's' : ''} would likely stop plan approval.` : 'No critical items; the open items are likely correction comments.' }
-  const summary = `<div class="verdict ${verdict.cls}"><b>${esc(verdict.h)}</b><span>${esc(verdict.p)} ${passedAll.length + all.filter((f) => !f.ai).length} checks run on ${readable.length} of ${review.sheets.length} sheet${review.sheets.length === 1 ? '' : 's'}.</span></div>`
+  const nc = extra.notChecked ?? []
+  const review_ = open.filter((f) => f.verdict === 'NEEDS_REVIEW').length
+  const summary = `<div class="verdict ${verdict.cls}"><b>${esc(verdict.h)}</b><span>${esc(verdict.p)} ${passedAll.length + all.filter((f) => !f.ai).length} checks run on ${readable.length} of ${review.sheets.length} sheet${review.sheets.length === 1 ? '' : 's'}. <b>${nc.length} could not be checked</b>${nc.length ? ' (listed under Coverage)' : ''}.</span></div>${
+    extra.guard ? `<div class="verdict warn"><b>${esc(extra.guard.message)}</b><span>${esc(extra.guard.reason)}. Only plan-completeness checks ran; every code check is listed as not checked.</span></div>` : ''}`
+  // Coverage: what was checked, what needs a look, what couldn't be checked and why
+  sections.push(`<section><h2>Coverage</h2><div class="counts"><div><b>${passedAll.length}</b><span class="muted">Checked, nothing flagged</span></div><div><b>${open.length - review_}</b><span class="muted">Likely to be flagged</span></div><div><b>${review_}</b><span class="muted">Needs review</span></div><div><b>${nc.length}</b><span class="muted">Not checked</span></div></div>${
+    nc.length ? `<table class="appendix"><thead><tr><th>Not checked</th><th>Why</th><th>Code</th></tr></thead><tbody>${nc.map((n) => `<tr><td><b>${esc(n.title)}</b></td><td>${esc(n.reason)}</td><td class="muted">${esc(n.code)}</td></tr>`).join('')}</tbody></table>` : ''}</section>`)
   const index = review.sheets.length > 1
     ? `<section><h2>Sheets checked</h2><table><thead><tr><th>Sheet</th><th>Title</th><th>Open items</th></tr></thead><tbody>${review.sheets
         .map((s) => {
@@ -155,7 +161,7 @@ export async function buildReport(review: Review, source: Source, statuses: Reco
         const i = numbered.indexOf(f)
         const st = statuses[f.id] ?? 'open'
         const stLabel = st === 'fixed' ? '<span class="ok">Fixed</span>' : st === 'dismissed' ? '<span class="muted">Not an issue</span>' : '<span class="muted">Open</span>'
-        return `<tr><td class="n" style="color:${COLOR[f.severity]}">${i >= 0 ? i + 1 : '•'}</td><td><b>${esc(f.title)}</b><div class="muted">${esc(f.code)} · ${esc(f.codeTitle)}${f.ai ? ' · Claude’s read of the drawing, to be confirmed' : ''}</div>${
+        return `<tr><td class="n" style="color:${COLOR[f.severity]}">${i >= 0 ? i + 1 : '•'}</td><td><b>${esc(f.title)}</b><div class="muted">${esc(f.code)} · ${esc(f.codeTitle)}${f.rule?.edition ? ` · ${esc(f.rule.edition)}` : ''}${f.rule?.sources[0] ? ` · ${esc(f.rule.sources[0].title)}` : ''}${f.verdict === 'NEEDS_REVIEW' ? ' · <b>Needs review</b>' : ''}${f.ai ? ' · Claude’s read of the drawing, to be confirmed' : ''}</div>${
           f.measured ? `<div>On the plan: ${esc(f.measured)}</div>` : ''
         }${f.required ? `<div>Required: ${esc(f.required)}</div>` : ''}<div class="fix">How to fix: ${esc(f.fix)}</div>${f.cityRef ? `<div class="muted">City checklist: ${esc(f.cityRef.name)}, ${esc(f.cityRef.section)}</div>` : ''}${noteHtml(f)}</td><td><span class="sev" style="color:${COLOR[f.severity]}">${LABEL[f.severity]}</span><br>${stLabel}</td></tr>`
       })
@@ -187,7 +193,7 @@ ${summary}${index}${sections.join('')}${
           .join('')}</tbody></table></section>`
       : ''
   }
-<footer>${extra.firm?.firm ? `Prepared by ${esc(extra.firm.firm)}${extra.firm.license ? `, Lic. ${esc(extra.firm.license)}` : ''} with Golden Permit. ` : ''}${codeEditionText(review.sheets)}${review.jurisdiction === 'City of San José, CA' ? ' and the City of San José plan-set instructions' : ''}. A pre-check to help submit clean plans; the building department makes the final determination.</footer></main></body></html>`
+<footer>${extra.firm?.firm ? `Prepared by ${esc(extra.firm.firm)}${extra.firm.license ? `, Lic. ${esc(extra.firm.license)}` : ''} with Golden Permit. ` : ''}${extra.guard ? esc(extra.guard.message) + ': only plan-completeness checks ran' : codeEditionText(review.sheets)}${extra.guard ? '' : review.jurisdiction === 'City of San José, CA' ? ' and the City of San José plan-set instructions' : ''}. Lists items a plan reviewer is likely to flag and items we could not check; it doesn’t say the plans comply. The building department makes the final determination.</footer></main></body></html>`
 }
 
 type DL = { save: (r: { filename: string; data: string | Blob | Uint8Array }) => Promise<unknown> }

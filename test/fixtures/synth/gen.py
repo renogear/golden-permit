@@ -30,7 +30,7 @@ def title_block(c, num='A2.1'):
         c.drawString(W - 260, H - 80 - i * 16, t)
 
 def room(c, x, y, w_ft, d_ft, label, place, s=18):
-    """Room outline at 3/4"=1' (18 pt per ft), label at the center, size per placement."""
+    """Room outline at 1/4"=1' (18 pt per ft), label at the center, size per placement."""
     w, d = w_ft * s, d_ft * s
     c.setLineWidth(3); c.rect(x, y, w, d)
     cx, cy = x + w / 2, y + d / 2
@@ -53,7 +53,7 @@ def draw(path, label, place, notes, symbols=False, extra_notes=(), num='A2.1'):
     c = canvas.Canvas(path, pagesize=(W, H))
     title_block(c, num)
     c.setFont('Helvetica', 11)
-    c.drawString(60, 60, 'FLOOR PLAN   SCALE: 3/4" = 1\'-0"')
+    c.drawString(60, 60, 'FLOOR PLAN   SCALE: 1/4" = 1\'-0"')
     room(c, 120, 520, 16, 14, 'LIVING ROOM', 'under')
     room(c, 460, 520, 12, 12, 'KITCHEN', 'under')
     room(c, 160, 220, 7, 9, label, place)
@@ -106,6 +106,12 @@ def main():
             src = os.path.join(OUT, f'lex-{lk}-under.pdf'); name = f'png{dpi}-{lk}-under'
             subprocess.run(['pdftoppm', '-r', str(dpi), '-png', '-singlefile', src, os.path.join(OUT, name)], check=True)
             man.append(manifest_for(name, f'{name}.png', LEX[lk], 'under', 'boilerplate', {'raster_dpi': dpi}))
+    # No room label we can read: the plan must warn loudly, never come back clean
+    name = 'norooms-chambre'; f = f'{name}.pdf'
+    draw(os.path.join(OUT, f), 'CHAMBRE 2', 'under', 'boilerplate')
+    m = manifest_for(name, f, 'CHAMBRE 2', 'under', 'boilerplate')
+    m['violations'] = [{'id': 'rooms', 'rule': 'rooms-detected', 'subject': '', 'accept': ['FAIL', 'NEEDS_REVIEW', 'NOT_CHECKED'], 'why': 'an unknown room word: the sheet must say rooms were missed'}] + [v for v in m['violations'] if v['id'] in ('smoke', 'co')]
+    man.append(m)
     # Florida plans: the jurisdiction guard must fire
     name = 'florida-guard'; f = f'{name}.pdf'
     draw(os.path.join(OUT, f), 'BEDROOM 2', 'under', 'boilerplate', extra_notes=['2. ALL WORK SHALL COMPLY WITH THE FLORIDA BUILDING CODE, RESIDENTIAL, 8TH EDITION (2023).', '3. 812 LAKE AVE, ORLANDO, ORANGE COUNTY, FL 32801.'])

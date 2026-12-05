@@ -1,0 +1,57 @@
+{
+  "pack": "ca-crc",
+  "jurisdiction": "California (statewide)",
+  "state": "CA",
+  "code": "California Residential Code",
+  "abbrev": "CRC",
+  "editions": {
+    "2019": { "applies": "Permit applications January 1, 2020 – December 31, 2022", "base": "2018 IRC" },
+    "2022": { "applies": "Permit applications January 1, 2023 – December 31, 2025", "base": "2021 IRC" },
+    "2025": { "applies": "Permit applications January 1, 2026 – December 31, 2028", "base": "2024 IRC (Chapter 3 renumbered)" }
+  },
+  "sources": {
+    "bsc": { "title": "California Building Standards Commission, Title 24 codes", "url": "https://www.dgs.ca.gov/bsc/codes" },
+    "hsc": { "title": "Cal. Health & Safety Code §18938.5 (code in effect at application)", "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=18938.5" },
+    "icc24": { "title": "ICC, 2024 IRC Significant Changes: Chapter 3 reorganization table", "url": "https://www.iccsafe.org/wp-content/uploads/Session-1-and-31-2024-IRC-Significant-Changes.pdf" },
+    "mn24": { "title": "Minnesota DLI TAG worksheet, 2024 IRC renumbering (R310.2.x → R319.2.x)", "url": "http://www.dli.mn.gov/sites/default/files/pdf/TAG-residential-072925-worksheet.pdf" },
+    "oc25": { "title": "OC Public Works, 2025 CRC window changeout (EERO in Section 319; alarms in R310, R311)", "url": "https://pwds.oc.gov/sites/ocpwocds/files/2026-06/2025%20Residential%20Window%20Changeout.pdf" },
+    "sbc25": { "title": "San Bernardino County, 2025 CRC window policy (5.7 sq ft; 5 sq ft grade floor)", "url": "https://lus.sbcounty.gov/wp-content/uploads/sites/48/Window-replacement-policy-2025-Final.pdf" },
+    "sac25": { "title": "City of Sacramento CDD-0250, 2025 CRC requirements (R325.1.1 light)", "url": "https://www.cityofsacramento.gov/content/dam/portal/cdd/Building/Forms/CDD-0250_Residential-Building-Code-Requirements.pdf" },
+    "sbc19": { "title": "San Benito County, 2019 CRC R310.2.1 text", "url": "https://sanbenitocountyca.gov/home/showpublisheddocument/4880/637304183476130000" }
+  },
+  "rules": {
+    "room-area":        { "title": "Minimum habitable room area", "params": { "min_sqft": 70 }, "sections": { "2019": "R304.1", "2022": "R304.1", "2025": "R312.1" }, "sources": ["icc24", "bsc"], "status": "verified", "verified": "2026-12-04" },
+    "room-width":       { "title": "Minimum room dimension", "params": { "min_ft": 7 }, "sections": { "2019": "R304.2", "2022": "R304.2", "2025": "R312.2" }, "sources": ["icc24", "bsc"], "status": "verified", "verified": "2026-12-04" },
+    "ceiling-height":   { "title": "Minimum ceiling height", "params": { "min_ft": 7 }, "sections": { "2019": "R305.1", "2022": "R305.1", "2025": "R313.1" }, "sources": ["icc24"], "status": "verified", "verified": "2026-12-04" },
+    "ceiling-noted":    { "title": "Ceiling heights shown", "sections": { "2019": "R305.1", "2022": "R305.1", "2025": "R313.1" }, "sources": ["icc24"], "status": "verified", "verified": "2026-12-04" },
+    "smoke-alarms":     { "title": "Smoke alarm locations", "sections": { "2019": "R314.3", "2022": "R314.3", "2025": "R310.3" }, "sources": ["icc24", "oc25"], "status": "verified", "verified": "2026-12-04" },
+    "co-alarms":        { "title": "Carbon monoxide alarms", "sections": { "2019": "R315", "2022": "R315", "2025": "R311" }, "sources": ["icc24", "oc25"], "status": "verified", "verified": "2026-12-04" },
+    "egress-identified":{ "title": "Emergency escape and rescue openings", "sections": { "2019": "R310.1", "2022": "R310.1", "2025": "R319.1" }, "sources": ["mn24", "oc25"], "status": "verified", "verified": "2026-12-04" },
+    "egress-size":      { "title": "Emergency escape opening size", "params": { "min_area": 5.7, "grade_area": 5.0, "min_w_in": 20, "min_h_in": 24 }, "sections": { "2019": "R310.2.1", "2022": "R310.2.1", "2025": "R319.2.1" }, "sources": ["mn24", "sbc25", "sbc19"], "status": "verified", "verified": "2026-12-04" },
+    "egress-sill":      { "title": "Escape opening sill height", "params": { "max_in": 44 }, "sections": { "2019": "R310.2.2", "2022": "R310.2.2", "2025": "R319.2.3" }, "sources": ["mn24", "sbc25"], "status": "verified", "verified": "2026-12-04" },
+    "egress-door":      { "title": "Egress door", "params": { "min_w_in": 36, "min_h_in": 80 }, "sections": { "2019": "R311.2", "2022": "R311.2", "2025": "R318.2" }, "sources": ["icc24"], "status": "draft", "note": "R311 → R318 per ICC's reorganization; the exact subsection in the 2025 CRC isn't confirmed" },
+    "hall-width":       { "title": "Hallway width", "params": { "min_ft": 3 }, "sections": { "2019": "R311.6", "2022": "R311.6", "2025": "R318.6" }, "sources": ["icc24"], "status": "draft", "note": "subsection number in 2025 not confirmed" },
+    "stairs":           { "title": "Stairways", "sections": { "2019": "R311.7", "2022": "R311.7", "2025": "R318.7" }, "sources": ["icc24"], "status": "draft", "note": "subsection number in 2025 not confirmed" },
+    "bath-exhaust":     { "title": "Bathroom ventilation", "sections": { "2019": "R303.3", "2022": "R303.3", "2025": "R325.3" }, "sources": ["sac25"], "status": "draft", "note": "light/ventilation moved to R325 (R325.1.1 confirmed); R325.3 for bathrooms not confirmed" },
+    "garage-separation":{ "title": "Dwelling–garage separation", "sections": { "2019": "R302.6", "2022": "R302.6", "2025": "R302.6" }, "sources": ["bsc"], "status": "draft", "note": "2025 number not confirmed" },
+    "water-heater":     { "title": "Water heater seismic strapping", "code": "CPC", "sections": { "2019": "507.2", "2022": "507.2", "2025": "507.2" }, "sources": ["bsc"], "status": "draft" },
+    "crawlspace-vents": { "title": "Under-floor ventilation", "sections": { "2019": "R408.1", "2022": "R408.1", "2025": "R408.1" }, "sources": ["bsc"], "status": "draft" },
+    "ventilation-rate": { "title": "Whole-house ventilation", "code": "Title 24 Part 6", "sections": { "2019": "§150.0(o)", "2022": "§150.0(o)", "2025": "§150.0(o)" }, "sources": ["bsc"], "status": "draft" }
+  },
+  "universal": {
+    "scale":            { "title": "Drawing scale stated", "code": "Plan submittal" },
+    "titleblock":       { "title": "Preparer’s name, signature and date", "code": "Plan submittal" },
+    "window-schedule":  { "title": "Window schedule or tags", "code": "Plan submittal" },
+    "door-schedule":    { "title": "Door schedule", "code": "Plan submittal" },
+    "dimension-string": { "title": "Dimension strings add up", "code": "Plan submittal" },
+    "code-edition":     { "title": "Code editions cited", "code": "Plan submittal" },
+    "rooms-detected":   { "title": "Rooms read on the floor plan", "code": "Plan reading" },
+    "set-contents":     { "title": "Plan set contents", "code": "Plan submittal" },
+    "energy-docs":      { "title": "Energy compliance documents (Title 24 / CF1R)", "code": "Plan submittal" },
+    "calgreen":         { "title": "CALGreen mandatory measures noted", "code": "Plan submittal" },
+    "structural-calcs": { "title": "Structural calculations referenced", "code": "Plan submittal" },
+    "site-dims":        { "title": "Site plan distances to property lines", "code": "Plan submittal" },
+    "setback":          { "title": "Setbacks vs. the project brief", "code": "Zoning" },
+    "schedule-row":     { "title": "Schedule rows complete", "code": "Plan submittal" }
+  }
+}
