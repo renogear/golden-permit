@@ -24,13 +24,31 @@ export async function readPage(doc: PDFDocumentProxy, n: number) {
   return { width: vp.width, height: vp.height, items }
 }
 
+// pdf.js refuses two renders into one canvas at once ("Cannot use the same canvas during
+// multiple render() operations"). A newer render of a canvas cancels the older one.
+type Task = { cancel: () => void; promise: Promise<unknown> }
+const active = new WeakMap<HTMLCanvasElement, Task>()
+
 export async function renderPage(doc: PDFDocumentProxy, n: number, canvas: HTMLCanvasElement, scale: number) {
   const page = await doc.getPage(n)
+  const prev = active.get(canvas)
+  if (prev) {
+    prev.cancel()
+    await prev.promise.catch(() => undefined)
+  }
   const vp = page.getViewport({ scale })
   canvas.width = Math.floor(vp.width)
   canvas.height = Math.floor(vp.height)
   const task = page.render({ canvas, viewport: vp })
-  await task.promise
+  active.set(canvas, task)
+  try {
+    await task.promise
+  } catch (e) {
+    if ((e as { name?: string })?.name === 'RenderingCancelledException') return
+    throw e
+  } finally {
+    if (active.get(canvas) === task) active.delete(canvas)
+  }
 }
 
 export function loadImage(file: Blob): Promise<{ url: string; width: number; height: number }> {

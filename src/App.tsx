@@ -233,7 +233,7 @@ export default function App() {
       const { sheets, source } = await analyze(blob, 'Sample Floor Plan.pdf')
       setState({
         screen: 'review',
-        review: { id: `demo-${Date.now()}`, name: 'Sample Floor Plan', fileName: 'Sample Floor Plan.pdf', jurisdiction: 'California', createdAt: Date.now(), sheets, demo: true, projectKind: 'new-adu' },
+        review: { id: `demo-${Date.now()}`, name: 'Sample Floor Plan', fileName: 'Sample Floor Plan.pdf', jurisdiction: briefApp()?.jurisdiction ?? ws.settings.defaultJurisdiction ?? 'California', createdAt: Date.now(), sheets, demo: true, projectKind: (briefApp()?.kind as Review['projectKind'] | null) ?? 'new-adu' },
         source,
       })
     } catch {

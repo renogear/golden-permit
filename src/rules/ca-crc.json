@@ -366,6 +366,10 @@
     "schedule-row": {
       "title": "Schedule rows complete",
       "code": "Plan submittal"
+    },
+    "jurisdiction-match": {
+      "title": "Plans match the permit office's state",
+      "code": "Plan submittal"
     }
   }
 }

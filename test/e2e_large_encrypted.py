@@ -16,7 +16,10 @@ async def main():
         print('blob types', await pg.evaluate('JSON.stringify([...window.__mock.blobs.values()].map(b=>b.type+":"+b.size))'))
         print('looks encrypted', await pg.evaluate('[...window.__mock.blobs.values()][0].slice(0,40).text()'))
         await pg.get_by_role('button', name='Back to reviews').click(); await pg.wait_for_timeout(800)
-        await pg.locator('.saved-open').first.click(); await pg.wait_for_selector('.savechip', timeout=60000)
+        # The app shell lists saved reviews as rows on the dashboard (.rows) or reviews table (.td-main)
+        await pg.locator('ul.rows button, button.td-main').first.click(); await pg.wait_for_selector('.savechip', timeout=60000)
         print('reopened:', (await pg.inner_text('.verdict-h')))
         print('\n'.join(errs)); await b.close()
+        assert f['size'] == 26015692 and len(f['parts']) == 3, 'large file was not split into encrypted parts'
+        assert not errs, 'page errors'
 asyncio.run(main())

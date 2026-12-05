@@ -1,5 +1,5 @@
 import type { Finding, NotChecked, Passed, SheetResult } from './types'
-import { cite, editionFor, isUniversal, ruleOf, selectPack, type Guard } from '../rules'
+import { cite, editionFor, isUniversal, ruleOf, selectPack, stateName, type Guard } from '../rules'
 import { codeEdition, codeEditionText, latestPlanDate } from './checks-extra'
 import { briefDate } from './brief'
 
@@ -7,7 +7,8 @@ import { briefDate } from './brief'
   The set-level pass, run after every sheet is read:
    1. cross-references resolve to the referenced sheet ("SEE A2.2" passes only if A2.2 shows it; not uploaded = not checked)
    2. a check about the set counts once and lists its sheets
-   3. the jurisdiction guard: plans or an office outside California get universal checks only
+   3. the jurisdiction guard: an office in a state without a rule pack gets universal checks only,
+      and plans drawn for a different state than the permit office are flagged
    4. the most-flagged set items (plan set contents, energy documents, CALGreen, structural calcs, site dimensions)
    5. every finding, pass and not-checked item is cited from the rule pack, in the edition that applies
 */
@@ -104,6 +105,10 @@ export function finalize(input: SheetResult[], juris: string, opts: { cityLayer?
     ? `${sel.guard.message}: only plan-completeness checks ran`
     : isCA ? codeEditionText(sheets)
     : `Checked against the ${sel.pack!.code}, ${edLabel}${briefDate() ? `, going by the ${date} application date in your project brief` : date ? ', going by the latest date on the plans' : ''}`
+  if (sel.mismatch) {
+    const m = sel.mismatch
+    setFindings.push({ id: 'set-jurisdiction-match', page: sheets[0].page, topic: 'other', severity: 'major', verdict: 'NEEDS_REVIEW', title: `These plans look drawn for ${stateName(m.planState)}, not ${stateName(m.officeState)}`, code: 'Plan submittal', codeTitle: 'Permit office', measured: `The plans show “${m.evidence}”. The permit office is ${m.office}`, why: `Each state adopts its own residential code. Plans that cite ${stateName(m.planState)} code or a ${stateName(m.planState)} address won’t match what ${m.office} reviews against, and this check ran against the permit office’s state.`, fix: `Confirm the permit office. If it’s right, update the code references and project address on the plans; if not, change the permit office and check again.`, regions: [], confidence: 0.8, evidence: [m.evidence] })
+  }
   if (sel.guard) {
     const reason = `${sel.guard.message}. ${sel.guard.reason}.`
     const keep = <T extends { id: string }>(x: T) => isUniversal(ruleOf(x.id).rule)
