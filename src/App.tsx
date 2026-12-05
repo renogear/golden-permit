@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import SignIn from './components/SignIn'
-import { backendOn, me } from './lib/backend'
+import { backendOn, me, startCheckout } from './lib/backend'
 import Home from './components/Home'
 import ReviewView, { type Prior } from './components/Review'
 import { Logo } from './components/ui'
@@ -40,6 +40,8 @@ export default function App() {
   const [state, setState] = useState<State>(() => (routeFromHash() ? { screen: 'app' } : { screen: 'home' }))
   // With the backend on, the workspace needs a signed-in person
   const [signedOut, setSignedOut] = useState(false)
+  // The server refused to save a new review: the firm is out of plan checks (billing on)
+  const [paywall, setPaywall] = useState(false)
   useEffect(() => { if (backendOn()) void me().then((m) => setSignedOut(!m)) }, [])
   const upload = useRef<HTMLInputElement>(null)
   const decided = useRef(!!routeFromHash())
@@ -143,7 +145,10 @@ export default function App() {
           total: findings.filter((f) => !f.ai).length,
           counts: { critical: findings.filter((f) => f.severity === 'critical').length, major: findings.filter((f) => f.severity === 'major').length, minor: findings.filter((f) => f.severity === 'minor').length },
         }
-        const ref = await createReview(doc).catch(() => null)
+        const ref = await createReview(doc).catch((e: { code?: string }) => {
+          if (e?.code === 'payment_required') setPaywall(true)
+          return null
+        })
         if (!ref) return
         setState((s) => (s.screen === 'review' && s.review.id === review.id ? { ...s, saved: { ref, doc: { ...doc, createdBy: undefined, updatedAt: Date.now(), scope: ref.scope } } } : s))
       })()
@@ -282,6 +287,18 @@ export default function App() {
   }
   if (state.screen === 'review') {
     return (
+      <>
+      {paywall ? (
+        <div className="paywall" role="alert">
+          <span>This review isn’t saved: your firm has used its plan checks. You can still read it now.</span>
+          <button className="btn btn-sm btn-gold" onClick={() => void startCheckout().catch(() => alert('Only a firm admin can buy plan checks. Ask your admin.'))}>
+            Buy plan checks
+          </button>
+          <button className="btn btn-sm btn-quiet" aria-label="Dismiss" onClick={() => setPaywall(false)}>
+            ×
+          </button>
+        </div>
+      ) : null}
       <ReviewView
         key={state.review.id}
         review={state.review}
@@ -295,6 +312,7 @@ export default function App() {
         onRevision={onRevision}
         onSavedChange={(saved) => setState((s) => (s.screen === 'review' ? { ...s, saved } : s))}
       />
+      </>
     )
   }
   const fileInput = (

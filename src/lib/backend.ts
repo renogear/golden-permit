@@ -10,7 +10,7 @@ export const backendOn = () => import.meta.env.VITE_BACKEND === '1' || !!API
 
 async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   const r = await fetch(`${API}${path}`, { credentials: 'include', ...init, headers: { ...(init.body && !(init.body instanceof Blob) ? { 'content-type': 'application/json' } : {}), ...(init.headers ?? {}) } })
-  if (!r.ok) throw Object.assign(new Error(`API ${r.status}`), { code: r.status === 401 ? 'signed_out' : r.status === 403 ? 'not_granted' : 'unavailable' })
+  if (!r.ok) throw Object.assign(new Error(`API ${r.status}`), { code: r.status === 401 ? 'signed_out' : r.status === 403 ? 'not_granted' : r.status === 402 ? 'payment_required' : 'unavailable' })
   return (r.status === 204 ? undefined : await r.json()) as T
 }
 
@@ -82,3 +82,12 @@ export const backendAssets: Assets & { fetch(id: string): Promise<Response> } = 
 /* Accept / dismiss on an AI finding: the server keeps it only if the firm has opted in to AI evaluation logging */
 export const logAiDecision = (finding: string, decision: 'accepted' | 'dismissed') =>
   backendOn() ? call('/api/ai/decisions', { method: 'POST', body: JSON.stringify({ finding, decision }) }).catch(() => undefined) : Promise.resolve()
+
+/* Billing (only when the server has Stripe set up) */
+export type Billing = { enabled: false } | { enabled: true; mode: 'payment' | 'subscription'; credits: number; subscription: string | null }
+export const billing = () => call<Billing>('/api/billing').catch(() => ({ enabled: false }) as Billing)
+/** Sends the browser to Stripe Checkout for more plan checks. */
+export async function startCheckout() {
+  const { url } = await call<{ url: string }>('/api/billing/checkout', { method: 'POST' })
+  window.location.assign(url)
+}

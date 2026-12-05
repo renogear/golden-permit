@@ -65,7 +65,7 @@ export async function aiVision(p: VisionProvider, body: { tiles: Tile[]; input: 
 }
 
 /* Anthropic provider. Only constructed when ANTHROPIC_API_KEY is set; nothing here runs without it. */
-export function anthropicProvider(key: string, model = process.env.GP_VISION_MODEL ?? 'claude-opus-4-5'): VisionProvider {
+export function anthropicProvider(key: string, model = process.env.GP_VISION_MODEL ?? 'claude-opus-5-5'): VisionProvider {
   const call = async (content: unknown[]) => {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
