@@ -2,6 +2,8 @@ import type { Finding, NotChecked, Passed, Rect, Room, SchedRow, SheetKind, Shee
 import { param } from '../rules'
 import { classifySheet, drawingTitle } from './sheets'
 import { cornerSheetNo, extraChecks, isNoteLabel, refsOtherSheets, sizeTags } from './checks-extra'
+import { dimensionLines, roomFromWalls, spanningDims, wallCandidates, wallFaces, type Seg } from './vectors'
+import { pinpoint } from './pinpoint'
 
 /*
   Plan reading + code checks.
@@ -29,7 +31,8 @@ const ROOM_PATTERNS: [RegExp, Room['kind']][] = [
 const DIM_RE = /(\d+)\s*'\s*-?\s*(\d+(?:\.\d+)?)?\s*"?\s*[xX×]\s*(\d+)\s*'\s*-?\s*(\d+(?:\.\d+)?)?\s*"?/
 const CLG_RE = /(\d+)\s*'\s*-?\s*(\d+(?:\.\d+)?)?\s*"?\s*(CLG|CEILING|C\.H\.|CLG\.?\s*HT)/i
 const FT_ONLY = /^\s*(\d+)\s*'\s*-?\s*(\d+(?:\.\d+)?)?\s*"?\s*$/
-const SCALE_RE = /(?:SCALE\s*:?\s*)?\b(\d+)(?:\/(\d+))?\s*"\s*=\s*1\s*'\s*-?\s*0?\s*"?/i
+// "1/4" = 1'-0"", also written "1/ 4"=1'-0"" (AutoCAD text with a space after the slash)
+export const SCALE_RE = /(?:SCALE\s*:?\s*)?(?<![\d/]\s?)\b(\d+)(?:\s*\/\s*(\d+))?\s*"\s*=\s*1\s*'\s*-?\s*0?\s*"?/i
 
 const ft = (f: string, i?: string) => Number(f) + (i ? Number(i) / 12 : 0)
 const fmtFt = (v: number) => {
@@ -45,8 +48,9 @@ function roomKind(s: string): Room['kind'] | null {
   return null
 }
 
-function titleCase(s: string) {
-  return s.toLowerCase().replace(/\b([a-z])/g, (m) => m.toUpperCase())
+/* "OWNER'S SUITE" -> "Owner's Suite": capitalize words, not letters after an apostrophe */
+export function titleCase(s: string) {
+  return s.toLowerCase().replace(/(^|[^a-z'’])([a-z])/g, (_m, a: string, b: string) => a + b.toUpperCase())
 }
 
 function clampRect(r: Rect, W: number, H: number): Rect {
@@ -151,7 +155,7 @@ function rectDist(px: number, py: number, r: Rect) {
   return Math.hypot(dx, dy)
 }
 
-export function analyzeSheet(page: number, W: number, H: number, rawItems: TextItem[], opts: { units?: 'pt' | 'px'; roomBox?: (label: Rect) => Rect | undefined; ext?: { win: SchedRow[]; door: SchedRow[]; from: string }; kind?: SheetKind } = {}): SheetResult {
+export function analyzeSheet(page: number, W: number, H: number, rawItems: TextItem[], opts: { units?: 'pt' | 'px'; roomBox?: (label: Rect) => Rect | undefined; ext?: { win: SchedRow[]; door: SchedRow[]; from: string }; kind?: SheetKind; segs?: Seg[] } = {}): SheetResult {
   const items = rawItems.map((i) => ({ ...i, str: normalize(i.str) }))
   const text = items.map((i) => i.str).join('\n').toUpperCase()
   const readable = items.filter((i) => i.str.trim().length > 1).length >= 5
@@ -164,6 +168,9 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
     const inches = m[2] ? Number(m[1]) / Number(m[2]) : Number(m[1])
     if (inches > 0) scaleFtPerPt = 1 / (inches * 72)
   }
+  // Wall faces from the vector lines (CAD PDFs at a stated scale)
+  const faces = opts.segs?.length && scaleFtPerPt && opts.units !== 'px' ? wallFaces(opts.segs, 1 / scaleFtPerPt) : undefined
+  const wallLines = faces && scaleFtPerPt ? wallCandidates(opts.segs!, 1 / scaleFtPerPt) : undefined
 
   // Sheet number, title and kind (the user can correct the kind)
   const sheetNumber = (() => {
@@ -183,6 +190,16 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
   // Rooms: a room label with its dimension and ceiling notes just below it
   const rooms: Room[] = []
   const usedDims = new Set<TextItem>()
+  // For the vector room finder: walls drawn filled (poché) can't be skipped, and no box may swallow
+  // another room that states its own size (an open-plan "KITCHEN" with no size can sit inside a great room)
+  const hardWalls = faces ? new Set(faces.filter((f) => f.fill)) : undefined
+  const roomNames = wallLines
+    ? items.filter((o) => roomKind(o.str) && o.h >= 6 && items.some((d) => d !== o && DIM_RE.test(d.str) && d.y > o.y - 2 && d.y < o.y + o.h * 3.6 && Math.abs(d.x + d.w / 2 - (o.x + o.w / 2)) < Math.max(40, o.w))).map((o) => ({ it: o, x: o.x + o.w / 2, y: o.y + o.h / 2 }))
+    : []
+  // Dimension strings paired with the lines they label (vector PDFs at a stated scale)
+  const vecDims = wallLines && scaleFtPerPt
+    ? dimensionLines(opts.segs!, items.filter((o) => FT_ONLY.test(o.str)).map((o) => { const m = o.str.match(FT_ONLY)!; return { x: o.x, y: o.y, w: o.w, h: o.h, str: o.str, ft: ft(m[1], m[2]), src: o } }), 1 / scaleFtPerPt)
+    : []
   for (const it of items) {
     const kind = roomKind(it.str)
     if (!kind || it.h < 6 || isNoteLabel(it, items)) continue
@@ -196,7 +213,8 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
     const dimItem = under ?? beside
     if (dimItem) usedDims.add(dimItem)
     const clgItem = near.find((o) => CLG_RE.test(o.str))
-    const room: Room = { name: titleCase(it.str.trim()), kind, label: it }
+    const room: Room = { name: titleCase(it.str.trim()), kind, label: it, clgItem }
+    if (dimItem) room.sizeItems = [dimItem]
     let bottom = it.y + it.h
     if (dimItem) {
       const m = dimItem.str.match(DIM_RE)!
@@ -212,12 +230,27 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
         .sort((a, b) => Math.abs(a.y - ly) - Math.abs(b.y - ly))[0]
       const vt = items.filter((o) => o.vertical && FT_ONLY.test(o.str) && Math.abs(o.y + o.h / 2 - ly) < Math.max(it.w, 30) && Math.abs(o.x - lx) > it.h * 2 && Math.abs(o.x - lx) < it.h * 30)
         .sort((a, b) => Math.abs(a.x - lx) - Math.abs(b.x - lx))[0]
-      if (hz && vt) {
+      // On a vector PDF the nearest strings must also measure what they say: each one labels a line of that drawn
+      // length. Otherwise the pair is probably a closet or a wall run next to the room, not the room.
+      const checked = (o: TextItem) => !vecDims.length || vecDims.some((k) => k.text.src === o)
+      if (hz && vt && checked(hz) && checked(vt)) {
         const a = hz.str.match(FT_ONLY)!, b = vt.str.match(FT_ONLY)!
         room.widthFt = ft(a[1], a[2])
         room.depthFt = ft(b[1], b[2])
         room.areaSqFt = room.widthFt * room.depthFt
         room.sizeFrom = 'dimstrings'
+        room.sizeItems = [hz, vt]
+      } else if (vecDims.length) {
+        // ...or the dimension lines drawn across the room, each checked against its drawn length
+        const sp = spanningDims(vecDims, it, 1 / scaleFtPerPt!)
+        if (sp.w && sp.d) {
+          room.widthFt = sp.w.ft
+          room.depthFt = sp.d.ft
+          room.areaSqFt = room.widthFt * room.depthFt
+          room.sizeFrom = 'dimstrings'
+          room.sizeItems = [sp.w.text.src as TextItem, sp.d.text.src as TextItem]
+          room.dimLines = [sp.w, sp.d].map((k) => [k.seg.x1, k.seg.y1, k.seg.x2, k.seg.y2] as [number, number, number, number])
+        }
       }
     }
     if (clgItem) {
@@ -226,14 +259,23 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
       bottom = Math.max(bottom, clgItem.y + clgItem.h)
     }
     const cy = (it.y + bottom) / 2
-    if (opts.units !== 'px' && scaleFtPerPt && room.widthFt && room.depthFt) {
+    // Vector walls: the room's real inner wall faces, used only when they agree with the stated size
+    const wb = wallLines && scaleFtPerPt ? roomFromWalls(wallLines, it, 1 / scaleFtPerPt, { w: room.widthFt, d: room.depthFt }, { hard: hardWalls, others: roomNames.filter((n) => n.it !== it) }) : undefined
+    if (wb && room.widthFt && room.depthFt) {
+      room.rect = wb.rect
+      room.rectFrom = 'walls'
+      const { x, y, w: rw, h: rh } = wb.rect
+      room.walls = { left: [x, y, x, y + rh], right: [x + rw, y, x + rw, y + rh], up: [x, y, x + rw, y], down: [x, y + rh, x + rw, y + rh] }
+    } else if (opts.units !== 'px' && scaleFtPerPt && room.widthFt && room.depthFt) {
       const w = room.widthFt / scaleFtPerPt
       const h = room.depthFt / scaleFtPerPt
       room.rect = clampRect({ x: cx - w / 2 + 6, y: cy - h / 2 + 6, w: w - 12, h: h - 12 }, W, H)
+      room.rectFrom = 'size'
     } else {
       const block = { x: Math.min(it.x, dimItem?.x ?? it.x), y: it.y, w: Math.max(it.w, dimItem?.w ?? 0), h: bottom - it.y }
       const found = opts.roomBox?.(block)
       room.rect = clampRect(found ?? pad(block, Math.max(14, it.h * 1.4)), W, H)
+      room.rectFrom = found ? 'walls' : 'label'
     }
     rooms.push(room)
   }
@@ -453,7 +495,20 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
       const missing = sleeping.filter((r) => !at.includes(r))
       const outside = at.filter((r) => !r || r.kind !== 'sleeping').length
       const where = [...new Set(at.filter(Boolean).map((r) => r!.name))].join(', ')
-      if (missing.length || !outside)
+      // A bedroom whose edges we only guessed from its name can't be said to have no alarm: the symbol may be inside it
+      const unsure = missing.length > 0 && missing.every((r) => r.rectFrom === 'label')
+      if (unsure)
+        add({
+          id: `p${page}-r314`, topic: 'smoke', severity: 'minor', verdict: 'NEEDS_REVIEW', confidence: 0.4, evidence: [...smokeToks].map((t) => `legend: ${t}`),
+          title: `Check there’s a smoke alarm in ${missing.map((r) => r.name).join(', ')}`,
+          code: 'CRC R314.3', codeTitle: 'Smoke alarm locations',
+          measured: `${smokeSyms.length} smoke alarm symbol${smokeSyms.length > 1 ? 's' : ''} found. The edges of ${missing.length > 1 ? 'these rooms' : 'this room'} couldn’t be read from the drawing, so whether one is inside couldn’t be confirmed`,
+          required: 'In each sleeping room, outside each sleeping area, and on every story',
+          why: 'Each bedroom needs its own smoke alarm. This one needs a look on the sheet.',
+          fix: `Confirm a smoke alarm symbol is inside ${missing.map((r) => r.name).join(', ')}.`,
+          regions: missing.map((r) => r.rect!).filter(Boolean),
+        })
+      else if (missing.length || !outside)
         add({
           id: `p${page}-r314`, topic: 'smoke', severity: 'major', confidence: 0.8, evidence: [...smokeToks].map((t) => `legend: ${t}`),
           title: missing.length ? `No smoke alarm shown in ${missing.map((r) => r.name).join(', ')}` : 'No smoke alarm shown outside the bedrooms',
@@ -493,8 +548,22 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
     }
 
     // R315 carbon monoxide alarms: outside each sleeping area
-    const coOut = coSyms.map((o) => roomAt(o)).filter((r) => !r || r.kind !== 'sleeping')
+    const coAt = coSyms.map((o) => roomAt(o))
+    const coOut = coAt.filter((r) => !r || r.kind !== 'sleeping')
+    // every CO symbol "in a bedroom" only because the bedroom's edges were guessed from its name: can't call it a failure
+    const coUnsure = coSyms.length > 0 && !coOut.length && coAt.every((r) => r?.rectFrom === 'label')
     if (coSyms.length && coOut.length) pass({ id: `p${page}-r315`, title: 'CO alarms shown', code: 'CRC R315', detail: `${coSyms.length} CO alarm symbol${coSyms.length > 1 ? 's' : ''} (legend “${[...coToks].join(', ')}”) outside the bedrooms`, confidence: 0.8, evidence: [...coToks] })
+    else if (coUnsure)
+      add({
+        id: `p${page}-r315`, topic: 'co', severity: 'minor', verdict: 'NEEDS_REVIEW', confidence: 0.4, evidence: [...coToks],
+        title: 'Check a CO alarm is outside each sleeping area',
+        code: 'CRC R315', codeTitle: 'Carbon monoxide alarms',
+        measured: `${coSyms.length} CO alarm symbol${coSyms.length > 1 ? 's' : ''} found near bedrooms whose edges couldn’t be read from the drawing`,
+        required: 'Outside each sleeping area when the home has a fuel-burning appliance or an attached garage',
+        why: 'CO alarms belong in the area outside the bedrooms. Whether these are inside or outside needs a look on the sheet.',
+        fix: 'Confirm at least one CO alarm sits outside each sleeping area.',
+        regions: coSyms.map((o) => pad({ x: o.x, y: o.y, w: o.w, h: o.h }, 10)),
+      })
     else if (!coSyms.length && coLegend) legendOnly('CO alarms', 'r315', 'CRC R315', coLegend)
     else if (!coSyms.length && xrefs.some((x) => x.topic === 'co')) {
       const x = xrefs.find((x) => x.topic === 'co')!
@@ -610,7 +679,7 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
       const fails = [n.wIn < EG.w && `width ≈ ${inch(n.wIn)} (${EG.w}" min)`, n.hIn < EG.h && `height ≈ ${inch(n.hIn)} (${EG.h}" min)`, n.area < minArea && `area ≈ ${n.area.toFixed(1)} sq ft (${minArea} min${gradeFloor ? ', grade-floor exception' : ''})`].filter(Boolean) as string[]
       // Net clear is estimated from the rough size: a likely problem to confirm, not a measured failure
       add({
-        id: `p${page}-r310-2-${r.name}`, topic: 'egress', severity: 'major', verdict: 'NEEDS_REVIEW', confidence: 0.6, evidence: [`${t.w.mark} ${t.w.size} ${t.w.type}`],
+        id: `p${page}-r310-2-${r.name}`, topic: 'egress', severity: 'major', verdict: 'NEEDS_REVIEW', confidence: 0.6, evidence: [t.w.mark, `${t.w.mark} ${t.w.size} ${t.w.type}`], // the tag on the plan, then its schedule row
         title: `${r.name}’s window likely can’t serve as an escape opening`,
         code: 'CRC R310.2', codeTitle: 'Emergency escape opening size',
         measured: `Window ${t.w.mark}${schedNote(!extWin)}: ${t.w.size} ${t.w.type.toLowerCase()}. Estimated net clear ${fails.join(', ')}`,
@@ -796,18 +865,28 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
   // Title block: preparer
   const tbText = titleBlock ? items.filter((i) => i.x >= titleBlock!.x).map((i) => i.str).join('\n').toUpperCase() : ''
   if (titleBlock && !/PREPARED BY|DESIGNED BY|DESIGNER|ARCHITECT|ENGINEER|LICEN[SC]E|LIC\.|SIGNATURE|STAMP|COUNTY OF|CITY OF|DEVELOPMENT SERVICES|STANDARD PLANS?/.test(tbText)) {
+    // Say only what's missing (a dated title block isn't missing its date), and point at where it goes:
+    // an empty box under a heading like CONSULTANT or DRAWN BY, else the largest blank space in the title block
+    const hasDate = /\b\d{1,2}\s*\/\s*\d{1,2}\s*\/\s*\d{2,4}\b/.test(tbText)
+    const tb = items.filter((i) => i.x >= titleBlock!.x && !i.vertical).sort((a, b) => a.y - b.y)
+    const gapAfter = (k: number) => (k + 1 < tb.length ? tb[k + 1].y - (tb[k].y + tb[k].h) : 0)
+    let k = tb.findIndex((i, n) => /^(CONSULTANT|DRAWN BY|PREPARED BY|DESIGNER|STAMP|SIGNATURE)S?:?$/.test(i.str.trim().toUpperCase()) && gapAfter(n) > i.h * 3)
+    if (k < 0 && tb.length > 1) k = tb.slice(0, -1).reduce((best, _i, n) => (gapAfter(n) > gapAfter(best) ? n : best), 0)
+    const slot = k >= 0 ? { x: titleBlock.x, y: tb[k].y - 2, w: titleBlock.w, h: Math.min(gapAfter(k) + tb[k].h + 4, 160) } : titleBlock
+    const what = hasDate ? 'Preparer’s name and signature' : 'Preparer’s name, signature and date'
     add({
       id: `p${page}-titleblock`,
       topic: 'titleblock',
       severity: 'minor',
-      title: 'Preparer’s name, signature and date are missing',
+      title: `${what} are missing`,
       code: 'Plan submittal',
       codeTitle: 'Title block',
-      measured: 'Not found in the title block',
+      measured: `Not found in the title block${hasDate ? ' (a date is shown)' : ''}${k >= 0 && /CONSULTANT|DRAWN BY|PREPARED BY|DESIGNER|STAMP|SIGNATURE/i.test(tb[k].str) ? `; the “${tb[k].str.trim()}” box is empty` : ''}`,
       required: 'Name, contact, signature and date of the person who prepared the plans',
       why: 'The most common reason a submittal is sent back before review even starts.',
-      fix: 'Add the preparer’s name, license number if any, signature and date to the title block.',
-      regions: [titleBlock],
+      fix: `Add the preparer’s name, license number if any${hasDate ? ' and signature' : ', signature and date'} to the title block${k >= 0 ? ' in the marked space' : ''}.`,
+      regions: [slot],
+      evidence: k >= 0 ? [tb[k].str.trim()] : [],
     })
   }
 
@@ -815,5 +894,6 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
 
   const order = { critical: 0, major: 1, minor: 2 }
   findings.sort((a, b) => order[a.severity] - order[b.severity])
+  pinpoint(findings, { items, rooms, segs: opts.units === 'px' ? undefined : opts.segs, faces, ptPerFt: scaleFtPerPt ? 1 / scaleFtPerPt : undefined })
   return { page, width: W, height: H, sheetNumber, sheetTitle, scaleFtPerPt, rooms, findings, passed, readable, items, schedules: { win: ownWin.rows, door: ownDoor.rows }, notChecked, kind: sheetKind, xrefs, alarms: { smoke: smokeSyms.length, co: coSyms.length, legend: smokeToks.size > 0 || coToks.size > 0, smokeLegend: smokeLegend?.str.trim(), coLegend: coLegend?.str.trim() } }
 }

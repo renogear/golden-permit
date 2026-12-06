@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Finding, SheetResult, Status } from '../lib/types'
-import { cloudPath, sealPath, unionRect } from '../lib/cloud'
+import { cloudPath, sealPath } from '../lib/cloud'
+import { focusView, markBox, spotsOf } from '../lib/marks'
 import { renderPage, type Source } from '../lib/pdf'
 import { FitIcon, MinusIcon, PlusIcon } from './ui'
 
@@ -67,35 +68,51 @@ export default function SheetViewer({ sheet, source, findings, numbers, statuses
     [W, H, animateTo],
   )
 
+  const focusRef = useRef<{ x: number; y: number; w: number; h: number } | null>(null)
   useLayoutEffect(() => {
     fit()
     const el = box.current
     if (!el) return
-    const ro = new ResizeObserver(() => fit())
+    const ro = new ResizeObserver(() => (focusRef.current ? setView(focusView(focusRef.current, el.clientWidth, el.clientHeight)) : fit()))
     ro.observe(el)
     return () => ro.disconnect()
   }, [fit, sheet.page])
 
-  // Fly to the active finding
-  // No item selected (all sealed, or "0"): show the whole sheet again
+  // Go to the fix: each finding's places on the sheet (spots), visited one at a time, framed close enough to read
+  const active = findings.find((x) => x.id === activeId)
+  const spots = useMemo(() => (active ? spotsOf(active) : []), [active])
+  const [spot, setSpot] = useState(0)
+  const [arrived, setArrived] = useState(0) // bumps on each arrival, to replay the ring
+  useEffect(() => setSpot(0), [activeId])
   const hadActive = useRef(false)
   useEffect(() => {
     if (!activeId) {
+      // No item selected (all sealed, or "0"): show the whole sheet again
+      focusRef.current = null
       if (hadActive.current) fit(true)
       hadActive.current = false
       return
     }
     hadActive.current = true
-    const f = findings.find((x) => x.id === activeId)
     const el = box.current
-    if (!f || !el) return
-    const u = unionRect(f.regions)
-    if (!u) return fit(true)
-    const cw = el.clientWidth
-    const ch = el.clientHeight
-    const z = Math.min((cw - 160) / (u.w + 160), (ch - 200) / (u.h + 160), 1.5)
-    animateTo({ z, tx: cw / 2 - (u.x + u.w / 2) * z, ty: (ch - 60) / 2 - (u.y + u.h / 2) * z })
-  }, [activeId, findings, fit, animateTo])
+    const u = spots[Math.min(spot, spots.length - 1)]?.rect
+    focusRef.current = u ?? null
+    if (!el || !u) return fit(true)
+    animateTo(focusView(u, el.clientWidth, el.clientHeight))
+    setArrived((n) => n + 1)
+  }, [activeId, spot, spots, fit, animateTo])
+  const step = useCallback((d: number) => spots.length > 1 && setSpot((k) => (k + d + spots.length) % spots.length), [spots.length])
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null
+      if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return
+      if (e.metaKey || e.ctrlKey || e.altKey) return
+      if (e.key === 'ArrowRight') (step(1), e.preventDefault())
+      else if (e.key === 'ArrowLeft') (step(-1), e.preventDefault())
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [step])
 
   // Wheel: pinch or ctrl to zoom, scroll to pan
   useEffect(() => {
@@ -131,13 +148,27 @@ export default function SheetViewer({ sheet, source, findings, numbers, statuses
   const sw = (2.6 * unit) / Math.sqrt(view.z * unit)
   const br = (11 * unit) / Math.sqrt(view.z * unit)
 
+  // A finding with marks is drawn exactly (underlines, highlighted lines); without marks it keeps its cloud
   const clouds = useMemo(
     () =>
       findings.flatMap((f) =>
-        f.regions.map((r, i) => ({ key: `${f.id}-${i}`, f, d: cloudPath(r), first: i === 0, r })),
+        f.marks?.length ? [] : f.regions.map((r, i) => ({ key: `${f.id}-${i}`, f, d: cloudPath(r), first: i === 0, r })),
       ),
     [findings],
   )
+  const anchors = useMemo(
+    () => [
+      ...findings.filter((f) => f.marks?.length).map((f) => ({ key: `${f.id}-m`, f, r: markBox(f.marks![0], 0), lead: true })),
+      ...clouds.filter((c) => c.first).map((c) => ({ key: c.key, f: c.f, r: c.r, lead: false })),
+    ],
+    [findings, clouds],
+  )
+  const stateCls = (f: Finding) => {
+    const st = statuses[f.id] ?? 'open'
+    return [f.severity, st === 'fixed' && 'fixed', st === 'dismissed' && 'dismissed', activeId && activeId !== f.id && 'dim', activeId === f.id && 'active', drawing && st === 'open' && 'draw']
+      .filter(Boolean)
+      .join(' ')
+  }
 
   return (
     <div
@@ -197,23 +228,50 @@ export default function SheetViewer({ sheet, source, findings, numbers, statuses
               />
             )
           })}
+          {findings.map((f) =>
+            f.marks?.map((m, i) => {
+              const cls = stateCls(f)
+              const on = activeId === f.id
+              if (m.kind === 'text') {
+                const { x, y, w, h } = m.rect
+                const uy = y + h + Math.max(1, h * 0.12)
+                return (
+                  <g key={`${f.id}-k${i}`} className={`mark ${cls}`} data-fid={f.id}>
+                    <rect className="mark-hl" x={x - 1} y={y - 1} width={w + 2} height={h + 2} rx={1} data-fid={f.id} />
+                    <path className="mark-ul" d={`M${x} ${uy} L${x + w} ${uy}`} strokeWidth={on ? sw * 1.1 : sw * 0.8} pathLength={drawing ? 1 : undefined} data-fid={f.id} />
+                    <title>{m.str}</title>
+                  </g>
+                )
+              }
+              const d = `M${m.x1} ${m.y1} L${m.x2} ${m.y2}`
+              return (
+                <g key={`${f.id}-k${i}`} className={`mark ${cls} ${m.role}`} data-fid={f.id}>
+                  <path className="mark-hit" d={d} strokeWidth={sw * 6} data-fid={f.id} />
+                  <path className="mark-line" d={d} strokeWidth={on ? sw * 2.6 : sw * 2} pathLength={drawing ? 1 : undefined} data-fid={f.id} />
+                  <title>{m.role === 'wall' ? 'Wall' : m.role === 'dimension' ? 'Dimension line' : 'Window opening'}</title>
+                </g>
+              )
+            }),
+          )}
           {(() => {
             const used = new Map<string, number>()
-            return clouds.filter((c) => c.first).map((c) => {
+            return anchors.map((c) => {
               const k = `${Math.round(c.r.x)}:${Math.round(c.r.y)}`
               const slot = used.get(k) ?? 0
               used.set(k, slot + 1)
               return { ...c, slot }
             })
           })()
-            .map(({ key, f, r, slot }) => {
+            .map(({ key, f, r, slot, lead }) => {
               const st = statuses[f.id] ?? 'open'
               const n = numbers.get(f.id) ?? 0
-              const cx = r.x + 2 + slot * br * 2.35
-              const cy = r.y + 2
+              // exact marks: the balloon sits up and to the left of the mark, on a short leader, so it never covers what it points at
+              const cx = lead ? r.x - br * 2.2 - slot * br * 2.35 : r.x + 2 + slot * br * 2.35
+              const cy = lead ? r.y - br * 1.6 : r.y + 2
               const color = f.severity === 'critical' ? '#C2321F' : f.severity === 'major' ? '#D9690B' : '#64748B'
               return (
                 <g key={`b-${key}`} className="balloon" data-fid={f.id} opacity={st === 'dismissed' ? 0.25 : activeId && activeId !== f.id ? 0.45 : 1}>
+                  {lead && <path className="leader" d={`M${cx + br * 0.7} ${cy + br * 0.7} L${r.x} ${r.y}`} stroke={color} strokeWidth={sw * 0.6} fill="none" />}
                   {st === 'fixed' ? (
                     <g className="seal-pop" key="sealed">
                       <path d={sealPath(cx, cy, br * 1.02, br * 0.33)} fill="#E9B824" stroke="#C9A227" strokeWidth={sw * 0.4} data-fid={f.id} />
@@ -237,8 +295,23 @@ export default function SheetViewer({ sheet, source, findings, numbers, statuses
                 </g>
               )
             })}
+          {active && spots[spot] && (() => {
+            const r = spots[spot].rect, pad = Math.max(6, 10 / view.z)
+            return <rect key={`ring-${arrived}`} className={`spot-ring ${active.severity}`} x={r.x - pad} y={r.y - pad} width={r.w + 2 * pad} height={r.h + 2 * pad} rx={pad} strokeWidth={3 / view.z} />
+          })()}
         </svg>
       </div>
+
+      {spots.length > 1 && (
+        <div className="spotnav no-print" role="group" aria-label="Places on the sheet for this item">
+          <button onClick={() => step(-1)} aria-label="Previous place (shortcut: left arrow)">‹</button>
+          <span aria-live="polite">
+            <b>{spot + 1}</b> of {spots.length}
+            {spots[spot]?.label ? <em>{spots[spot].label.length > 28 ? spots[spot].label.slice(0, 27) + '…' : spots[spot].label}</em> : null}
+          </span>
+          <button onClick={() => step(1)} aria-label="Next place (shortcut: right arrow)">›</button>
+        </div>
+      )}
 
       <div className="legend no-print" aria-hidden="true">
         <span><i style={{ background: '#C2321F' }} />Critical</span>
@@ -251,7 +324,7 @@ export default function SheetViewer({ sheet, source, findings, numbers, statuses
         <button onClick={() => zoomBy(1 / 1.25)} aria-label="Zoom out"><MinusIcon /></button>
         <span className="zoom">{Math.round(view.z * 100)}%</span>
         <button onClick={() => zoomBy(1.25)} aria-label="Zoom in"><PlusIcon /></button>
-        <button onClick={() => fit(true)} aria-label="Fit sheet"><FitIcon /></button>
+        <button onClick={() => { focusRef.current = null; fit(true) }} aria-label="Fit sheet"><FitIcon /></button>
       </div>
     </div>
   )

@@ -3,7 +3,7 @@
 import { PDFDocument } from 'pdf-lib'
 import type { Source } from './pdf'
 import type { Finding, Rect, SheetResult, Status } from './types'
-import { buildMarkupPdf, markText, markupsCsv, SEV_WORD, type Mark, type CsvRow } from './markups'
+import { buildMarkupPdf, markText, markupsCsv, SEV_WORD, type MarkupMark, type CsvRow } from './markups'
 
 type Args = { source: Source; sheets: SheetResult[]; setFindings: Finding[]; statuses: Record<string, Status> }
 
@@ -55,12 +55,13 @@ async function imagePdf(url: string, w: number, h: number): Promise<Uint8Array> 
 
 export async function exportMarkupPdf(a: Args): Promise<{ blob: Blob; count: number }> {
   const list = ordered(a)
-  const marks: Mark[] = []
+  const marks: MarkupMark[] = []
   const notesOnPage = new Map<number, number>()
   let bytes: Uint8Array
   // Sheet coordinates (scale 1, y down) -> PDF user space
   let toPdf: (page: number, r: Rect) => Promise<[number, number, number, number]>
   let notePoint: (page: number, k: number) => Promise<[number, number]>
+  let pt: (page: number, x: number, y: number) => Promise<[number, number]>
   if (a.source.kind === 'pdf') {
     const doc = a.source.doc
     bytes = await doc.getData()
@@ -79,17 +80,34 @@ export async function exportMarkupPdf(a: Args): Promise<{ blob: Blob; count: num
       const v = await vp(p)
       return v.convertToPdfPoint(24, 24 + k * 30) as [number, number]
     }
+    pt = async (p, x, y) => (await vp(p)).convertToPdfPoint(x, y) as [number, number]
   } else {
     const { url, width: W, height: H } = a.source
     bytes = await imagePdf(url, W, H)
     toPdf = async (_p, r) => [r.x, H - (r.y + r.h), r.x + r.w, H - r.y]
     notePoint = async (_p, k) => [24, H - 24 - k * 30]
+    pt = async (_p, x, y) => [x, H - y]
   }
   for (const { f, n, page } of list) {
     const contents = markText(f, n)
     const subject = `Golden Permit: ${SEV_WORD[f.severity]}`
     const pdfPage = a.source.kind === 'pdf' ? page : 1
-    if (f.regions.length) {
+    if (f.marks?.length) {
+      // exact marks: underline the text, draw along the line; grouped as one item in Bluebeam
+      for (const [i, m] of f.marks.entries()) {
+        const c = i ? `${n}. (continued) ${f.title}` : contents
+        const base = { page: pdfPage, severity: f.severity, subject, contents: c, id: `${f.id}-m${i}`, group: f.id }
+        if (m.kind === 'text') {
+          const { x, y, w, h } = m.rect
+          const [ul, ur, ll, lr] = await Promise.all([pt(pdfPage, x, y), pt(pdfPage, x + w, y), pt(pdfPage, x, y + h), pt(pdfPage, x + w, y + h)])
+          const xs = [ul[0], ur[0], ll[0], lr[0]], ys = [ul[1], ur[1], ll[1], lr[1]]
+          marks.push({ ...base, rect: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], quad: [...ul, ...ur, ...ll, ...lr] })
+        } else {
+          const [a1, a2] = await Promise.all([pt(pdfPage, m.x1, m.y1), pt(pdfPage, m.x2, m.y2)])
+          marks.push({ ...base, rect: [Math.min(a1[0], a2[0]) - 3, Math.min(a1[1], a2[1]) - 3, Math.max(a1[0], a2[0]) + 3, Math.max(a1[1], a2[1]) + 3], line: [...a1, ...a2] })
+        }
+      }
+    } else if (f.regions.length) {
       for (const [i, r] of f.regions.entries())
         marks.push({ page: pdfPage, rect: await toPdf(pdfPage, r), severity: f.severity, subject, contents: i ? `${n}. (continued) ${f.title}` : contents, id: `${f.id}-${i}` })
     } else {

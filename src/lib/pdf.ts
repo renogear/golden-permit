@@ -2,6 +2,7 @@ import * as pdfjs from 'pdfjs-dist'
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 import { textItems, type RawText } from './pdftext'
+import { extractSegments, type Ops, type Seg } from './vectors'
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl
 
@@ -16,12 +17,26 @@ export async function openPdf(data: ArrayBuffer): Promise<PDFDocumentProxy> {
   }).promise
 }
 
+/* Vector lines per page, kept in memory for this document only (never saved: they can be large).
+   Re-analysis (for example after the sheet type is corrected) reads them from here. */
+const segCache = new WeakMap<PDFDocumentProxy, Map<number, Seg[]>>()
+export const cachedSegs = (doc: PDFDocumentProxy, n: number) => segCache.get(doc)?.get(n)
+
 export async function readPage(doc: PDFDocumentProxy, n: number) {
   const page = await doc.getPage(n)
   const vp = page.getViewport({ scale: 1 })
   const tc = await page.getTextContent()
   const items = textItems(vp.transform, tc.items as RawText[], pdfjs.Util.transform)
-  return { width: vp.width, height: vp.height, items }
+  let segs: Seg[] = []
+  try {
+    const ol = await page.getOperatorList()
+    segs = extractSegments(ol.fnArray, ol.argsArray, pdfjs.OPS as unknown as Ops, vp.transform)
+  } catch {
+    // a page whose drawing can't be read still gets its text checks
+  }
+  if (!segCache.has(doc)) segCache.set(doc, new Map())
+  segCache.get(doc)!.set(n, segs)
+  return { width: vp.width, height: vp.height, items, segs }
 }
 
 // pdf.js refuses two renders into one canvas at once ("Cannot use the same canvas during

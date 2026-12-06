@@ -1,7 +1,7 @@
 import type { Finding, NotChecked, Passed, SheetResult } from './types'
 import { floridaSetChecks } from './flchecks'
 import { CA, cite, editionFor, isUniversal, ruleOf, selectPack, stateName, type Guard } from '../rules'
-import { codeEdition, codeEditionText, latestPlanDate } from './checks-extra'
+import { codeEdition, codeEditionText, todayISO } from './checks-extra'
 import { briefDate } from './brief'
 
 /*
@@ -82,6 +82,7 @@ export function finalize(input: SheetResult[], juris: string, opts: { cityLayer?
 
   // 4. Most-flagged set items (universal: they hold in any jurisdiction)
   const all = sheets.map(textOf).join('\n')
+  sheets = coRequired(sheets, all)
   const kinds = new Set(sheets.map((s) => s.kind))
   const many = sheets.length > 1
   if (!opts.cityLayer) {
@@ -99,13 +100,14 @@ export function finalize(input: SheetResult[], juris: string, opts: { cityLayer?
   // 3. Jurisdiction guard
   const sel = selectPack(juris, sheets)
   const isCA = sel.pack?.state === 'CA'
-  const date = briefDate() ?? latestPlanDate(sheets)
-  const edition = isCA || !sel.pack ? codeEdition(sheets).y : Number(editionFor(sel.pack, briefDate() ?? latestPlanDate(sheets)))
+  const date = briefDate()
+  // the edition in effect for an application filed today, unless the brief gives an earlier application date
+  const edition = isCA || !sel.pack ? codeEdition(sheets).y : Number(editionFor(sel.pack, briefDate() ?? todayISO()))
   const edLabel = sel.pack && !isCA ? sel.pack.editions[String(edition)]?.label : undefined
   const checkedAgainst = sel.guard
     ? `${sel.guard.message}: only plan-completeness checks ran`
     : isCA ? codeEditionText(sheets)
-    : `Checked against the ${sel.pack!.code}, ${edLabel}${briefDate() ? `, going by the ${date} application date in your project brief` : date ? ', going by the latest date on the plans' : ''}`
+    : `Checked against the ${sel.pack!.code}, ${edLabel}${date ? `, going by the ${date} application date in your project brief` : ', the edition for applications filed today. Already applied under an earlier edition? Add the application date in the project brief'}`
   if (sel.mismatch) {
     const m = sel.mismatch
     setFindings.push({ id: 'set-jurisdiction-match', page: sheets[0].page, topic: 'other', severity: 'major', verdict: 'NEEDS_REVIEW', title: `These plans look drawn for ${stateName(m.planState)}, not ${stateName(m.officeState)}`, code: 'Plan submittal', codeTitle: 'Permit office', measured: `The plans show “${m.evidence}”. The permit office is ${m.office}`, why: `Each state adopts its own residential code. Plans that cite ${stateName(m.planState)} code or a ${stateName(m.planState)} address won’t match what ${m.office} reviews against, and this check ran against the permit office’s state.`, fix: `Confirm the permit office. If it’s right, update the code references and project address on the plans; if not, change the permit office and check again.`, regions: [], confidence: 0.8, evidence: [m.evidence] })
@@ -170,4 +172,39 @@ export function finalize(input: SheetResult[], juris: string, opts: { cityLayer?
 function dedupe(list: NotChecked[]) {
   const seen = new Set<string>()
   return list.filter((n) => { const k = ruleOf(n.id).rule + ruleOf(n.id).subject; if (seen.has(k)) return false; seen.add(k); return true })
+}
+
+/* CO alarms are required only where the home has a fuel-burning appliance or fireplace, or an attached garage
+   that opens to the house (2025 CRC R311.2; 2022 CRC R315.2). A missing CO alarm is a failure only when the set
+   shows one of those; with neither shown it needs review; an all-electric note with no garage means none needed. */
+export function coRequired<T extends { findings: Finding[]; passed: Passed[]; rooms: { name: string }[] }>(sheets: T[], all: string): T[] {
+  const t = all.toUpperCase()
+  const fuel = t.match(/[^\n]{0,40}\b(NATURAL GAS|GAS\b(?!\s*(?:METER\s*)?NONE)|FIREPLACE|FURNACE|PROPANE|WOOD[- ]?STOVE|B-VENT)[^\n]{0,30}/)
+  const garageRoom = sheets.some((s) => (s.rooms ?? []).some((r) => /GARAGE/i.test(r.name))) || /DOOR BETWEEN (THE )?GARAGE AND|ATTACHED GARAGE/.test(t)
+  const garage = garageRoom && !/DETACHED GARAGE/.test(t)
+  const allElectric = /ALL[- ]ELECTRIC/.test(t)
+  // the phrase around the match, cut at whole words ("WATER HEATER: TANKLESS, GAS, EXTERIOR WALL MOUNTED")
+  const phrase = fuel ? fuel[0].replace(/\s+/g, ' ').trim().replace(/^\S*\s/, (m) => (fuel[0].trimStart().startsWith(m.trim()) && /^[\d.]+\s$/.test(m) ? '' : m)).replace(/\s\S*$/, '').replace(/^\d+\.\s*/, '').replace(/[,;:]$/, '') : ''
+  const why = fuel ? `the plans show “${phrase}”` : garage ? 'the plans show an attached garage' : ''
+  return sheets.map((s) => {
+    // a general note promising CO alarms means they're intended: missing locations stay a failure
+    const i = s.findings.findIndex((f) => f.topic === 'co' && /not shown|No CO alarm shown/.test(f.title) && !/general note/.test(f.title))
+    if (i < 0) return s
+    const f = s.findings[i]
+    if (why) {
+      const findings = [...s.findings]
+      findings[i] = { ...f, measured: `${f.measured}. CO alarms are required here: ${why}`, evidence: [...(f.evidence ?? []), ...(fuel ? [phrase] : [])] }
+      return { ...s, findings }
+    }
+    if (allElectric)
+      return { ...s, findings: s.findings.filter((_, k) => k !== i), passed: [...s.passed, { id: f.id, page: f.page, title: 'CO alarms not required', code: f.code, detail: 'The plans note an all-electric home and show no attached garage', confidence: 0.7 }] }
+    const findings = [...s.findings]
+    findings[i] = {
+      ...f, verdict: 'NEEDS_REVIEW', severity: 'minor', confidence: 0.5,
+      title: 'CO alarms aren’t shown, and the plans don’t say whether they’re required',
+      measured: `${f.measured}. No gas appliance, fireplace or attached garage was found in the text, and no “all-electric” note`,
+      fix: 'If the home has any gas appliance, fireplace or an attached garage, show CO alarms outside each sleeping area. If it has none, add a note saying so.',
+    }
+    return { ...s, findings }
+  })
 }

@@ -1,7 +1,7 @@
 /* Markup export: findings become standard PDF annotations that Bluebeam, Acrobat and pdf.js list as markups. */
 import { describe, expect, it } from 'vitest'
 import { PDFDocument } from 'pdf-lib'
-import { buildMarkupPdf, markupsCsv, markText, type Mark } from '../src/lib/markups'
+import { buildMarkupPdf, markupsCsv, markText, type MarkupMark } from '../src/lib/markups'
 import type { Finding } from '../src/lib/types'
 
 async function blankPdf(pages = 2) {
@@ -24,7 +24,7 @@ const f = (over: Partial<Finding> = {}): Finding => ({
 
 describe('markup export', () => {
   it('writes cloud markups with the finding text onto the right pages', async () => {
-    const marks: Mark[] = [
+    const marks: MarkupMark[] = [
       { page: 1, rect: [100, 600, 150, 640], severity: 'major', subject: 'Golden Permit: Major', contents: markText(f(), 1), id: 'p1-r310' },
       { page: 2, rect: [10, 10, 60, 60], severity: 'critical', subject: 'Golden Permit: Critical', contents: '2. Smoke alarm missing', id: 'p2-smoke' },
     ]
@@ -45,6 +45,22 @@ describe('markup export', () => {
     const out2 = await buildMarkupPdf(out1, [{ page: 1, note: true, rect: [20, 760, 40, 780], severity: 'minor', subject: 's', contents: 'set-level item', id: 'b' }])
     const a = await annotsOf(out2, 1)
     expect(a.map((x: { subtype: string }) => x.subtype).sort()).toEqual(['Square', 'Text'])
+  })
+
+  it('writes exact marks as grouped Underline and Line markups', async () => {
+    const base = { page: 1, severity: 'major' as const, subject: 'Golden Permit: Major', group: 'p1-r304' }
+    const marks: MarkupMark[] = [
+      { ...base, id: 'p1-r304-m0', contents: '1. Bedroom 2 is under 70 sq ft', rect: [100, 600, 160, 610], quad: [100, 610, 160, 610, 100, 600, 160, 600] },
+      { ...base, id: 'p1-r304-m1', contents: '1. (continued) Bedroom 2 is under 70 sq ft', rect: [97, 497, 253, 503], line: [100, 500, 250, 500] },
+    ]
+    const a = await annotsOf(await buildMarkupPdf(await blankPdf(1), marks), 1)
+    const ul = a.find((x: { subtype: string }) => x.subtype === 'Underline')
+    const ln = a.find((x: { subtype: string }) => x.subtype === 'Line')
+    expect(ul.quadPoints).toBeDefined()
+    expect(ul.contentsObj.str).toContain('under 70 sq ft')
+    expect(ln.lineCoordinates.map(Math.round)).toEqual([100, 500, 250, 500])
+    expect(ln.inReplyTo).toBe(ul.id) // grouped: one item in the markups list
+    expect(ln.replyType).toBe('Group')
   })
 
   it('never says the plans comply, and states the verdict', () => {

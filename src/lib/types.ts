@@ -13,9 +13,23 @@ export type Room = {
   areaSqFt?: number
   ceilingFt?: number
   rect?: Rect
+  /** how the room's extent is known: its drawn walls, its stated size, or only a box around its name */
+  rectFrom?: 'walls' | 'size' | 'label'
   /** where the size came from: under the label, beside it, or dimension strings near it */
   sizeFrom?: 'label' | 'beside' | 'dimstrings'
+  /** the text the size and ceiling height were read from (dimension strings: both) */
+  sizeItems?: TextItem[]
+  clgItem?: TextItem
+  /** inner wall faces, when the vector walls agree with the stated size: [x1, y1, x2, y2] in sheet units */
+  walls?: Record<'left' | 'right' | 'up' | 'down', [number, number, number, number]>
+  /** the dimension lines the room's size was read from (vector PDFs) */
+  dimLines?: [number, number, number, number][]
 }
+
+/** Exactly what a finding is about on the sheet: the characters it read, or the drawn line it measured. */
+export type Mark =
+  | { kind: 'text'; rect: Rect; str: string }
+  | { kind: 'line'; x1: number; y1: number; x2: number; y2: number; role: 'wall' | 'dimension' | 'opening' }
 
 export type Topic =
   | 'area' | 'width' | 'ceiling' | 'smoke' | 'co' | 'egress' | 'titleblock' | 'schedule' | 'scale'
@@ -38,6 +52,8 @@ export type Finding = {
   why: string
   fix: string
   regions: Rect[]
+  /** precise marks (underlined text, highlighted lines); when absent, regions are clouded */
+  marks?: Mark[]
   ai?: boolean
   /** FAIL: a reviewer is likely to flag it. NEEDS_REVIEW: found but ambiguous (estimated, or read with low certainty). */
   verdict?: 'FAIL' | 'NEEDS_REVIEW'
