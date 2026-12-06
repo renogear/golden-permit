@@ -56,3 +56,14 @@ describe('CO alarms: required only with fuel burning or an attached garage', () 
     expect(s.findings[0].verdict).toBe('NEEDS_REVIEW')
   })
 })
+
+import { SCALE_RE } from '../src/lib/engine'
+describe('drawing scale', () => {
+  const inches = (s: string) => { const m = s.match(SCALE_RE)!; return m[2] ? Number(m[1]) / Number(m[2]) : Number(m[1]) }
+  it('reads 1/4" = 1\'-0" however it is spaced', () => {
+    expect(inches('SCALE: 1/4" = 1\'-0"')).toBe(0.25)
+    expect(inches('1/ 4"=1\'-0"')).toBe(0.25)
+    expect(inches('1 / 8" = 1\'-0"')).toBe(0.125)
+    expect(inches('SCALE 3" = 1\'-0"')).toBe(3)
+  })
+})

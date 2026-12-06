@@ -31,7 +31,8 @@ const ROOM_PATTERNS: [RegExp, Room['kind']][] = [
 const DIM_RE = /(\d+)\s*'\s*-?\s*(\d+(?:\.\d+)?)?\s*"?\s*[xX×]\s*(\d+)\s*'\s*-?\s*(\d+(?:\.\d+)?)?\s*"?/
 const CLG_RE = /(\d+)\s*'\s*-?\s*(\d+(?:\.\d+)?)?\s*"?\s*(CLG|CEILING|C\.H\.|CLG\.?\s*HT)/i
 const FT_ONLY = /^\s*(\d+)\s*'\s*-?\s*(\d+(?:\.\d+)?)?\s*"?\s*$/
-const SCALE_RE = /(?:SCALE\s*:?\s*)?\b(\d+)(?:\/(\d+))?\s*"\s*=\s*1\s*'\s*-?\s*0?\s*"?/i
+// "1/4" = 1'-0"", also written "1/ 4"=1'-0"" (AutoCAD text with a space after the slash)
+export const SCALE_RE = /(?:SCALE\s*:?\s*)?(?<![\d/]\s?)\b(\d+)(?:\s*\/\s*(\d+))?\s*"\s*=\s*1\s*'\s*-?\s*0?\s*"?/i
 
 const ft = (f: string, i?: string) => Number(f) + (i ? Number(i) / 12 : 0)
 const fmtFt = (v: number) => {
@@ -229,7 +230,10 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
         .sort((a, b) => Math.abs(a.y - ly) - Math.abs(b.y - ly))[0]
       const vt = items.filter((o) => o.vertical && FT_ONLY.test(o.str) && Math.abs(o.y + o.h / 2 - ly) < Math.max(it.w, 30) && Math.abs(o.x - lx) > it.h * 2 && Math.abs(o.x - lx) < it.h * 30)
         .sort((a, b) => Math.abs(a.x - lx) - Math.abs(b.x - lx))[0]
-      if (hz && vt) {
+      // On a vector PDF the nearest strings must also measure what they say: each one labels a line of that drawn
+      // length. Otherwise the pair is probably a closet or a wall run next to the room, not the room.
+      const checked = (o: TextItem) => !vecDims.length || vecDims.some((k) => k.text.src === o)
+      if (hz && vt && checked(hz) && checked(vt)) {
         const a = hz.str.match(FT_ONLY)!, b = vt.str.match(FT_ONLY)!
         room.widthFt = ft(a[1], a[2])
         room.depthFt = ft(b[1], b[2])
@@ -259,16 +263,19 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
     const wb = wallLines && scaleFtPerPt ? roomFromWalls(wallLines, it, 1 / scaleFtPerPt, { w: room.widthFt, d: room.depthFt }, { hard: hardWalls, others: roomNames.filter((n) => n.it !== it) }) : undefined
     if (wb && room.widthFt && room.depthFt) {
       room.rect = wb.rect
+      room.rectFrom = 'walls'
       const { x, y, w: rw, h: rh } = wb.rect
       room.walls = { left: [x, y, x, y + rh], right: [x + rw, y, x + rw, y + rh], up: [x, y, x + rw, y], down: [x, y + rh, x + rw, y + rh] }
     } else if (opts.units !== 'px' && scaleFtPerPt && room.widthFt && room.depthFt) {
       const w = room.widthFt / scaleFtPerPt
       const h = room.depthFt / scaleFtPerPt
       room.rect = clampRect({ x: cx - w / 2 + 6, y: cy - h / 2 + 6, w: w - 12, h: h - 12 }, W, H)
+      room.rectFrom = 'size'
     } else {
       const block = { x: Math.min(it.x, dimItem?.x ?? it.x), y: it.y, w: Math.max(it.w, dimItem?.w ?? 0), h: bottom - it.y }
       const found = opts.roomBox?.(block)
       room.rect = clampRect(found ?? pad(block, Math.max(14, it.h * 1.4)), W, H)
+      room.rectFrom = found ? 'walls' : 'label'
     }
     rooms.push(room)
   }
@@ -488,7 +495,20 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
       const missing = sleeping.filter((r) => !at.includes(r))
       const outside = at.filter((r) => !r || r.kind !== 'sleeping').length
       const where = [...new Set(at.filter(Boolean).map((r) => r!.name))].join(', ')
-      if (missing.length || !outside)
+      // A bedroom whose edges we only guessed from its name can't be said to have no alarm: the symbol may be inside it
+      const unsure = missing.length > 0 && missing.every((r) => r.rectFrom === 'label')
+      if (unsure)
+        add({
+          id: `p${page}-r314`, topic: 'smoke', severity: 'minor', verdict: 'NEEDS_REVIEW', confidence: 0.4, evidence: [...smokeToks].map((t) => `legend: ${t}`),
+          title: `Check there’s a smoke alarm in ${missing.map((r) => r.name).join(', ')}`,
+          code: 'CRC R314.3', codeTitle: 'Smoke alarm locations',
+          measured: `${smokeSyms.length} smoke alarm symbol${smokeSyms.length > 1 ? 's' : ''} found. The edges of ${missing.length > 1 ? 'these rooms' : 'this room'} couldn’t be read from the drawing, so whether one is inside couldn’t be confirmed`,
+          required: 'In each sleeping room, outside each sleeping area, and on every story',
+          why: 'Each bedroom needs its own smoke alarm. This one needs a look on the sheet.',
+          fix: `Confirm a smoke alarm symbol is inside ${missing.map((r) => r.name).join(', ')}.`,
+          regions: missing.map((r) => r.rect!).filter(Boolean),
+        })
+      else if (missing.length || !outside)
         add({
           id: `p${page}-r314`, topic: 'smoke', severity: 'major', confidence: 0.8, evidence: [...smokeToks].map((t) => `legend: ${t}`),
           title: missing.length ? `No smoke alarm shown in ${missing.map((r) => r.name).join(', ')}` : 'No smoke alarm shown outside the bedrooms',
@@ -528,8 +548,22 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
     }
 
     // R315 carbon monoxide alarms: outside each sleeping area
-    const coOut = coSyms.map((o) => roomAt(o)).filter((r) => !r || r.kind !== 'sleeping')
+    const coAt = coSyms.map((o) => roomAt(o))
+    const coOut = coAt.filter((r) => !r || r.kind !== 'sleeping')
+    // every CO symbol "in a bedroom" only because the bedroom's edges were guessed from its name: can't call it a failure
+    const coUnsure = coSyms.length > 0 && !coOut.length && coAt.every((r) => r?.rectFrom === 'label')
     if (coSyms.length && coOut.length) pass({ id: `p${page}-r315`, title: 'CO alarms shown', code: 'CRC R315', detail: `${coSyms.length} CO alarm symbol${coSyms.length > 1 ? 's' : ''} (legend “${[...coToks].join(', ')}”) outside the bedrooms`, confidence: 0.8, evidence: [...coToks] })
+    else if (coUnsure)
+      add({
+        id: `p${page}-r315`, topic: 'co', severity: 'minor', verdict: 'NEEDS_REVIEW', confidence: 0.4, evidence: [...coToks],
+        title: 'Check a CO alarm is outside each sleeping area',
+        code: 'CRC R315', codeTitle: 'Carbon monoxide alarms',
+        measured: `${coSyms.length} CO alarm symbol${coSyms.length > 1 ? 's' : ''} found near bedrooms whose edges couldn’t be read from the drawing`,
+        required: 'Outside each sleeping area when the home has a fuel-burning appliance or an attached garage',
+        why: 'CO alarms belong in the area outside the bedrooms. Whether these are inside or outside needs a look on the sheet.',
+        fix: 'Confirm at least one CO alarm sits outside each sleeping area.',
+        regions: coSyms.map((o) => pad({ x: o.x, y: o.y, w: o.w, h: o.h }, 10)),
+      })
     else if (!coSyms.length && coLegend) legendOnly('CO alarms', 'r315', 'CRC R315', coLegend)
     else if (!coSyms.length && xrefs.some((x) => x.topic === 'co')) {
       const x = xrefs.find((x) => x.topic === 'co')!

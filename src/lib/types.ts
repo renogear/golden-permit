@@ -13,6 +13,8 @@ export type Room = {
   areaSqFt?: number
   ceilingFt?: number
   rect?: Rect
+  /** how the room's extent is known: its drawn walls, its stated size, or only a box around its name */
+  rectFrom?: 'walls' | 'size' | 'label'
   /** where the size came from: under the label, beside it, or dimension strings near it */
   sizeFrom?: 'label' | 'beside' | 'dimstrings'
   /** the text the size and ceiling height were read from (dimension strings: both) */
