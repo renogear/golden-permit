@@ -23,7 +23,7 @@ export const LANDING_CHECKS: LandingCheck[] = [
   { title: 'Roof drainage', desc: 'Gutters, downspouts or drains on the roof plan', rules: ['roof-drainage'] },
   { title: 'Cover sheet', desc: 'Scope of work and area data', rules: ['project-description', 'project-data'] },
   { title: 'Submittal basics', desc: 'Scale, schedules, title block and preparer', rules: ['scale', 'window-schedule', 'door-schedule', 'titleblock'] },
-  { title: 'Plan set contents', desc: 'Cover, site plan, elevations, sections, Title 24, structural calcs', rules: ['set-contents', 'energy-docs', 'structural-calcs'] },
+  { title: 'Plan set contents', desc: 'Cover, site plan, elevations, sections, energy forms, structural calcs', rules: ['set-contents', 'energy-docs', 'structural-calcs'] },
 ]
 
 /** "CRC R312.1, R312.2" ("" for plan-submittal checks with no code section): the pack's sections for the current edition, the code name written once per run. */
