@@ -25,7 +25,10 @@ async def main():
             await pg.locator('.respond-sheets input').nth(3).fill('S1.0, S1.1')
             bar = await pg.inner_text('.respond-bar')
             await pg.locator('.respond-bar').scroll_into_view_if_needed(); await pg.screenshot(path=f'/tmp/resp-{tag}.png')
-            await pg.get_by_role('button', name='Export response letter').click(); await pg.wait_for_selector('.toast', timeout=20000)
+            # wait for the file itself: the Mark fixed toast can still be on screen, so a toast alone doesn't mean the export finished
+            await pg.evaluate('window.__mock.lastDownload = undefined')
+            await pg.get_by_role('button', name='Export response letter').click()
+            await pg.wait_for_function('window.__mock.lastDownload && /\\.pdf$/.test(window.__mock.lastDownload.filename)', timeout=30000)
             toast = await pg.inner_text('.toast')
             d = await pg.evaluate("""async () => { const r = window.__mock.lastDownload; const u = new Uint8Array(await r.data.arrayBuffer()); let s=''; for (const x of u) s += String.fromCharCode(x); return {name: r.filename, b64: btoa(s)} }""")
             f = tempfile.NamedTemporaryFile(suffix='.pdf', delete=False); f.write(base64.b64decode(d['b64'])); f.close()
