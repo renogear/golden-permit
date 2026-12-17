@@ -20,7 +20,7 @@ async def main():
         bill0 = await pg.evaluate("fetch('/api/billing').then(r=>r.json())")
         for i in range(2):
             await pg.goto(BASE + '/'); await pg.wait_for_timeout(1500)
-            await pg.set_input_files('input[type=file]', '/home/claude/golden-permit/public/samples/sample-plan-set.pdf')
+            await pg.set_input_files('input[type=file]', 'public/samples/sample-plan-set.pdf')
             await pg.wait_for_selector('.fcard', timeout=60000); await pg.wait_for_timeout(3500)
             pay = await pg.locator('.paywall').count()
             print('upload', i + 1, '| paywall shown:', bool(pay))

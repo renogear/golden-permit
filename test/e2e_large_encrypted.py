@@ -1,3 +1,4 @@
+import os
 # Build the fixture first: qpdf public/samples/synthetic-test-plan.pdf --add-attachment <any 26 MB file> -- /tmp/big-set.pdf
 # Serve dist/ on :8771, then run this.
 import asyncio, json
@@ -7,7 +8,7 @@ async def main():
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
         pg = await b.new_page(viewport={'width':1440,'height':900}); errs=[]
         pg.on('pageerror', lambda e: errs.append('ERR: '+str(e)[:300]))
-        await pg.add_init_script(path='/home/claude/golden-permit/test/mock.js')
+        await pg.add_init_script(path='test/mock.js')
         await pg.goto('http://localhost:8771/index.html'); await pg.wait_for_timeout(1000)
         await pg.set_input_files('input[type=file]', '/tmp/big-set.pdf')
         await pg.wait_for_selector('.savechip', timeout=60000)
@@ -20,6 +21,6 @@ async def main():
         await pg.locator('ul.rows button, button.td-main').first.click(); await pg.wait_for_selector('.savechip', timeout=60000)
         print('reopened:', (await pg.inner_text('.verdict-h')))
         print('\n'.join(errs)); await b.close()
-        assert f['size'] == 26015692 and len(f['parts']) == 3, 'large file was not split into encrypted parts'
+        assert f['size'] == os.path.getsize('/tmp/big-set.pdf') and len(f['parts']) == 3, 'large file was not split into encrypted parts'
         assert not errs, 'page errors'
 asyncio.run(main())
