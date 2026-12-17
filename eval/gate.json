@@ -1,0 +1,60 @@
+{
+ "fixtures": 66,
+ "planted": 253,
+ "fail": 164,
+ "letterPct": 96.5,
+ "rules": {
+  "area-consistency": {
+   "planted": 1,
+   "fail": 1
+  },
+  "ceiling-height": {
+   "planted": 1,
+   "fail": 1
+  },
+  "co-alarms": {
+   "planted": 62,
+   "fail": 57
+  },
+  "egress-size": {
+   "planted": 56,
+   "fail": 0
+  },
+  "lot-coverage": {
+   "planted": 1,
+   "fail": 0
+  },
+  "project-description": {
+   "planted": 1,
+   "fail": 1
+  },
+  "roof-drainage": {
+   "planted": 1,
+   "fail": 1
+  },
+  "room-area": {
+   "planted": 64,
+   "fail": 41
+  },
+  "room-width": {
+   "planted": 1,
+   "fail": 1
+  },
+  "rooms-detected": {
+   "planted": 1,
+   "fail": 0
+  },
+  "site-drainage": {
+   "planted": 1,
+   "fail": 1
+  },
+  "site-utilities": {
+   "planted": 1,
+   "fail": 1
+  },
+  "smoke-alarms": {
+   "planted": 62,
+   "fail": 59
+  }
+ }
+}
