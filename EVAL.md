@@ -200,3 +200,39 @@ With one uploaded sheet, a check that finds nothing reports Not checked, never a
 - **Fixtures:** 5 new synthetic plans (`wintag-*`): three tags too small (hung, slider, fixed) and two big enough (slider, casement) as false-positive controls. The eval printout now marks a fixture as failing on any verdict outside its accepted list, matching `npm test` (it used to count only silent misses).
 - **Numbers:** 64 of 64 fixtures pass, 0 silent misses, 0 false positives. Synthetic letters: 96.4% of comments caught. 154 of 154 unit tests pass; all 10 browser tests pass.
 - **Report PDF (audit A10).** The pages are still rendered pictures, so they look exactly as before, but each page now carries an invisible text layer. Comments can be searched and copied. `test/e2e_report_text.py` checks that the first finding's title can be extracted from the exported PDF.
+
+## Dec 16: real comment letters (topic coverage) and five new plan-set checks
+
+**Data.** 8 comment letters that two partner firms sent us: 7 responses to city comments from one California firm (Marin County, Mill Valley, Sausalito, San Anselmo, Healdsburg) and one firm's list of comments from South Carolina and Georgia offices. That's 313 comments after removing text that isn't a comment. The plan sets they were written on were **not** included. So this measures **topic coverage** (is there a check for what the city asked?), not the catch rate. The letters stay private and are not in this repo.
+
+**How each comment was labeled** (by hand, one reader, so treat it as a first pass):
+- *covered*: an existing check is on the same topic
+- *checkable*: a reviewer could answer it from the drawings alone, but there's no check
+- *not checkable*: needs another agency, a fee, a form, engineering judgment, a condition of approval or a site visit
+
+| | Comments | Covered | Checkable, no check | Not checkable from drawings |
+|---|---|---|---|---|
+| Residential | 122 | 15 (12%) | 61 (50%) | 46 (38%) |
+| Commercial | 187 | 14 (7%) | 88 (47%) | 85 (45%) |
+| All (incl. 4 unclear) | 313 | 29 (9%) | 152 (49%) | 132 (42%) |
+
+- **60% of the comments are on commercial projects.** Firms sent what they had, not only houses.
+- **Most frequent residential gaps:** site plan items (utilities, easements, driveway and parking dimensions), grading and drainage, septic and wells, pools and spas, project data (areas, lot coverage), roof drainage, flood notes, and numbers that disagree between sheets.
+- **Most frequent commercial gaps:** accessibility (CBC 11B), the code analysis (occupancy, construction type, occupant load), special inspections, and missing trade sheets.
+
+**New checks (any jurisdiction):**
+
+| Check | Flags when | Verdict |
+|---|---|---|
+| `area-consistency` | the same labeled area (for example "conditioned area") has different values on two sheets | FAIL, minor; quotes both |
+| `site-utilities` | a readable site plan shows no gas, electric, water, or sewer or septic | FAIL, minor |
+| `site-drainage` | a readable site plan shows no drainage (slopes, downspouts, drains) | FAIL, minor |
+| `lot-coverage` | no lot coverage or impervious-area table anywhere in a multi-sheet set | NEEDS REVIEW (not every office requires it) |
+| `roof-drainage` | a roof plan shows no gutters, downspouts, scuppers or roof drains | FAIL, minor |
+| `project-description`, `project-data` | the cover sheet has no scope-of-work block, or no area data | FAIL, minor |
+
+With no site plan or roof plan uploaded, those checks are NOT CHECKED with the reason; with one sheet uploaded, nothing is flagged as missing from the set.
+
+- **Fixtures:** `set-items-gaps` has every gap planted; `set-items-complete` is the control, where every new check must pass. 66 of 66 fixtures pass, with 0 silent misses and 0 false positives. On the bundled 5-sheet sample set, all seven new items pass.
+- **Unit tests:** 161 of 161 pass. This includes the area matcher on a data table where the label and number are separate text pieces, and it never compares different floors.
+- **Next data needed:** the plan sets these comments were written on (the first-round submittal). With those, we can measure what fraction of each letter the app catches.

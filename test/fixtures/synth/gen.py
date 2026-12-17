@@ -23,10 +23,10 @@ NOTES = {
   "symbols": ["ELECTRICAL LEGEND", "SD   SMOKE ALARM, HARDWIRED, INTERCONNECTED", "CO   CARBON MONOXIDE ALARM"],
 }
 
-def title_block(c, num='A2.1'):
+def title_block(c, num='A2.1', title='FLOOR PLAN'):
     c.setFont('Helvetica-Bold', 28); c.drawString(W - 260, 80, num)
     c.setFont('Helvetica', 10)
-    for i, t in enumerate(['SHEET TITLE', 'FLOOR PLAN', 'SHEET NUMBER', 'DATE', '11/20/2026', 'DRAWN BY', 'J. LOPEZ', 'PREPARED BY J. LOPEZ DESIGN, LIC. C-12345']):
+    for i, t in enumerate(['SHEET TITLE', title, 'SHEET NUMBER', 'DATE', '11/20/2026', 'DRAWN BY', 'J. LOPEZ', 'PREPARED BY J. LOPEZ DESIGN, LIC. C-12345']):
         c.drawString(W - 260, H - 80 - i * 16, t)
 
 def room(c, x, y, w_ft, d_ft, label, place, s=18):
@@ -127,6 +127,47 @@ def main():
         else:
             for v in m['violations']:
                 if v['id'] == 'egress': v['accept'] = ['FAIL', 'NEEDS_REVIEW']; v['why'] = f'tag {tags[0]} on the plan is too small to be an escape opening'
+        man.append(m)
+    # Four-sheet sets for the items real comment letters flag most (cover data, site utilities and drainage,
+    # lot coverage, roof drainage, an area stated two ways). One complete set as the control, one with every gap.
+    for name, ok in [('set-items-complete', True), ('set-items-gaps', False)]:
+        parts = []
+        f = os.path.join(OUT, f'_{name}-cover.pdf'); c = canvas.Canvas(f, pagesize=(W, H)); title_block(c, 'A0.1', 'COVER SHEET'); c.setFont('Helvetica', 12)
+        rows = (['PROJECT DESCRIPTION', 'NEW SINGLE-STORY RESIDENCE WITH ATTACHED GARAGE AND REAR DECK.', 'PROJECT DATA', 'CONDITIONED AREA: 1,624 SF', 'GARAGE AREA: 420 SF', 'DECK AREA: 180 SF',
+                 'LOT COVERAGE: EXISTING 0 SF, PROPOSED 2,044 SF (29%)', 'IMPERVIOUS AREA: NEW 2,310 SF']
+                if ok else ['PROJECT DATA', 'CONDITIONED AREA: 1,624 SF', 'GARAGE AREA: 420 SF'])
+        for i, t in enumerate(rows): c.drawString(120, H - 160 - i * 22, t)
+        c.save(); parts.append(f)
+        f = os.path.join(OUT, f'_{name}-site.pdf'); c = canvas.Canvas(f, pagesize=(W, H)); title_block(c, 'A1.0', 'SITE PLAN'); c.setFont('Helvetica', 12)
+        c.setLineWidth(1.5); c.rect(200, 300, 900, 600); c.rect(400, 450, 400, 300)
+        site = ["PROPERTY LINE", "20'-0\" FRONT SETBACK", "5'-0\" SIDE SETBACK", "25'-0\" REAR SETBACK", 'SCALE: 1" = 10\'-0"']
+        site += (['CONDITIONED AREA: 1,624 SF', '(E) GAS METER', '(N) ELECTRIC SERVICE, UNDERGROUND', '(E) SEWER LATERAL TO MAIN', 'GRADE TO SLOPE AWAY 5% MIN. FOR 10\'', 'DOWNSPOUT TO SPLASH BLOCK']
+                 if ok else ['CONDITIONED AREA: 1,640 SF'])
+        for i, t in enumerate(site):  # property-line notes under the drawing, the rest in a column at the right
+            if i < 5: c.drawString(220, 280 - i * 18, t)
+            else: c.drawString(1150, H - 200 - (i - 5) * 18, t)
+        c.save(); parts.append(f)
+        f = os.path.join(OUT, f'_{name}-floor.pdf'); draw(f, 'BEDROOM 2', 'under', 'boilerplate', num='A2.1'); parts.append(f)
+        f = os.path.join(OUT, f'_{name}-roof.pdf'); c = canvas.Canvas(f, pagesize=(W, H)); title_block(c, 'A3.1', 'ROOF PLAN'); c.setFont('Helvetica', 12)
+        c.rect(300, 300, 800, 500); c.line(300, 550, 1100, 550)
+        for i, t in enumerate(['ROOF PLAN   SCALE: 1/4" = 1\'-0"', '4:12 PITCH, CLASS A COMP. SHINGLES'] + (['5" K-STYLE GUTTER W/ LEAF SCREEN', '3x4 DOWNSPOUT, TYP. (4)'] if ok else [])):
+            c.drawString(320, 260 - i * 18, t)
+        c.save(); parts.append(f)
+        wtr = PdfWriter()
+        for pp in parts:
+            wtr.add_page(PdfReader(pp).pages[0])
+        wtr.write(os.path.join(OUT, f'{name}.pdf'))
+        for pp in parts: os.remove(pp)
+        m = manifest_for(name, f'{name}.pdf', 'BEDROOM 2', 'under', 'boilerplate')
+        items = ['area-consistency', 'site-utilities', 'site-drainage', 'roof-drainage', 'project-description', 'lot-coverage']
+        if ok:
+            m['controls'] += [{'rule': r, 'never': ['FAIL', 'NEEDS_REVIEW', 'NOT_CHECKED'], 'why': 'shown on the set'} for r in items]
+        else:
+            m['violations'] += [{'id': r, 'rule': r, 'subject': '', 'accept': ['FAIL', 'NEEDS_REVIEW'], 'why': w} for r, w in [
+                ('area-consistency', 'conditioned area 1,624 SF on the cover, 1,640 SF on the site plan'), ('site-utilities', 'no utilities on the site plan'),
+                ('site-drainage', 'no drainage on the site plan'), ('roof-drainage', 'no gutters or downspouts on the roof plan'),
+                ('project-description', 'no project description on the cover'), ('lot-coverage', 'no lot coverage or impervious table')]]
+            m['controls'].append({'rule': 'project-data', 'never': ['FAIL'], 'why': 'the cover has an area table'})
         man.append(m)
     # Florida plans: the jurisdiction guard must fire
     name = 'florida-pack'; f = f'{name}.pdf'
