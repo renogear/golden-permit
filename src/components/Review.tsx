@@ -8,7 +8,7 @@ import { buildReport, saveFile } from '../lib/report'
 import { applyJurisdiction, PROJECT_KINDS, SAN_JOSE, type Jurisdiction } from '../lib/city'
 import { briefTag, openBrief } from '../lib/brief'
 import { logAiDecision } from '../lib/backend'
-import { responseRows, missingResponses, type ResponseEntry } from '../lib/response'
+import { responseLetterPdf, responseRows, missingResponses, type ResponseEntry } from '../lib/response'
 import { compare, SAMPLE_COMMENTS } from '../lib/compare'
 import { ArrowLeft, AuthorityField, PrintIcon, SealIcon, PlanIcon } from './ui'
 import { findingKey, moveReview, patchReview, platform, type SavedDoc, type SavedRef, type Settings } from '../lib/store'
@@ -114,7 +114,7 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
 
   const read = useMemo(
     () => (Object.keys(kinds).length && source.kind === 'pdf' ? analyzeSet(review.sheets.map((s) => ({ page: s.page, width: s.width, height: s.height, items: s.items, segs: cachedSegs(source.doc, s.page) })), kinds) : review.sheets),
-    [review.sheets, kinds, source.kind],
+    [review.sheets, kinds, source],
   )
   const withAi = useMemo(() => read.map((s) => (ai[String(s.page)]?.length ? { ...s, findings: [...s.findings, ...ai[String(s.page)]] } : s)), [read, ai])
   const derived = useMemo(() => applyJurisdiction(withAi, juris, kind), [withAi, juris, kind])
@@ -277,8 +277,7 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
   async function exportResponse() {
     setExporting(true)
     try {
-      const { responseLetterPdf } = await import('../lib/response')
-      const rows = responseRows(matches, responses, statuses, sheetOf)
+            const rows = responseRows(matches, responses, statuses, sheetOf)
       const blob = await responseLetterPdf({ project: name, address: project.address, permitNo: project.permitNo, round: roundNo, date: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }), firm, rows })
       const res = await saveFile(`Response-to-comments-${name.replace(/[^A-Za-z0-9 _-]+/g, '').trim().replace(/\s+/g, '-') || 'plan'}.pdf`, blob)
       const miss = missingResponses(rows).length
@@ -345,7 +344,7 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
       else if (k === '[' || k === ']') {
         const pages = derived.sheets.map((s) => s.page)
         const at = pages.indexOf(page) + (k === ']' ? 1 : -1)
-        if (at >= 0 && at < pages.length) (setActiveId(null), setPage(pages[at]))
+        if (at >= 0 && at < pages.length) { setActiveId(null); setPage(pages[at]) }
       } else if (k === '0') setActiveId(null)
       else if (k === '?') setDialog('keys')
       else return

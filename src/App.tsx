@@ -1,19 +1,20 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import SignIn from './components/SignIn'
 import { backendOn, me, startCheckout } from './lib/backend'
 import Home from './components/Home'
-import ReviewView, { type Prior } from './components/Review'
+import type { Prior } from './components/Review'
 import { Logo } from './components/ui'
 import { AssignedPage, Dashboard, ReviewsPage, SettingsPage, Shell, TeamPage, useWorkspace, type Route } from './components/Workspace'
-import { analyzeSheet } from './lib/engine'
-import { analyzeSet } from './lib/set'
-import { loadImage, MAX_PAGES, openPdf, readPage, type Source } from './lib/pdf'
-import { ocrImage } from './lib/ocr'
+import type { analyzeSet as AnalyzeSet } from './lib/set'
+import type { Source } from './lib/pdf'
 import type { Finding, Review, SheetResult, Status } from './lib/types'
 import { createReview, fetchFile, findingKey, patchReview, roundOf, storeFile, type SavedDoc, type SavedItem, type SavedRef } from './lib/store'
 import { applyJurisdiction } from './lib/city'
 import { briefApp } from './lib/brief'
 import { guessKind } from './lib/checks-extra'
+
+// The review screen, the PDF reader and OCR load on first use, so the landing page doesn't wait for them
+const ReviewView = lazy(() => import('./components/Review'))
 
 type Loaded = { review: Review; source: Source; saved?: { ref: SavedRef; doc: SavedDoc }; prior?: Prior; flash?: string; initialStatuses?: Record<string, Status> }
 
@@ -89,9 +90,10 @@ export default function App() {
     if (file.size > MAX_BYTES) throw new Error('That file is over 40 MB. Export a smaller PDF and try again.')
     if (isPdf(file, fileName)) {
       progress('Opening the plan set…', 0.05)
+      const [{ openPdf, readPage, MAX_PAGES }, { analyzeSet }] = await Promise.all([import('./lib/pdf'), import('./lib/set')])
       const doc = await openPdf(await file.arrayBuffer())
       const n = Math.min(doc.numPages, MAX_PAGES)
-      const raw: Parameters<typeof analyzeSet>[0] = []
+      const raw: Parameters<typeof AnalyzeSet>[0] = []
       for (let i = 1; i <= n; i++) {
         progress(n > 1 ? `Reading sheet ${i} of ${n}…` : 'Reading the sheet…', 0.1 + (0.85 * (i - 1)) / n)
         const { width, height, items, segs } = await readPage(doc, i)
@@ -105,6 +107,7 @@ export default function App() {
     }
     if (/^image\/(png|jpeg|webp)$/.test(file.type) || /\.(png|jpe?g|webp)$/i.test(fileName)) {
       progress('Opening the image…', 0.05)
+      const [{ loadImage }, { ocrImage }, { analyzeSheet }] = await Promise.all([import('./lib/pdf'), import('./lib/ocr'), import('./lib/engine')])
       const img = await loadImage(file)
       progress('Reading the drawing…', 0.1)
       const ocr = await ocrImage(img.url, (p) => progress('Reading the drawing…', 0.1 + p * 0.85))
@@ -299,6 +302,7 @@ export default function App() {
           </button>
         </div>
       ) : null}
+      <Suspense fallback={<div className="page" role="status" aria-live="polite">Opening the review…</div>}>
       <ReviewView
         key={state.review.id}
         review={state.review}
@@ -312,6 +316,7 @@ export default function App() {
         onRevision={onRevision}
         onSavedChange={(saved) => setState((s) => (s.screen === 'review' ? { ...s, saved } : s))}
       />
+      </Suspense>
       </>
     )
   }

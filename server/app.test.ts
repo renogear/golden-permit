@@ -143,7 +143,7 @@ describe('AI (Phase 3)', () => {
   it('keeps only findings with a box and visible evidence; never passes; labels answers', async () => {
     const fake: VisionProvider = {
       name: 'Claude',
-      async ask(tile) {
+      async ask(_tile) {
         return {
           findings: [
             { page: 1, title: 'Door swings over the stair landing', box: { x: 100, y: 100, w: 60, h: 40 }, evidence: 'DN 14R', confidence: 0.9 },

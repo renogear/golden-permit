@@ -107,8 +107,8 @@ export default function SheetViewer({ sheet, source, findings, numbers, statuses
       const t = e.target as HTMLElement | null
       if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return
       if (e.metaKey || e.ctrlKey || e.altKey) return
-      if (e.key === 'ArrowRight') (step(1), e.preventDefault())
-      else if (e.key === 'ArrowLeft') (step(-1), e.preventDefault())
+      if (e.key === 'ArrowRight') { step(1); e.preventDefault() }
+      else if (e.key === 'ArrowLeft') { step(-1); e.preventDefault() }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
