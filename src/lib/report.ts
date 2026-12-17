@@ -5,6 +5,7 @@ import { cloudPath, sealPath } from './cloud'
 import { markBox } from './marks'
 import { briefFacts } from './brief'
 import { codeEditionText } from './checks-extra'
+import { compareRounds, type Prior } from './rounds'
 import geist500 from '@fontsource/geist-sans/files/geist-sans-latin-500-normal.woff2?inline'
 import geist700 from '@fontsource/geist-sans/files/geist-sans-latin-700-normal.woff2?inline'
 
@@ -134,7 +135,7 @@ export async function sheetImage(review: Review, source: Source, page: number, s
   return c.toDataURL('image/jpeg', 0.86)
 }
 
-export type ReportExtra = { checkedAgainst?: string; notChecked?: NotChecked[]; guard?: { message: string; reason: string }; notes?: Record<string, Note[]>; prior?: { n: number; items: Record<string, [string, Severity]> }; round?: number; setPassed?: Passed[]; firm?: { firm?: string; license?: string; phone?: string } }
+export type ReportExtra = { checkedAgainst?: string; notChecked?: NotChecked[]; guard?: { message: string; reason: string }; notes?: Record<string, Note[]>; prior?: Prior; round?: number; setPassed?: Passed[]; firm?: { firm?: string; license?: string; phone?: string } }
 
 const keyOf = (f: Finding) => f.id.replace(/^p\d+-/, '')
 
@@ -184,13 +185,15 @@ export async function buildReport(review: Review, source: Source, statuses: Reco
         .join('')}</tbody></table></section>`
     : ''
   if (extra.prior) {
-    const now = new Set(all.filter((f) => !f.ai).map(keyOf))
-    const cleared = Object.entries(extra.prior.items).filter(([k]) => !now.has(k))
-    const fresh = all.filter((f) => !f.ai && !extra.prior!.items[keyOf(f)])
-    const still = all.filter((f) => !f.ai && extra.prior!.items[keyOf(f)])
+    // cleared only if this upload re-checked it (src/lib/rounds.ts)
+    const { cleared, notRechecked, still, fresh, missingSheets } = compareRounds(extra.prior, { findings: all, sheets: review.sheets, setNotChecked: (extra.notChecked ?? []).filter((n) => n.id.startsWith('set-')) })
     sections.push(
-      `<section><h2>Round ${extra.round ?? extra.prior.n + 1} compared with round ${extra.prior.n}</h2><div class="counts"><div><b style="color:#8A6410">${cleared.length}</b><span class="muted">Cleared</span></div><div><b style="color:#D9690B">${still.length}</b><span class="muted">Still flagged</span></div><div><b style="color:#C2321F">${fresh.length}</b><span class="muted">New</span></div></div>${
-        cleared.length ? `<p class="muted">Cleared by the revision:</p><ul>${cleared.map(([, [t]]) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''
+      `<section><h2>Round ${extra.round ?? extra.prior.n + 1} compared with round ${extra.prior.n}</h2><div class="counts"><div><b style="color:#8A6410">${cleared.length}</b><span class="muted">Cleared</span></div><div><b style="color:#D9690B">${still.length}</b><span class="muted">Still flagged</span></div><div><b style="color:#C2321F">${fresh.length}</b><span class="muted">New</span></div>${notRechecked.length ? `<div><b>${notRechecked.length}</b><span class="muted">Not re-checked</span></div>` : ''}</div>${
+        missingSheets.length ? `<p class="muted">This upload doesn’t include ${esc(missingSheets.join(', '))} from round ${extra.prior.n}. Items on those sheets and plan-set items weren’t re-checked.</p>` : ''
+      }${
+        notRechecked.length ? `<p class="muted">Not re-checked (still open until a full set is checked):</p><ul>${notRechecked.map((x) => `<li>${esc(x.title)} <span class="muted">· ${esc(x.reason ?? '')}</span></li>`).join('')}</ul>` : ''
+      }${
+        cleared.length ? `<p class="muted">Cleared by the revision:</p><ul>${cleared.map((x) => `<li>${esc(x.title)}</li>`).join('')}</ul>` : ''
       }</section>`,
     )
   }

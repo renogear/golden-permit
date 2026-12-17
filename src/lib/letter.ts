@@ -7,6 +7,7 @@ import { jsPDF } from 'jspdf'
 import type { Finding, NotChecked, Passed, Review, Status } from './types'
 import type { Source } from './pdf'
 import { sheetImage } from './report'
+import { compareRounds, type Prior } from './rounds'
 
 const DISCIPLINE: Record<string, string> = {
   area: 'Architectural and life safety', width: 'Architectural and life safety', ceiling: 'Architectural and life safety', egress: 'Architectural and life safety',
@@ -25,7 +26,7 @@ const plain = (s: string) => s.replace(/≈\s?/g, 'about ').replace(/≥\s?/g, '
 export type LetterInput = {
   review: Review; source: Source; statuses: Record<string, Status>; setFindings: Finding[]; setPassed: Passed[]; notChecked: NotChecked[]
   checkedAgainst: string; firm?: { firm?: string; license?: string; phone?: string }
-  prior?: { n: number; items: Record<string, [string, string]> }; round?: number
+  prior?: Prior; round?: number
 }
 
 /* One comment, written the way a reviewer writes it */
@@ -62,10 +63,11 @@ export async function correctionLetter(x: LetterInput): Promise<Blob> {
   const all = [...x.setFindings, ...x.review.sheets.flatMap((s) => s.findings)].filter((f) => (x.statuses[f.id] ?? 'open') === 'open')
   const sheetNo = (pg: number) => (pg ? x.review.sheets.find((s) => s.page === pg)?.sheetNumber ?? `page ${pg}` : 'Plan set')
   if (x.prior) {
-    const now = new Set(all.map(keyOf))
-    const closed = Object.keys(x.prior.items).filter((k) => !now.has(k)).length
-    const still = all.filter((f) => x.prior!.items[keyOf(f)]).length
-    text(`Round ${x.round ?? x.prior.n + 1} compared with round ${x.prior.n}: ${closed} closed, ${still} still open, ${all.length - still} new.`, 10, 'bold'); gap(6)
+    // closed only if this upload re-checked it; an item marked fixed or not-an-issue in this round isn't closed by the city's measure
+    const everything = [...x.setFindings, ...x.review.sheets.flatMap((s) => s.findings)]
+    const c = compareRounds(x.prior, { findings: everything, sheets: x.review.sheets, setNotChecked: x.notChecked.filter((n) => n.id.startsWith('set-')) })
+    text(`Round ${x.round ?? x.prior.n + 1} compared with round ${x.prior.n}: ${c.cleared.length} closed, ${c.still.length} still flagged, ${c.fresh.length} new${c.notRechecked.length ? `, ${c.notRechecked.length} not re-checked` : ''}.`, 10, 'bold'); gap(6)
+    if (c.missingSheets.length) { text(`This upload doesn’t include ${c.missingSheets.join(', ')} from round ${x.prior.n}. Items on those sheets and plan-set items weren’t re-checked.`, 9); gap(6) }
   }
 
   // Numbered comments, by discipline, then by sheet

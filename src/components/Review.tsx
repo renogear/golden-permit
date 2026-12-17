@@ -16,7 +16,8 @@ import { claudeReview, visionAvailable } from '../lib/vision'
 import type { DocSnap } from '../lib/platform'
 import { Assignee, Notes, ProjectDialog, ShortcutHelp } from './Collab'
 
-export type Prior = { n: number; items: Record<string, [string, Severity]> }
+export type { Prior } from '../lib/rounds'
+import { compareRounds, type Prior } from '../lib/rounds'
 type Saved = { ref: SavedRef; doc: SavedDoc }
 
 const SEV_LABEL: Record<Severity, string> = { critical: 'Critical', major: 'Major', minor: 'Minor' }
@@ -380,12 +381,9 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
   const groups: Severity[] = ['critical', 'major', 'minor']
   const diff = useMemo(() => {
     if (!prior) return null
-    const nowKeys = new Set(allFindings.filter((f) => !f.ai).map(findingKey))
-    const cleared = Object.entries(prior.items).filter(([k]) => !nowKeys.has(k))
-    const still = allFindings.filter((f) => !f.ai && prior.items[findingKey(f)])
-    const fresh = allFindings.filter((f) => !f.ai && !prior.items[findingKey(f)])
-    return { cleared, still, fresh, n: prior.n }
-  }, [prior, allFindings])
+    // an earlier item is cleared only if this upload re-checked it (src/lib/rounds.ts)
+    return { ...compareRounds(prior, { findings: allFindings, sheets: derived.sheets, setNotChecked: derived.setNotChecked }), n: prior.n }
+  }, [prior, allFindings, derived])
   const roundTag = (f: Finding): 'new' | 'still' | undefined => (!diff || f.ai ? undefined : prior!.items[findingKey(f)] ? 'still' : 'new')
   const roundNo = saved ? saved.doc.rounds.length : prior ? prior.n + 1 : 1
   const matches = useMemo(() => (comments.trim() ? compare(comments, allFindings) : []), [comments, allFindings])
@@ -715,14 +713,40 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
                       <span className="r-new">
                         <b>{diff.fresh.length}</b> new
                       </span>
+                      {diff.notRechecked.length ? (
+                        <span className="r-unchecked">
+                          <b>{diff.notRechecked.length}</b> not re-checked
+                        </span>
+                      ) : null}
                     </div>
+                    {diff.missingSheets.length ? (
+                      <p className="rounds-warn" role="status">
+                        This upload doesn’t include {diff.missingSheets.join(', ')} from round {diff.n}. Items on {diff.missingSheets.length > 1 ? 'those sheets' : 'that sheet'} and plan-set items weren’t re-checked. Upload the full set to check them.
+                      </p>
+                    ) : null}
+                    {diff.notRechecked.length ? (
+                      <details open={!diff.cleared.length}>
+                        <summary>Not re-checked ({diff.notRechecked.length}): still open until a full set is checked</summary>
+                        <ul>
+                          {diff.notRechecked.map((x) => (
+                            <li key={x.key}>
+                              <span className="r-q" aria-hidden="true">?</span>
+                              <span>
+                                {x.title}
+                                <small>{x.reason}</small>
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    ) : null}
                     {diff.cleared.length ? (
                       <details>
-                        <summary>What the revision cleared</summary>
+                        <summary>What the revision cleared ({diff.cleared.length})</summary>
                         <ul>
-                          {diff.cleared.map(([k, [t]]) => (
-                            <li key={k}>
-                              <SealIconInline /> {t}
+                          {diff.cleared.map((x) => (
+                            <li key={x.key}>
+                              <SealIconInline /> {x.title}
                             </li>
                           ))}
                         </ul>

@@ -3,6 +3,7 @@ import SignIn from './components/SignIn'
 import { backendOn, me, startCheckout } from './lib/backend'
 import Home from './components/Home'
 import type { Prior } from './components/Review'
+import { priorOf } from './lib/rounds'
 import { Logo } from './components/ui'
 import { AssignedPage, Dashboard, ReviewsPage, SettingsPage, Shell, TeamPage, useWorkspace, type Route } from './components/Workspace'
 import type { analyzeSet as AnalyzeSet } from './lib/set'
@@ -143,7 +144,7 @@ export default function App() {
           scope: 'private',
           statuses: {},
           comments: '',
-          rounds: [roundOf(findings, {}, { n: 1, at: Date.now(), fileName: file.name, fileKind: kind, file: stored })],
+          rounds: [roundOf(findings, {}, { n: 1, at: Date.now(), fileName: file.name, fileKind: kind, file: stored }, sheets)],
           open: findings.filter((f) => !f.ai).length,
           total: findings.filter((f) => !f.ai).length,
           counts: { critical: findings.filter((f) => f.severity === 'critical').length, major: findings.filter((f) => f.severity === 'major').length, minor: findings.filter((f) => f.severity === 'minor').length },
@@ -177,7 +178,7 @@ export default function App() {
         sheets,
         projectKind: item.doc.projectKind,
       }
-      setState({ screen: 'review', review, source, saved: item, prior: prevRound ? { n: prevRound.n, items: prevRound.items } : undefined })
+      setState({ screen: 'review', review, source, saved: item, prior: prevRound ? { n: prevRound.n, items: prevRound.items, sheets: prevRound.sheets } : undefined })
     } catch (e) {
       setState({ screen: ws.me?.id ? 'app' : 'home', error: e instanceof Error ? e.message : 'That review could not be opened.' })
     }
@@ -189,8 +190,8 @@ export default function App() {
     const before = state
     try {
       const { sheets, source, kind } = await analyze(file, file.name)
-      const prevItems: Record<string, [string, Finding['severity']]> = {}
-      for (const f of current.findings) if (!f.ai) prevItems[findingKey(f)] = [f.title, f.severity]
+      // what the round on screen flagged, and on which sheets, so the revision can say what it actually re-checked
+      const prevPrior = priorOf(0, current.findings, before.review.sheets)
       const prevN = before.saved ? before.saved.doc.rounds.length : (before.prior?.n ?? 0) + 1
       const n = prevN + 1
       // Carry over "Not an issue" decisions; anything previously marked fixed must now prove it
@@ -211,7 +212,7 @@ export default function App() {
       let saved = before.saved
       if (saved) {
         const stored = await storeFile(file)
-        const round = roundOf(next, statuses, { n, at: Date.now(), fileName: file.name, fileKind: kind, file: stored })
+        const round = roundOf(next, statuses, { n, at: Date.now(), fileName: file.name, fileKind: kind, file: stored }, sheets)
         const doc: SavedDoc = { ...saved.doc, statuses, ai: {}, jurisdiction: current.juris, projectKind: current.kind, rounds: [...saved.doc.rounds, round] }
         const total = Object.keys(round.items).length
         const sevOpen = (g: Finding['severity']) => next.filter((f) => f.severity === g && statuses[f.id] !== 'dismissed').length
@@ -222,7 +223,7 @@ export default function App() {
         void patchReview(saved.ref, { statuses, ai: {}, jurisdiction: current.juris, projectKind: current.kind, rounds: doc.rounds, open: round.open, total, counts })
         saved = { ref: saved.ref, doc }
       }
-      setState({ screen: 'review', review, source, saved, prior: { n: prevN, items: prevItems }, flash: `Round ${n} checked against round ${prevN}`, initialStatuses: statuses })
+      setState({ screen: 'review', review, source, saved, prior: { ...prevPrior, n: prevN }, flash: `Round ${n} checked against round ${prevN}`, initialStatuses: statuses })
     } catch (e) {
       setState({ ...before, flash: e instanceof Error ? e.message : 'That file could not be read.' })
     }
