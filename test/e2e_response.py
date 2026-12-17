@@ -13,7 +13,10 @@ async def main():
             await pg.evaluate('window.__gpDemo()'); await pg.wait_for_selector('.fcard', timeout=60000); await pg.wait_for_timeout(1200)
             # mark the crawlspace vent finding fixed: its comment gets a drafted response
             card = pg.locator('.fcard', has_text='Crawlspace').first
-            if 'active' not in (await card.get_attribute('class')): await card.locator('.frow').click(); await pg.wait_for_timeout(400)
+            # the demo opens its first finding on a timer; wait for that instead of guessing, so a click can't race it and toggle it shut
+            try: await pg.wait_for_selector('.fcard.active', timeout=5000)
+            except Exception: pass
+            if 'active' not in (await card.get_attribute('class')): await card.locator('.frow').click()
             await pg.locator('.fcard.active button', has_text='Mark fixed').click(); await pg.wait_for_timeout(1400)
             await pg.get_by_role('tab', name='City').click(); await pg.wait_for_timeout(300)
             await pg.get_by_role('button', name='Try sample comments').click(); await pg.wait_for_timeout(500)
