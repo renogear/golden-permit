@@ -703,13 +703,13 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
       else pass({ id: `p${page}-r310-sill-${r.name}`, title: `${r.name} escape window sill`, code: 'CRC R310.2.2', detail: `${sill}", ${EG.sill}" maximum`, confidence: 0.85 })
       const n = t.n!
       if (okOne) {
-        pass({ id: `p${page}-r310-2-${r.name}`, title: `${r.name} escape window`, code: 'CRC R310.2', detail: `Window ${t.w.mark}${winNote(!extWin)} (${t.w.size} ${t.w.type.toLowerCase()}) ≈ ${inch(n.wIn)} × ${inch(n.hIn)} clear, ${n.area.toFixed(1)} sq ft, estimated from the rough size`, confidence: 0.6, evidence: [`${t.w.mark} ${t.w.size} ${t.w.type}`] })
+        pass({ id: `p${page}-r310-2-${r.name}`, title: `${r.name} escape window`, code: 'CRC R310.2', detail: `Window ${t.w.mark}${winNote(!extWin)} (${t.w.size} ${t.w.type.toLowerCase()}) ≈ ${inch(n.wIn)} × ${inch(n.hIn)} clear, ${n.area.toFixed(1)} sq ft, estimated from the rough size`, confidence: 0.6, evidence: fromTags ? [t.w.mark] : [`${t.w.mark} ${t.w.size} ${t.w.type}`] })
         continue
       }
       const fails = [n.wIn < EG.w && `width ≈ ${inch(n.wIn)} (${EG.w}" min)`, n.hIn < EG.h && `height ≈ ${inch(n.hIn)} (${EG.h}" min)`, n.area < minArea && `area ≈ ${n.area.toFixed(1)} sq ft (${minArea} min${gradeFloor ? ', grade-floor exception' : ''})`].filter(Boolean) as string[]
       // Net clear is estimated from the rough size: a likely problem to confirm, not a measured failure
       add({
-        id: `p${page}-r310-2-${r.name}`, topic: 'egress', severity: 'major', verdict: 'NEEDS_REVIEW', confidence: 0.6, evidence: [t.w.mark, `${t.w.mark} ${t.w.size} ${t.w.type}`], // the tag on the plan, then its schedule row
+        id: `p${page}-r310-2-${r.name}`, topic: 'egress', severity: 'major', verdict: 'NEEDS_REVIEW', confidence: 0.6, evidence: fromTags ? [t.w.mark] : [t.w.mark, `${t.w.mark} ${t.w.size} ${t.w.type}`], // the tag on the plan, then its schedule row (a plan tag is its own evidence)
         title: `${r.name}’s window likely can’t serve as an escape opening`,
         code: 'CRC R310.2', codeTitle: 'Emergency escape opening size',
         measured: `Window ${t.w.mark}${winNote(!extWin)}: ${t.w.size} ${t.w.type.toLowerCase()}. Estimated net clear ${fails.join(', ')}`,
