@@ -33,7 +33,7 @@ async def main():
         print('sheet now:', await pg.inner_text('.sheet-tag'))
         await pg.keyboard.press('?'); await pg.wait_for_timeout(300); print('help:', await pg.locator('.keys').count()); await pg.keyboard.press('Escape')
         await pg.get_by_role('button', name='Export report').first.click(); await pg.wait_for_timeout(3000)
-        # The export is a PDF (image pages, no text layer) since Dec 4; the HTML report is the fallback when PDF rendering fails
+        # The export is a PDF (rendered pages with an invisible text layer); see e2e_report_text.py; the HTML report is the fallback when PDF rendering fails
         dl = json.loads(await pg.evaluate('JSON.stringify({ name: window.__mock.lastDownload.filename, size: window.__mock.lastDownload.data.size ?? window.__mock.lastDownload.data.length, pdf: window.__mock.lastDownload.data instanceof Blob })'))
         print('report:', dl['name'], 'pdf' if dl['pdf'] else 'html', dl['size'] > 20000)
         await pg.get_by_role('button', name='Back to reviews').click(); await pg.wait_for_timeout(800)
