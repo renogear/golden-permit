@@ -49,7 +49,7 @@ def room(c, x, y, w_ft, d_ft, label, place, s=18):
         c.line(x - 20, y, x - 20, y + d)
         c.saveState(); c.translate(x - 24, y + d / 2); c.rotate(90); c.drawCentredString(0, 0, f"{int(d_ft)}'-{int(round((d_ft % 1) * 12))}\""); c.restoreState()
 
-def draw(path, label, place, notes, symbols=False, extra_notes=(), num='A2.1'):
+def draw(path, label, place, notes, symbols=False, extra_notes=(), num='A2.1', win_tags=()):
     c = canvas.Canvas(path, pagesize=(W, H))
     title_block(c, num)
     c.setFont('Helvetica', 11)
@@ -60,6 +60,10 @@ def draw(path, label, place, notes, symbols=False, extra_notes=(), num='A2.1'):
     room(c, 340, 250, 12, 4, 'HALL', 'under')
     for i, n in enumerate(list(NOTES[notes]) + list(extra_notes)):
         c.drawString(900, H - 120 - i * 15, n)
+    # Window size tags on the plan (no schedule), e.g. "2030 SH" drawn just inside the bedroom's wall
+    c.setFont('Helvetica', 9)
+    for i, t in enumerate(win_tags):
+        c.drawString(166 + i * 52, 226, t)
     if symbols:
         c.setFont('Helvetica', 9)
         for (sx, sy, t) in [(220, 330, 'SD'), (400, 300, 'SD'), (430, 300, 'CO'), (200, 640, 'SD')]:
@@ -112,6 +116,18 @@ def main():
     m = manifest_for(name, f, 'CHAMBRE 2', 'under', 'boilerplate')
     m['violations'] = [{'id': 'rooms', 'rule': 'rooms-detected', 'subject': '', 'accept': ['FAIL', 'NEEDS_REVIEW', 'NOT_CHECKED'], 'why': 'an unknown room word: the sheet must say rooms were missed'}] + [v for v in m['violations'] if v['id'] in ('smoke', 'co')]
     man.append(m)
+    # Window size tags on the plan instead of a schedule: the escape opening is judged from the tag
+    for name, tags, ok in [('wintag-hung-small', ['2030 SH'], False), ('wintag-slider-small', ['3030 XO'], False), ('wintag-fixed', ['4040 FX'], False), ('wintag-slider-ok', ['4040 XO'], True), ('wintag-casement-ok', ['2650 CSMT'], True)]:
+        f = f'{name}.pdf'
+        draw(os.path.join(OUT, f), 'BEDROOM 2', 'under', 'boilerplate', win_tags=tags)
+        m = manifest_for(name, f, 'BEDROOM 2', 'under', 'boilerplate')
+        if ok:
+            m['violations'] = [v for v in m['violations'] if v['id'] != 'egress']
+            m['controls'].append({'rule': 'egress-size', 'subject': 'BEDROOM 2', 'never': ['FAIL', 'NOT_CHECKED'], 'why': f'{tags[0]} opens wide enough'})
+        else:
+            for v in m['violations']:
+                if v['id'] == 'egress': v['accept'] = ['FAIL', 'NEEDS_REVIEW']; v['why'] = f'tag {tags[0]} on the plan is too small to be an escape opening'
+        man.append(m)
     # Florida plans: the jurisdiction guard must fire
     name = 'florida-pack'; f = f'{name}.pdf'
     draw(os.path.join(OUT, f), 'BEDROOM 2', 'under', 'boilerplate', extra_notes=['2. ALL WORK SHALL COMPLY WITH THE FLORIDA BUILDING CODE, RESIDENTIAL, 8TH EDITION (2023).', '3. 812 LAKE AVE, ORLANDO, ORANGE COUNTY, FL 32801.'])

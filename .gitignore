@@ -13,3 +13,6 @@ public/ocr/*.wasm.js
 
 # Scratch output of npm run eval (rewritten every run)
 eval/results/latest.json
+
+# The OCR test plans are fixtures, not scratch output: npm test reads them
+!test/fixtures/synth/out/*.png

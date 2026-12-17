@@ -147,6 +147,30 @@ export function netClear(w: SchedRow): { wIn: number; hIn: number; area: number;
   else return null
   return { wIn: Math.max(0, cw), hIn: Math.max(0, ch), area: Math.max(0, cw) * Math.max(0, ch) / 144, basis }
 }
+const UPPER_FLOOR = /SECOND FLOOR|2ND FLOOR|UPPER FLOOR|UPPER LEVEL|THIRD FLOOR|3RD FLOOR|LEVEL\s*[2-9]\b|LOFT PLAN/
+const GRADE_FLOOR = /FIRST FLOOR|1ST FLOOR|GROUND FLOOR|MAIN FLOOR|BASEMENT|LOWER FLOOR|LOWER LEVEL|LEVEL\s*1\b|ONE-STORY|ONE STORY|SINGLE-STORY|SINGLE STORY|STORIES\s*:?\s*1\b/
+/** Whether this floor plan is at (or below) grade, so the 5.0 sq ft escape-opening exception can apply. The sheet title decides;
+    without one, the sheet's text must name a grade floor and no upper floor (a sheet showing both floors gets the stricter limit). */
+export function isGradeFloor(title: string | undefined, text: string): boolean {
+  const t = (title ?? '').toUpperCase()
+  if (UPPER_FLOOR.test(t)) return false
+  if (GRADE_FLOOR.test(t)) return true
+  return GRADE_FLOOR.test(text) && !UPPER_FLOOR.test(text)
+}
+
+/** A window size tag on the plan, e.g. "3050 SH" = 3'-0" wide × 5'-0" high, single hung. Door-style tags with no window type are ignored. */
+const TAG_TYPES: Record<string, string> = { SH: 'SINGLE HUNG', DH: 'DOUBLE HUNG', SL: 'SLIDER', XO: 'SLIDER', OX: 'SLIDER', LS: 'SLIDER', RS: 'SLIDER', C: 'CASEMENT', CSMT: 'CASEMENT', FX: 'FIXED', AW: 'AWNING' }
+export function planWindowTag(t: TextItem): SchedRow | null {
+  const m = t.str.replace(/\s/g, '').toUpperCase().match(/^(\d)(\d{1,2})(\d)(\d{1,2})(SH|DH|SL|XO|OX|LS|RS|CSMT|C|FX|AW)$/)
+  if (!m) return null
+  // Four digits is the usual form (2650); five or six digits means two-digit inches (21050 = 2'-10" × 5'-0"), which is ambiguous: take it only if every inch value is under 12
+  const [wf, wi, hf, hi] = [m[1], m[2], m[3], m[4]].map(Number)
+  if (wi > 11 || hi > 11 || m[2].length + m[4].length > 2 && !(m[2].length === 2 && m[4].length === 1 || m[2].length === 1 && m[4].length === 2)) return null
+  const wIn = wf * 12 + wi, hIn = hf * 12 + hi
+  if (wIn < 12 || hIn < 12) return null
+  const ftIn = (n: number) => `${Math.floor(n / 12)}'-${n % 12}"`
+  return { mark: t.str.trim(), wIn, hIn, type: TAG_TYPES[m[5]], size: `${ftIn(wIn)} × ${ftIn(hIn)}`, rect: { x: t.x, y: t.y, w: t.w, h: t.h } }
+}
 const inch = (v: number) => `${Math.round(v * 10) / 10}"`
 
 function rectDist(px: number, py: number, r: Rect) {
@@ -613,7 +637,7 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
   // ---------- Emergency escape openings (R310) ----------
   const EG = { area: param('egress-size', 'min_area', 5.7), grade: param('egress-size', 'grade_area', 5.0), w: param('egress-size', 'min_w_in', 20), h: param('egress-size', 'min_h_in', 24), sill: param('egress-sill', 'max_in', 44) }
   // A grade-floor opening may be 5.0 sq ft. We can't see grade, so a first-floor or one-story plan gets the lower limit and a review flag.
-  const gradeFloor = /FIRST FLOOR|1ST FLOOR|GROUND FLOOR|MAIN FLOOR|ONE-STORY|ONE STORY|SINGLE-STORY|SINGLE STORY|STORIES\s*:?\s*1\b/.test(text)
+  const gradeFloor = isGradeFloor(sheetTitle, text)
   if (isFloor && sleeping.length) {
     const marked = win.rows.filter((w) => /EGRESS|E\.?E\.?R\.?O/.test(w.type))
     if (marked.length) pass({ id: `p${page}-r310`, title: 'Escape windows identified', code: 'CRC R310.1', detail: `Window${marked.length > 1 ? 's' : ''} ${marked.map((w) => w.mark).join(', ')} marked EGRESS in the schedule${schedNote(!extWin)}`, confidence: 0.9 })
@@ -638,21 +662,27 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
     })
   }
   // Size, room by room, from the window tags and the schedule
-  if (isFloor && sleeping.length && !win.rows.length) for (const r of sleeping) skip(`r310-2-${r.name}`, `${r.name} escape window size`, 'CRC R310.2', 'No window schedule in this upload, so the escape opening’s size can’t be checked')
-  if (isFloor && win.rows.length && sleeping.length) {
+  // With no schedule, plans often size each window in its tag (“3050 SH” = 3'-0" × 5'-0" single hung)
+  const planTags = !win.rows.length ? items.map((t) => ({ t, row: planWindowTag(t) })).filter((x): x is { t: TextItem; row: SchedRow } => !!x.row) : []
+  const fromTags = !win.rows.length && planTags.length > 0
+  const winNote = (own: boolean) => (fromTags ? ' on the plan' : schedNote(own))
+  if (isFloor && sleeping.length && !win.rows.length && !fromTags) for (const r of sleeping) skip(`r310-2-${r.name}`, `${r.name} escape window size`, 'CRC R310.2', 'No window schedule or window size tags in this upload, so the escape opening’s size can’t be checked')
+  if (isFloor && (win.rows.length || fromTags) && sleeping.length) {
     const marks = new Map(win.rows.map((w) => [w.mark, w]))
+    const tagRow = new Map(planTags.map((p) => [p.t, p.row]))
     const inSched = (i: TextItem) => [win.box, door.box].some((b) => b && i.x >= b.x - 4 && i.x <= b.x + b.w + 4 && i.y >= b.y - 4 && i.y <= b.y + b.h + 4)
     const reach = opts.units === 'px' ? W * 0.04 : 40
     const tagsByRoom = new Map<Room, { w: SchedRow; at: Rect }[]>()
     for (const t of items) {
       const k = t.str.trim().toUpperCase()
-      if (!marks.has(k) || inSched(t) || (titleBlock && t.x >= titleBlock.x)) continue
+      const row = fromTags ? tagRow.get(t) : marks.get(k)
+      if (!row || inSched(t) || (titleBlock && t.x >= titleBlock.x)) continue
       const cx = t.x + t.w / 2, cy = t.y + t.h / 2
       let best: Room | undefined, bd = Infinity
       for (const r of rooms) if (r.rect) { const d = rectDist(cx, cy, r.rect); if (d < bd) { bd = d; best = r } }
       if (!best || bd > reach) continue
       const list = tagsByRoom.get(best) ?? []
-      list.push({ w: marks.get(k)!, at: { x: t.x - t.h, y: t.y - t.h * 0.6, w: t.w + 2 * t.h, h: t.h * 2.2 } })
+      list.push({ w: row, at: { x: t.x - t.h, y: t.y - t.h * 0.6, w: t.w + 2 * t.h, h: t.h * 2.2 } })
       tagsByRoom.set(best, list)
     }
     const sillOf = (s: string) => { const m = s.match(/SILL\s*(?:HT\.?|HEIGHT)?\s*[:=@]?\s*(\d+(?:\.\d+)?)\s*(?:"|IN)/); return m ? Number(m[1]) : null }
@@ -661,7 +691,7 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
       const tags = tagsByRoom.get(r)
       if (!tags?.length) { skip(`r310-2-${r.name}`, `${r.name} escape window size`, 'CRC R310.2', `No window tag was found in ${r.name}`); continue }
       const judged = tags.map((t) => ({ ...t, n: netClear(t.w) })).filter((t) => t.n)
-      if (!judged.length) { skip(`r310-2-${r.name}`, `${r.name} escape window size`, 'CRC R310.2', `The schedule doesn’t give the window type, so its opening can’t be estimated`); continue }
+      if (!judged.length) { skip(`r310-2-${r.name}`, `${r.name} escape window size`, 'CRC R310.2', fromTags ? `The window tag in ${r.name} (${tags[0].w.size}${tags[0].w.type ? ' ' + tags[0].w.type.toLowerCase() : ''}) doesn’t say how it opens, so its opening can’t be estimated` : `The schedule doesn’t give the window type, so its opening can’t be estimated`); continue }
       const minArea = gradeFloor ? EG.grade : EG.area
       const fits = (n: { wIn: number; hIn: number; area: number }) => n.wIn >= EG.w && n.hIn >= EG.h && n.area >= minArea
       const okOne = judged.find((t) => fits(t.n!))
@@ -673,20 +703,20 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
       else pass({ id: `p${page}-r310-sill-${r.name}`, title: `${r.name} escape window sill`, code: 'CRC R310.2.2', detail: `${sill}", ${EG.sill}" maximum`, confidence: 0.85 })
       const n = t.n!
       if (okOne) {
-        pass({ id: `p${page}-r310-2-${r.name}`, title: `${r.name} escape window`, code: 'CRC R310.2', detail: `Window ${t.w.mark}${schedNote(!extWin)} (${t.w.size} ${t.w.type.toLowerCase()}) ≈ ${inch(n.wIn)} × ${inch(n.hIn)} clear, ${n.area.toFixed(1)} sq ft, estimated from the rough size`, confidence: 0.6, evidence: [`${t.w.mark} ${t.w.size} ${t.w.type}`] })
+        pass({ id: `p${page}-r310-2-${r.name}`, title: `${r.name} escape window`, code: 'CRC R310.2', detail: `Window ${t.w.mark}${winNote(!extWin)} (${t.w.size} ${t.w.type.toLowerCase()}) ≈ ${inch(n.wIn)} × ${inch(n.hIn)} clear, ${n.area.toFixed(1)} sq ft, estimated from the rough size`, confidence: 0.6, evidence: fromTags ? [t.w.mark] : [`${t.w.mark} ${t.w.size} ${t.w.type}`] })
         continue
       }
       const fails = [n.wIn < EG.w && `width ≈ ${inch(n.wIn)} (${EG.w}" min)`, n.hIn < EG.h && `height ≈ ${inch(n.hIn)} (${EG.h}" min)`, n.area < minArea && `area ≈ ${n.area.toFixed(1)} sq ft (${minArea} min${gradeFloor ? ', grade-floor exception' : ''})`].filter(Boolean) as string[]
       // Net clear is estimated from the rough size: a likely problem to confirm, not a measured failure
       add({
-        id: `p${page}-r310-2-${r.name}`, topic: 'egress', severity: 'major', verdict: 'NEEDS_REVIEW', confidence: 0.6, evidence: [t.w.mark, `${t.w.mark} ${t.w.size} ${t.w.type}`], // the tag on the plan, then its schedule row
+        id: `p${page}-r310-2-${r.name}`, topic: 'egress', severity: 'major', verdict: 'NEEDS_REVIEW', confidence: 0.6, evidence: fromTags ? [t.w.mark] : [t.w.mark, `${t.w.mark} ${t.w.size} ${t.w.type}`], // the tag on the plan, then its schedule row (a plan tag is its own evidence)
         title: `${r.name}’s window likely can’t serve as an escape opening`,
         code: 'CRC R310.2', codeTitle: 'Emergency escape opening size',
-        measured: `Window ${t.w.mark}${schedNote(!extWin)}: ${t.w.size} ${t.w.type.toLowerCase()}. Estimated net clear ${fails.join(', ')}`,
+        measured: `Window ${t.w.mark}${winNote(!extWin)}: ${t.w.size} ${t.w.type.toLowerCase()}. Estimated net clear ${fails.join(', ')}`,
         required: `Net clear opening ≥ ${EG.area} sq ft (${EG.grade} sq ft for a grade-floor opening), ≥ ${EG.w}" wide, ≥ ${EG.h}" high, sill ≤ ${EG.sill}" above the floor`,
-        why: `The schedule lists window ${t.w.mark} as a ${t.w.size} ${t.w.type.toLowerCase()}; ${n.basis}, so after the frame it opens to roughly ${inch(n.wIn)} × ${inch(n.hIn)}. That is under the minimum, and it is the only window tagged in ${r.name}. Estimated from the rough size: confirm with the manufacturer’s net clear figures.`,
-        fix: `Change window ${t.w.mark} in ${r.name} to a casement, or enlarge it (a 4'-0" × 4'-0" slider opens to about 22" × 44"), and add net clear opening and sill height to the window schedule.`,
-        regions: [...(r.rect ? [r.rect] : []), t.at, ...(extWin ? [] : [pad(t.w.rect, 3)])],
+        why: `${fromTags ? 'The plan tags' : 'The schedule lists'} window ${t.w.mark} as a ${t.w.size} ${t.w.type.toLowerCase()}; ${n.basis}, so after the frame it opens to roughly ${inch(n.wIn)} × ${inch(n.hIn)}. That is under the minimum, and it is the only window tagged in ${r.name}. Estimated from the rough size: confirm with the manufacturer’s net clear figures.`,
+        fix: `Change window ${t.w.mark} in ${r.name} to a casement, or enlarge it (a 4'-0" × 4'-0" slider opens to about 22" × 44"), and ${fromTags ? 'give its net clear opening and sill height in a window schedule' : 'add net clear opening and sill height to the window schedule'}.`,
+        regions: [...(r.rect ? [r.rect] : []), t.at, ...(extWin || fromTags ? [] : [pad(t.w.rect, 3)])],
       })
     }
   }

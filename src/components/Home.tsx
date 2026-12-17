@@ -3,6 +3,8 @@ import { cloudPath } from '../lib/cloud'
 import { Brand, PlayIcon, UploadIcon } from './ui'
 import { openBrief } from '../lib/brief'
 
+const YEAR = new Date().getFullYear()
+
 /* The crawlspace vent calc on samples/sample-sheet-hero.jpg */
 const VENTS = { x: 47, y: 242, w: 414, h: 127 }
 
@@ -253,7 +255,7 @@ export default function Home({ onFile, onDemo, onOpenApp, signedIn, error }: { o
         </div>
       </section>
 
-      <footer className="footer">© {new Date().getFullYear()} Golden Permit · A pre-check for permit submittals. The building department makes the final determination.</footer>
+      <footer className="footer">© {YEAR} Golden Permit · A pre-check for permit submittals. The building department makes the final determination.</footer>
       {over ? <div className="dropzone-overlay">Drop your plan set to start the review</div> : null}
     </div>
   )
