@@ -1,0 +1,7 @@
+{
+  "_note": "SYNTHETIC example. Not client data. Real projects live in ../gp-private/real/<project>/ with the same files.",
+  "office": "California",
+  "projectType": "new",
+  "plans": "../../../public/samples/sample-plan-set.pdf",
+  "letter": "letter.txt"
+}
