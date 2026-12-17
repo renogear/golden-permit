@@ -972,6 +972,12 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
               </div>
             )}
           </div>
+          <div className="keys-hint no-print" aria-hidden="true">
+            <span><kbd>J</kbd><kbd>K</kbd>next, previous</span>
+            <span><kbd>F</kbd>fixed</span>
+            <span><kbd>N</kbd>not an issue</span>
+            <button className="linkish" tabIndex={-1} onClick={() => setDialog('keys')}>All shortcuts</button>
+          </div>
         </aside>
       </div>
 

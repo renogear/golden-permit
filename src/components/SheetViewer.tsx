@@ -268,7 +268,7 @@ export default function SheetViewer({ sheet, source, findings, numbers, statuses
               // exact marks: the balloon sits up and to the left of the mark, on a short leader, so it never covers what it points at
               const cx = lead ? r.x - br * 2.2 - slot * br * 2.35 : r.x + 2 + slot * br * 2.35
               const cy = lead ? r.y - br * 1.6 : r.y + 2
-              const color = f.severity === 'critical' ? '#C2321F' : f.severity === 'major' ? '#D9690B' : '#64748B'
+              const color = f.severity === 'critical' ? '#AD4338' : f.severity === 'major' ? '#B77932' : '#56605C'
               return (
                 <g key={`b-${key}`} className="balloon" data-fid={f.id} opacity={st === 'dismissed' ? 0.25 : activeId && activeId !== f.id ? 0.45 : 1}>
                   {lead && <path className="leader" d={`M${cx + br * 0.7} ${cy + br * 0.7} L${r.x} ${r.y}`} stroke={color} strokeWidth={sw * 0.6} fill="none" />}
@@ -286,8 +286,8 @@ export default function SheetViewer({ sheet, source, findings, numbers, statuses
                     </g>
                   ) : (
                     <>
-                      <circle cx={cx} cy={cy} r={br} fill={activeId === f.id ? color : '#fff'} stroke={color} strokeWidth={sw * 0.8} data-fid={f.id} />
-                      <text x={cx} y={cy + br * 0.36} textAnchor="middle" fontSize={br * 1.05} fill={activeId === f.id ? '#fff' : color}>
+                      <path d={`M${cx} ${cy - br * 1.1}L${cx + br * 1.15} ${cy + br * 0.85}L${cx - br * 1.15} ${cy + br * 0.85}Z`} fill={activeId === f.id ? color : '#fff'} stroke={color} strokeWidth={sw * 0.8} strokeLinejoin="round" data-fid={f.id} />
+                      <text x={cx} y={cy + br * 0.52} textAnchor="middle" fontSize={br * 0.85} fill={activeId === f.id ? '#fff' : color}>
                         {n}
                       </text>
                     </>
@@ -314,9 +314,9 @@ export default function SheetViewer({ sheet, source, findings, numbers, statuses
       )}
 
       <div className="legend no-print" aria-hidden="true">
-        <span><i style={{ background: '#C2321F' }} />Critical</span>
-        <span><i style={{ background: '#D9690B' }} />Major</span>
-        <span><i style={{ background: '#64748B' }} />Minor</span>
+        <span><i style={{ background: '#AD4338' }} />Critical</span>
+        <span><i style={{ background: '#B77932' }} />Major</span>
+        <span><i style={{ background: '#56605C' }} />Minor</span>
         <span><i style={{ background: '#E9B824' }} />Fixed</span>
       </div>
 
