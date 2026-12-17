@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { cloudPath } from '../lib/cloud'
 import { Brand, PlayIcon, UploadIcon } from './ui'
 import { openBrief } from '../lib/brief'
+import { LANDING_CHECKS, LANDING_EDITION, citeLine } from '../lib/landing'
+import { cite } from '../rules'
 
 const YEAR = new Date().getFullYear()
 
@@ -48,10 +50,10 @@ export default function Home({ onFile, onDemo, onOpenApp, signedIn, error }: { o
       <section className="hero">
         <div>
           <span className="eyebrow">
-            <span className="sev sev-critical" style={{ textTransform: 'none', letterSpacing: 0 }}>Error</span>→ Gold seal, before you submit
+            <span className="sev sev-critical" style={{ textTransform: 'none', letterSpacing: 0 }}>Error</span>→ Fixed, before you submit
           </span>
           <h1>
-            Clear every <span className="serif">error</span> before plan check.
+            Catch common <span className="serif">corrections</span> before plan check.
           </h1>
           <p className="lede">
             Upload your plan set. Golden Permit marks what a plan reviewer would send back, right on the sheet, with the code section, the
@@ -107,7 +109,7 @@ export default function Home({ onFile, onDemo, onOpenApp, signedIn, error }: { o
               <dt>Required</dt>
               <dd>9.5 sq ft net open area</dd>
               <dt>Code</dt>
-              <dd>CRC R408</dd>
+              <dd>{cite('crawlspace-vents', LANDING_EDITION, 'CA').code}</dd>
             </dl>
           </div>
         </div>
@@ -118,17 +120,17 @@ export default function Home({ onFile, onDemo, onOpenApp, signedIn, error }: { o
           <div>
             <span className="step-n">1</span>
             <h3>Upload the plan set</h3>
-            <p>Drop in the PDF you’d submit. Every sheet is read: rooms, window tags, alarms, notes, calcs and the title block.</p>
+            <p>Drop in the PDF you’d submit. We read each sheet: rooms, window tags, alarms, notes, calcs and the title block, and list any check that couldn’t run.</p>
           </div>
           <div>
             <span className="step-n">2</span>
-            <h3>See every error on the sheet</h3>
-            <p>Likely corrections are clouded where they are, ranked by severity, each with the code section and what it measured.</p>
+            <h3>See likely corrections on the sheet</h3>
+            <p>Likely corrections are clouded where they are, ranked by severity, each with the code section and what it measured. Uncertain ones say needs review.</p>
           </div>
           <div>
             <span className="step-n">3</span>
-            <h3>Seal it before you submit</h3>
-            <p>Fix each item and mark it cleared. Export a report for your team or client, and submit with fewer rounds of corrections.</p>
+            <h3>Fix it, then re-check</h3>
+            <p>Mark each item fixed, or not an issue with a reason. Upload the revised set to re-check it, and export a report for your team or client.</p>
           </div>
         </div>
       </section>
@@ -162,23 +164,28 @@ export default function Home({ onFile, onDemo, onOpenApp, signedIn, error }: { o
 
       <section className="checks">
         <h2>What it checks today</h2>
+        <p className="checks-note">
+          Sections are from the {LANDING_EDITION} California Residential Code; each review cites the edition your application date falls under. <em className="draft-tag">draft</em> means a
+          section not yet verified against the code text.
+        </p>
         <div className="check-grid">
+          {LANDING_CHECKS.map((c) => {
+            const line = citeLine(c)
+            return (
+              <div className="check-item" key={c.title}>
+                <b>{c.title}</b>
+                <span>
+                  {c.desc}
+                  {line.text ? ` · ${line.text}` : ''}
+                  {line.draft ? <em className="draft-tag">draft</em> : null}
+                </span>
+              </div>
+            )
+          })}
           {[
-            ['Code edition by date', 'From the project brief’s application date · every code reference on the sheet'],
-            ['Setbacks vs. zoning', 'Setbacks labeled on the site plan against the minimums in your brief'],
-            ['Room size', 'Minimum habitable area and width · CRC R304'],
-            ['Ceiling height', 'Every habitable room, hall, bath and laundry · CRC R305'],
-            ['Emergency escape', 'Each bedroom’s window sized from the schedule · CRC R310'],
-            ['Hallways and exit door', 'Hall width and the egress door · CRC R311'],
-            ['Bath fans, garage, stairs', 'Exhaust fans, garage fire separation, stair dimensions, water heater straps'],
-            ['Smoke and CO alarms', 'Bedrooms and outside sleeping areas · CRC R314, R315'],
-            ['Calcs on the sheet', 'Crawlspace vent area · CRC R408, and the whole-house ventilation rate · Title 24 §150.0(o)'],
-            ['Code references', 'Notes that cite an older code edition than the rest of the sheet'],
-            ['Submittal basics', 'Scale, schedules, title block and preparer'],
             ['City of San José', 'Form #352 and Bulletin #211 plan-set items, cited to page'],
-            ['Plan set contents', 'Cover, site plan, elevations, sections, Title 24'],
             ['Your city’s comments', 'Paste a correction letter to see what it would have caught'],
-            ['Resubmittals', 'Upload the revised set to see what was cleared, what’s still open and what’s new'],
+            ['Resubmittals', 'Upload the revised set to see what it cleared, what’s still open, what’s new and what wasn’t re-checked'],
             ['Second look by Claude', 'Reads the drawing for what text rules can’t see, clearly marked'],
           ].map(([t, d]) => (
             <div className="check-item" key={t}>
@@ -202,7 +209,7 @@ export default function Home({ onFile, onDemo, onOpenApp, signedIn, error }: { o
           </div>
           <div>
             <b>Contractors and ADU builders</b>
-            <p>Know where a permit stands. Upload the revised set and see what was cleared, what’s still open and what’s new.</p>
+            <p>Know where a permit stands. Upload the revised set and see what it cleared, what’s still open, what’s new and what wasn’t re-checked.</p>
           </div>
         </div>
       </section>
@@ -210,7 +217,7 @@ export default function Home({ onFile, onDemo, onOpenApp, signedIn, error }: { o
       <section className="trust">
         <div>
           <b>Every finding is cited</b>
-          <span>Code section, what was measured on your sheet, what’s required and the fix. City checklist items cite page and item number.</span>
+          <span>Code section, what was measured on your sheet, what’s required and the fix. City checklist items cite page and item number. Sections not yet verified against the code text are marked draft.</span>
         </div>
         <div>
           <b>Your plans stay yours</b>
@@ -230,7 +237,7 @@ export default function Home({ onFile, onDemo, onOpenApp, signedIn, error }: { o
             ['Which codes and cities?', 'Plan checks use the California Residential Code for one- and two-family homes and ADUs, in the edition your application date falls under, plus the City of San José’s plan-set checklists. Project briefs cover all 20,079 U.S. permit offices in the Census Bureau’s permit survey: statewide code editions are verified in 28 states and the District of Columbia (Arkansas, California, Connecticut, Florida, Georgia, Idaho, Indiana, Kentucky, Louisiana, Maine, Maryland, Massachusetts, Michigan, Minnesota, Montana, New Hampshire, New Jersey, New Mexico, New York outside New York City, North Carolina, Ohio, Oregon, Rhode Island, South Carolina, Utah, Virginia, Washington and Wisconsin), and full briefs for San José, Burlington VT, Fort Worth, Dallas and McKinney. Anywhere not yet verified, the brief says so.'],
             ['What is the project brief?', 'A free one-page summary for a project before you draw: the code edition for your application date, rules worth knowing, review timing where we have it, and the zoning numbers you enter. The plan check then uses the brief’s date and setbacks. You can download it to print or share.'],
             ['What files work best?', 'PDFs exported from CAD (AutoCAD, Revit, ArchiCAD, Chief Architect), where the text can be read exactly. Scans and screenshots work too, read with OCR, if they’re sharp.'],
-            ['What does it check today?', 'Room sizes, ceiling heights, bedroom escape windows sized from your schedule, hallways and the exit door, smoke and CO alarms, bathroom fans, garage separation, stairs, water heater strapping, crawlspace vent and whole-house ventilation calcs, outdated code references, schedules, scale, the title block and whether the set has every sheet the city asks for.'],
+            ['What does it check today?', 'Room sizes, ceiling heights, bedroom escape windows sized from your schedule, hallways and the exit door, smoke and CO alarms, bathroom fans, garage separation, stairs, water heater strapping, crawlspace vent and whole-house ventilation calcs, outdated code references, areas that disagree between sheets, utilities, drainage and lot coverage on the site plan, roof drainage, the cover sheet’s scope and area data, schedules, scale, the title block and whether the set has the sheets the city asks for. Anything it couldn’t check is listed as not checked.'],
             ['Who can see my reviews?', 'Private reviews are visible only to you. When you share one with your team, everyone the app is shared with can open it, add notes and mark items.'],
           ] as [string, string][]
         ).map(([q, a]) => (
@@ -243,7 +250,7 @@ export default function Home({ onFile, onDemo, onOpenApp, signedIn, error }: { o
 
       <section className="cta">
         <h2>
-          Submit it <span className="serif">once</span>.
+          Fewer <span className="serif">rounds</span> of corrections.
         </h2>
         <div className="hero-actions">
           <button className="btn btn-gold btn-lg" onClick={() => input.current?.click()}>
