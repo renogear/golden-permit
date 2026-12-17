@@ -348,6 +348,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .r-cleared b { color: var(--gold-deep); }
 .r-still b { color: var(--orange); }
 .r-new b { color: var(--red); }
+.r-unchecked b { color: var(--ink-2); }
+.rounds-warn { margin: 10px 0 0; padding: 8px 10px; border-radius: 8px; background: var(--surface); border: 1px dashed var(--line-strong); font-size: 13px; line-height: 1.45; color: var(--ink-2); }
+.rounds li small { display: block; color: var(--ink-3); font-size: 12.5px; margin-top: 2px; }
+.rounds .r-q { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; border: 1px dashed var(--ink-3); font-size: 10.5px; color: var(--ink-2); margin-right: 6px; flex: none; }
+.rounds li:has(.r-q) { display: flex; align-items: flex-start; }
 .rounds details { margin-top: 10px; font-size: 13.5px; }
 .rounds summary { cursor: pointer; color: var(--ink-2); font-weight: 500; }
 .rounds ul { list-style: none; padding: 6px 0 0; margin: 0; display: grid; gap: 6px; }

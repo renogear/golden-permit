@@ -1,6 +1,7 @@
 import { backendAssets, backendOn } from './backend'
 import { use, type Assets, type DB, type DocRef, type User } from './platform'
-import type { Finding, Note, ProjectInfo, ProjectKind, Severity, Status } from './types'
+import { priorItems, readableSheets, type PriorItem } from './rounds'
+import type { Finding, Note, ProjectInfo, ProjectKind, SheetResult, Status } from './types'
 
 /*
   Saved reviews.
@@ -20,8 +21,10 @@ export type Round = {
   assetId?: string
   /** encrypted file, stored in pieces */
   file?: StoredFile
-  /** finding key -> [title, severity] */
-  items: Record<string, [string, Severity]>
+  /** finding key -> [title, severity, sheets it was on] (sheets: rounds saved from Dec 17, 2026) */
+  items: Record<string, PriorItem>
+  /** the readable sheets of this round (from Dec 17, 2026), so the next round knows what it re-checked */
+  sheets?: string[]
   open: number
 }
 
@@ -293,11 +296,9 @@ function clean<T>(v: T): Record<string, unknown> {
   return JSON.parse(JSON.stringify(v)) as Record<string, unknown>
 }
 
-export function roundOf(findings: Finding[], statuses: Record<string, Status>, base: Omit<Round, 'items' | 'open'>): Round {
-  const items: Record<string, [string, Severity]> = {}
-  for (const f of findings) if (!f.ai) items[findingKey(f)] = [f.title, f.severity]
+export function roundOf(findings: Finding[], statuses: Record<string, Status>, base: Omit<Round, 'items' | 'open' | 'sheets'>, sheets: SheetResult[]): Round {
   const open = findings.filter((f) => !f.ai && (statuses[f.id] ?? 'open') === 'open').length
-  return { ...base, items, open }
+  return { ...base, items: priorItems(findings, sheets), sheets: readableSheets(sheets), open }
 }
 
 /* Per-person settings, private to each viewer */
