@@ -42,7 +42,7 @@ export function summarize(all: FixtureScore[]) {
     fixtures: all.length, planted: v.length, fail: by('FAIL'), needsReview: by('NEEDS_REVIEW'), notChecked: by('NOT_CHECKED'), pass: by('PASS'), missing: by('MISSING'),
     silentMisses: all.reduce((n, f) => n + f.silentMisses, 0), falsePositives: all.reduce((n, f) => n + f.falsePositives.length, 0),
     guardWrong: all.filter((f) => f.guardOk === false).length, countProblems: all.reduce((n, f) => n + f.countProblems.length, 0),
-    passingFixtures: all.filter((f) => f.silentMisses === 0 && !f.falsePositives.length && f.guardOk !== false && !f.countProblems.length).length, rules,
+    passingFixtures: all.filter((f) => f.violations.every((v) => v.ok) && !f.falsePositives.length && f.guardOk !== false && !f.countProblems.length).length, rules,
   }
 }
 
@@ -50,7 +50,7 @@ if (process.argv[1]?.endsWith('fixtures.ts')) {
   const r = await runAll()
   for (const f of [...r.fixtures, ...r.synth]) {
     const bad = f.violations.filter((v) => !v.ok)
-    const flag = f.silentMisses || f.falsePositives.length || f.guardOk === false || f.countProblems.length ? 'FAIL' : 'ok  '
+    const flag = bad.length || f.falsePositives.length || f.guardOk === false || f.countProblems.length ? 'FAIL' : 'ok  '
     console.log(`${flag} ${f.name.padEnd(26)} rooms ${String(f.roomsFound).padEnd(3)} silent ${f.silentMisses}  ${bad.map((b) => `${b.id}=${b.verdict}`).join(' ')}${f.guardOk === false ? '  GUARD' : ''}${f.falsePositives.length ? '  FP:' + f.falsePositives.length : ''}${f.countProblems.length ? '  COUNT:' + f.countProblems.length : ''}`)
   }
   const s = { fixtures: summarize(r.fixtures), synth: summarize(r.synth), all: summarize([...r.fixtures, ...r.synth]) }

@@ -3228,6 +3228,324 @@
   ]
  },
  {
+  "name": "wintag-hung-small",
+  "file": "wintag-hung-small.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "BEDROOM 2",
+  "placement": "under",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "BEDROOM 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "BEDROOM 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW"
+    ],
+    "why": "tag 2030 SH on the plan is too small to be an escape opening"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "wintag-slider-small",
+  "file": "wintag-slider-small.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "BEDROOM 2",
+  "placement": "under",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "BEDROOM 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "BEDROOM 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW"
+    ],
+    "why": "tag 3030 XO on the plan is too small to be an escape opening"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "wintag-fixed",
+  "file": "wintag-fixed.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "BEDROOM 2",
+  "placement": "under",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "BEDROOM 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "BEDROOM 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW"
+    ],
+    "why": "tag 4040 FX on the plan is too small to be an escape opening"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   }
+  ]
+ },
+ {
+  "name": "wintag-slider-ok",
+  "file": "wintag-slider-ok.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "BEDROOM 2",
+  "placement": "under",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "BEDROOM 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   },
+   {
+    "rule": "egress-size",
+    "subject": "BEDROOM 2",
+    "never": [
+     "FAIL",
+     "NOT_CHECKED"
+    ],
+    "why": "4040 XO opens wide enough"
+   }
+  ]
+ },
+ {
+  "name": "wintag-casement-ok",
+  "file": "wintag-casement-ok.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "BEDROOM 2",
+  "placement": "under",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "BEDROOM 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   },
+   {
+    "rule": "egress-size",
+    "subject": "BEDROOM 2",
+    "never": [
+     "FAIL",
+     "NOT_CHECKED"
+    ],
+    "why": "2650 CSMT opens wide enough"
+   }
+  ]
+ },
+ {
   "name": "florida-pack",
   "file": "florida-pack.pdf",
   "juris": "California",
