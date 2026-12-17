@@ -1,8 +1,8 @@
 {
  "synthetic": {
-  "issued": 222,
-  "caught": 214,
-  "pct": 96.4,
+  "issued": 230,
+  "caught": 222,
+  "pct": 96.5,
   "judgedByLLM": 0
  },
  "seattle": null

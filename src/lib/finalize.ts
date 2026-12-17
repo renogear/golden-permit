@@ -1,3 +1,4 @@
+import { setItemChecks } from './setitems'
 import type { Finding, NotChecked, Passed, SheetResult } from './types'
 import { floridaSetChecks } from './flchecks'
 import { CA, cite, editionFor, isUniversal, ruleOf, selectPack, stateName, type Guard } from '../rules'
@@ -158,6 +159,12 @@ export function finalize(input: SheetResult[], juris: string, opts: { cityLayer?
   }
   if (!/STRUCTURAL CALC|CALCULATIONS BY|ENGINEER OF RECORD|STRUCTURAL ENGINEER|\bCALCS\b/.test(all) && many && !kinds.has('structural'))
     setFindings.push({ id: 'set-structural-calcs', page: sheets[0].page, topic: 'other', severity: 'minor', verdict: 'NEEDS_REVIEW', title: 'No reference to structural calculations', code: 'Plan submittal', codeTitle: 'Structural', why: 'Most new homes and additions need engineered calculations or a prescriptive-design note. Reviewers ask which applies.', fix: 'Reference the structural calculations (engineer, date) or note that the design is prescriptive under the code.', regions: [], confidence: 0.5 })
+
+  // 4b. Items real comment letters flag often (any jurisdiction): areas that disagree, site utilities and drainage, lot coverage, roof drainage, cover data
+  {
+    const it = setItemChecks(sheets)
+    setFindings.push(...it.findings); setPassed.push(...it.passed); setNotChecked.push(...it.notChecked)
+  }
 
   // 5. Cite everything from the pack, in the edition that applies
   const c = <T extends { id: string; code: string; rule?: unknown }>(x: T, j: string) => {

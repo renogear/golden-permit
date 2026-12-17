@@ -373,6 +373,34 @@
     "jurisdiction-match": {
       "title": "Plans match the permit office's state",
       "code": "Plan submittal"
+    },
+    "area-consistency": {
+      "title": "Areas agree between sheets",
+      "code": "Plan submittal"
+    },
+    "site-utilities": {
+      "title": "Utilities on the site plan",
+      "code": "Plan submittal"
+    },
+    "site-drainage": {
+      "title": "Site drainage",
+      "code": "Plan submittal"
+    },
+    "lot-coverage": {
+      "title": "Lot coverage or impervious area",
+      "code": "Zoning"
+    },
+    "roof-drainage": {
+      "title": "Roof drainage",
+      "code": "Plan submittal"
+    },
+    "project-description": {
+      "title": "Project description on the cover",
+      "code": "Plan submittal"
+    },
+    "project-data": {
+      "title": "Area data on the cover",
+      "code": "Plan submittal"
     }
   }
 }

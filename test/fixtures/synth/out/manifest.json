@@ -3546,6 +3546,257 @@
   ]
  },
  {
+  "name": "set-items-complete",
+  "file": "set-items-complete.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "BEDROOM 2",
+  "placement": "under",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "BEDROOM 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "BEDROOM 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   },
+   {
+    "rule": "area-consistency",
+    "never": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "shown on the set"
+   },
+   {
+    "rule": "site-utilities",
+    "never": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "shown on the set"
+   },
+   {
+    "rule": "site-drainage",
+    "never": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "shown on the set"
+   },
+   {
+    "rule": "roof-drainage",
+    "never": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "shown on the set"
+   },
+   {
+    "rule": "project-description",
+    "never": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "shown on the set"
+   },
+   {
+    "rule": "lot-coverage",
+    "never": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "shown on the set"
+   }
+  ]
+ },
+ {
+  "name": "set-items-gaps",
+  "file": "set-items-gaps.pdf",
+  "juris": "California",
+  "kind": "new",
+  "room_label": "BEDROOM 2",
+  "placement": "under",
+  "notes": "boilerplate",
+  "violations": [
+   {
+    "id": "area",
+    "rule": "room-area",
+    "subject": "BEDROOM 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "63 sq ft sleeping room (70 required)"
+   },
+   {
+    "id": "egress",
+    "rule": "egress-size",
+    "subject": "BEDROOM 2",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no window schedule, so the escape opening cannot be confirmed"
+   },
+   {
+    "id": "smoke",
+    "rule": "smoke-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "only a \"shall be installed\" note"
+   },
+   {
+    "id": "co",
+    "rule": "co-alarms",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW",
+     "NOT_CHECKED"
+    ],
+    "why": "no CO alarm locations shown"
+   },
+   {
+    "id": "area-consistency",
+    "rule": "area-consistency",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW"
+    ],
+    "why": "conditioned area 1,624 SF on the cover, 1,640 SF on the site plan"
+   },
+   {
+    "id": "site-utilities",
+    "rule": "site-utilities",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW"
+    ],
+    "why": "no utilities on the site plan"
+   },
+   {
+    "id": "site-drainage",
+    "rule": "site-drainage",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW"
+    ],
+    "why": "no drainage on the site plan"
+   },
+   {
+    "id": "roof-drainage",
+    "rule": "roof-drainage",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW"
+    ],
+    "why": "no gutters or downspouts on the roof plan"
+   },
+   {
+    "id": "project-description",
+    "rule": "project-description",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW"
+    ],
+    "why": "no project description on the cover"
+   },
+   {
+    "id": "lot-coverage",
+    "rule": "lot-coverage",
+    "subject": "",
+    "accept": [
+     "FAIL",
+     "NEEDS_REVIEW"
+    ],
+    "why": "no lot coverage or impervious table"
+   }
+  ],
+  "controls": [
+   {
+    "rule": "room-area",
+    "subject": "LIVING ROOM",
+    "never": [
+     "FAIL"
+    ],
+    "why": "224 sq ft"
+   },
+   {
+    "rule": "project-data",
+    "never": [
+     "FAIL"
+    ],
+    "why": "the cover has an area table"
+   }
+  ]
+ },
+ {
   "name": "florida-pack",
   "file": "florida-pack.pdf",
   "juris": "California",
