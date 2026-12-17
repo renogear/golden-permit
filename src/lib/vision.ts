@@ -1,5 +1,5 @@
 import { codeEdition } from './checks-extra'
-import { use, type Sample } from './platform'
+import { use as platformCapability, type Sample } from './platform'
 import { API, backendOn, me } from './backend'
 import { ruleOf } from '../rules'
 import { renderPage, type Source } from './pdf'
@@ -14,7 +14,7 @@ import type { Finding, Severity, SheetResult } from './types'
 
 export async function visionAvailable(): Promise<boolean> {
   if (backendOn()) return !!(await me())?.ai
-  const s = await use<Sample>('sample')
+  const s = await platformCapability<Sample>('sample')
   if (!s) return false
   try {
     const l = await s.limits()
@@ -55,7 +55,7 @@ export async function claudeReview(
   signal?: AbortSignal,
 ): Promise<Finding[]> {
   if (backendOn()) return serverReview(sheet, source, existing, jurisdiction, signal)
-  const sample = await use<Sample>('sample')
+  const sample = await platformCapability<Sample>('sample')
   if (!sample) throw Object.assign(new Error('Claude isn’t available here.'), { code: 'not_granted' })
   const img = await sheetBlob(sheet, source)
   const already = existing.map((f) => `- ${f.code}: ${f.title}`).join('\n') || '- (none)'

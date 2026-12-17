@@ -7,7 +7,7 @@ async def main():
         pg.on('pageerror', lambda e: errs.append('ERR: '+str(e)[:300]))
         await pg.goto('http://localhost:8771/index.html'); await pg.wait_for_timeout(1200)
         await pg.get_by_role('button', name="See it catch an error").first.click(); await pg.wait_for_timeout(6000)
-        await pg.screenshot(path='/home/claude/gp2/s7_demo.png')
+        await pg.screenshot(path='/tmp/s7_demo.png')
         t=await pg.inner_text('aside'); print(t[:1800].replace('\n',' | '))
         print('\n'.join(errs)); await b.close()
 asyncio.run(main())

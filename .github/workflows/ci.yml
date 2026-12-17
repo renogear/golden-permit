@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Typecheck, lint, tests, eval
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run setup-ocr
+      - name: Typecheck
+        run: npx tsc -b
+      - name: Lint
+        run: npm run lint
+      - name: Unit, fixture and backend tests
+        run: npm test
+      - name: Eval
+        run: npm run eval
+      - name: Eval numbers must not drop (eval/gate.json)
+        run: npx tsx eval/gate.ts
+      - name: Main bundle size
+        run: |
+          npm run build
+          ls -l dist/assets/index-*.js | awk '{printf "main bundle: %.0f KB\n", $5/1024}' | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-results
+          path: eval/results/latest.json
+          retention-days: 14
+
+  browser:
+    name: Browser tests (Chrome)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: npm run setup-ocr
+      - name: Tools for the test fixtures
+        run: sudo apt-get update -q && sudo apt-get install -y -q qpdf poppler-utils
+      - name: Python Playwright (drives the runner's installed Chrome)
+        run: pip install playwright==1.66.0 && test -x /usr/bin/google-chrome && google-chrome --version
+      - name: Browser tests
+        run: scripts/e2e.sh
+        env:
+          E2E_LOG_DIR: ${{ runner.temp }}/e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-test-logs
+          path: ${{ runner.temp }}/e2e
+          retention-days: 14
