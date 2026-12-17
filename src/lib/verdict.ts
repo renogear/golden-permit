@@ -31,3 +31,20 @@ export function coverage(x: { passed: number; findings: Finding[]; notChecked: n
   const flagged = det.length - review
   return { passed: x.passed, flagged, review, notChecked: x.notChecked, total: x.passed + flagged + review + x.notChecked }
 }
+
+export type ReportVerdict = { cls: 'ok' | 'warn' | 'bad'; title: string; detail: string }
+
+/** The exported report's verdict box. Written for a reader who didn't do the marking (owner, reviewer). */
+export function reportVerdict(o: { total: number; open: number; critical: number; fixed: number; dismissed: number; passed: number; sheets: number }): ReportVerdict {
+  if (o.open)
+    return {
+      cls: o.critical ? 'bad' : 'warn',
+      title: `${n(o.open, 'item')} to resolve before submittal`,
+      detail: o.critical ? `${n(o.critical, 'critical item')} would likely stop plan approval.` : 'No critical items; the open items are likely correction comments.',
+    }
+  if (o.total) {
+    const marks = [o.fixed ? `${o.fixed} marked fixed` : '', o.dismissed ? `${o.dismissed} marked not an issue` : ''].filter(Boolean).join(' and ')
+    return { cls: 'ok', title: 'No open items on this list', detail: `Of ${n(o.total, 'item')} found, ${marks} by the drafter. Fixes are not re-checked until a revised set is uploaded.` }
+  }
+  return { cls: 'ok', title: 'Nothing flagged in what was checked', detail: `${n(o.passed, 'check')} on ${n(o.sheets, 'sheet')} found nothing to flag.` }
+}
