@@ -110,7 +110,7 @@ function Exploded() {
   const sh = axon(1.2, 440 - x0, 150 - y0, 30, 0.52)
   const gaps = [0, 220, 440]
   const plane = (dy: number, cls: string, inner: React.ReactNode) => (
-    <g key={dy}>
+    <g key={dy} className="lp-lift" style={{ '--lp-d': `${sh.at(U0, V0, dy)[1] - sh.at(U0, V0, 0)[1]}px` } as React.CSSProperties}>
       <polygon points={sh.quad(U0, V0, U1, V1, dy)} className={`lp-plane ${cls}`} />
       <g transform={sh.matrix(dy)}><clipPath id={`lp-c${dy}`}><rect x={U0} y={V0} width={U1 - U0} height={V1 - V0} /></clipPath><g clipPath={`url(#lp-c${dy})`}>{inner}</g></g>
     </g>
@@ -118,7 +118,7 @@ function Exploded() {
   const joins = [[U0, V0], [U1, V0], [U1, V1], [U0, V1], [680, 150]].map(([u, v]) => { const [ax0, ay0] = sh.at(u, v, gaps[0]); const [, ay2] = sh.at(u, v, gaps[2]); return <line key={`${u}-${v}`} x1={ax0} y1={ay0} x2={ax0} y2={ay2} className="lp-join" /> })
   const r408 = cite('crawlspace-vents', LANDING_EDITION, 'CA')
   return (
-    <svg className="lp-exploded" viewBox="0 0 900 800" role="img" aria-label="Three layers pulled apart: the drawing, the revision cloud Golden Permit adds, and the code section it cites.">
+    <svg className="lp-exploded" data-scrub viewBox="0 0 900 800" role="img" aria-label="Three layers pulled apart: the drawing, the revision cloud Golden Permit adds, and the code section it cites.">
       {plane(gaps[2], 'code', (
         <g className="lp-codeplane">
           <text x={U0 + 22} y={V0 + 44} className="mono" fontSize={15}>{r408.code}</text>
@@ -131,10 +131,10 @@ function Exploded() {
           <text x={U0 + 32} y={V0 + 208} className="mono red" fontSize={12}>1,428 ÷ 150 = 9.5 SF</text>
         </g>
       ))}
-      {joins}
+      <g className="lp-fadek">{joins}</g>
       {plane(gaps[1], 'markup', <Clouds only={[1]} selected={1} pad={7} step={5} tag={16} />)}
       {plane(gaps[0], 'sheet', <image href="samples/sample-a21-calcs.jpg" x={440} y={0} width={680} height={360} />)}
-      {['Layer 1 · Drawing', 'Layer 2 · Markup', 'Layer 3 · Code'].map((t, k) => { const [lx, ly] = sh.at(U0, V1, gaps[k]); return <text key={t} x={lx - 12} y={ly + 4} textAnchor="end" className={`lp-layer${k === 1 ? ' red' : ''}`}>{t}</text> })}
+      {['Layer 1 · Drawing', 'Layer 2 · Markup', 'Layer 3 · Code'].map((t, k) => { const [lx, ly] = sh.at(U0, V1, gaps[k]); return <text key={t} x={lx - 12} y={ly + 4} textAnchor="end" className={`lp-layer lp-fadek${k === 1 ? ' red' : ''}`}>{t}</text> })}
     </svg>
   )
 }
@@ -156,9 +156,38 @@ function Label({ n, children }: { n: string; children: React.ReactNode }) {
   return <div className="lp-label"><span className="lp-num">{n}</span><span className="lp-caps">{children}</span><i /></div>
 }
 
+/* Motion that explains: the three layers pull apart as you scroll to them, and clouds, dimension lines and the
+   intake checklist draw when they come into view. Everything is in its final state without JS or with reduced motion. */
+function useLandingMotion(root: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const el = root.current
+    if (!el || typeof IntersectionObserver === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    el.classList.add('lp-js')
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { threshold: 0.35 })
+    el.querySelectorAll('[data-io]').forEach((n) => io.observe(n))
+    const scrubs = [...el.querySelectorAll<SVGElement>('[data-scrub]')]
+    let raf = 0
+    const tick = () => {
+      raf = 0
+      const vh = window.innerHeight
+      for (const s of scrubs) {
+        const r = s.getBoundingClientRect()
+        const k = Math.min(1, Math.max(0, (vh * 0.92 - r.top) / (vh * 0.6)))
+        s.style.setProperty('--lp-k', k.toFixed(3))
+      }
+    }
+    const on = () => { if (!raf) raf = requestAnimationFrame(tick) }
+    tick()
+    window.addEventListener('scroll', on, { passive: true }); window.addEventListener('resize', on)
+    return () => { io.disconnect(); window.removeEventListener('scroll', on); window.removeEventListener('resize', on); cancelAnimationFrame(raf); el.classList.remove('lp-js') }
+  }, [root])
+}
+
 export default function Home({ onFile, onDemo, onOpenApp, signedIn, error }: { onFile: (f: File) => void; onDemo: () => void; onOpenApp: () => void; signedIn: boolean; error?: string | null }) {
   const input = useRef<HTMLInputElement>(null)
   const [over, setOver] = useState(false)
+  const root = useRef<HTMLDivElement>(null)
+  useLandingMotion(root)
   useEffect(() => {
     window.__gpDemo = onDemo
     window.__gpUpload = () => input.current?.click()
@@ -179,7 +208,7 @@ export default function Home({ onFile, onDemo, onOpenApp, signedIn, error }: { o
   )
 
   return (
-    <div
+    <div ref={root}
       className={`home lp${over ? ' lp-over' : ''}`}
       onDragOver={(e) => { e.preventDefault(); setOver(true) }}
       onDragLeave={(e) => { if (e.currentTarget === e.target) setOver(false) }}
@@ -192,7 +221,7 @@ export default function Home({ onFile, onDemo, onOpenApp, signedIn, error }: { o
       </nav>
 
       <section className="lp-hero">
-        <h1>The check before<br />plan check.</h1>
+        <h1>Catch corrections<br />before plan check.</h1>
         <div className="lp-hero-copy">
           <p className="lp-lede">Upload a residential plan set. Golden Permit clouds what’s missing and what’s likely to come back, right on the sheet. For design firms before they submit and building departments at intake, anywhere in the U.S.</p>
           <div className="lp-actions">
@@ -247,9 +276,9 @@ export default function Home({ onFile, onDemo, onOpenApp, signedIn, error }: { o
       <section className="lp-sec lp-dark">
         <Label n="02">One review, four moves</Label>
         <div className="lp-head"><h2>From the set you’d submit to the one you will.</h2><p>One sheet, followed from upload to resubmittal.</p></div>
-        <div className="lp-frames">
+        <div className="lp-frames" data-io>
           <figure><figcaption><span className="mono">01</span>Read</figcaption><div><Crop view="470 40 370 260" label="The crawlspace calc as text is read"><g className="lp-readbox">{[[525, 112, 95], [525, 132, 140], [527, 147, 162], [525, 177, 40], [525, 197, 120], [527, 212, 153]].map(([x, y, w]) => <rect key={y} x={x} y={y} width={w} height={13} />)}</g></Crop></div><p>Text, linework, schedules and calcs, sheet by sheet, in your browser.</p></figure>
-          <figure><figcaption><span className="mono">02</span>Mark</figcaption><div><Crop view="470 40 370 260" label="A revision cloud around the vent calc"><Clouds only={[1]} selected={1} pad={7} step={5} tag={15} /></Crop></div><p>Each likely correction is clouded where it sits, with the section it cites.</p></figure>
+          <figure><figcaption><span className="mono">02</span>Mark</figcaption><div><Crop view="470 40 370 260" label="A revision cloud around the vent calc"><Clouds only={[1]} selected={1} pad={7} step={5} tag={15} draw /></Crop></div><p>Each likely correction is clouded where it sits, with the section it cites.</p></figure>
           <figure><figcaption><span className="mono">03</span>Resolve</figcaption><div><Crop view="470 40 370 260" label="The same cloud, marked fixed"><path d={cloudPath({ x: 513, y: 107, w: 190, h: 134 }, 10)} className="lp-fixed" /><circle cx={716} cy={98} r={9} className="lp-fixed-dot" /><path d="M711.5 98.5l3 3 5.5-6" className="lp-fixed-tick" /></Crop></div><p>Mark each one fixed, or not an issue with a reason. Then upload round two.</p></figure>
           <figure><figcaption><span className="mono">04</span>Export</figcaption><div className="lp-exports"><ul><li>Report PDF<span>marked-up sheets, searchable</span></li><li>Bluebeam markups<span>clouds and comments</span></li><li>Issue list<span>CSV</span></li><li>Response letter<span>one reply per city comment</span></li></ul></div><p>In the format your team, client or plan checker asks for.</p></figure>
         </div>
@@ -261,7 +290,7 @@ export default function Home({ onFile, onDemo, onOpenApp, signedIn, error }: { o
           <div><h2>It checks your math, not just your notes.</h2><p>The ventilation calc on this sheet uses a superseded formula. Run with the sheet’s own numbers, the current code asks for 108 CFM, not 61. The 120 CFM fan still covers it, so the fix is one line of the calc.</p><p className="mono dim">{vent.code}<br />Equation 150.0-B</p></div>
           <div>
             <div className="lp-clip"><Crop view="776 84 280 130" label="The whole-house ventilation calc on the sample sheet, clouded"><Clouds only={[4]} pad={5} step={4} tag={11} /></Crop></div>
-            <svg className="lp-dims" viewBox="0 0 620 290" role="img" aria-label="Drawn to one scale: 61 CFM as calculated, 108 CFM required, 120 CFM fan shown.">
+            <svg className="lp-dims" data-io viewBox="0 0 620 290" role="img" aria-label="Drawn to one scale: 61 CFM as calculated, 108 CFM required, 120 CFM fan shown.">
               <Dim y={52} to={61} label="61 CFM" sub="as calculated · (2,350 ÷ 100) + 5 × 7.5" cls="red" />
               <Dim y={150} to={108} label="108 CFM" sub="required · 0.03 × 2,350 + 7.5 × 5" />
               <Dim y={248} to={120} label="120 CFM" sub="fan shown · still covers it" cls="dim" />
@@ -276,7 +305,7 @@ export default function Home({ onFile, onDemo, onOpenApp, signedIn, error }: { o
         <div className="lp-slip">
           <header><b>INTAKE SCREEN</b><span className="mono dim">Sample floor plan · 1 sheet received</span></header>
           <div>
-            <ul className="lp-checks"><li className="bad">Required sheets present<span className="mono">1 of 7</span></li><li className="bad">Sheet index matches the set<span className="mono">6 missing</span></li><li>Energy forms present<span className="mono">Referenced</span></li><li className="bad">Current code year<span className="mono">Cites 2016, 2022</span></li></ul>
+            <ul className="lp-checks" data-io><li className="bad">Required sheets present<span className="mono">1 of 7</span></li><li className="bad">Sheet index matches the set<span className="mono">6 missing</span></li><li>Energy forms present<span className="mono">Referenced</span></li><li className="bad">Current code year<span className="mono">Cites 2016, 2022</span></li></ul>
             <table><tbody>{[['A2.1', '1st floor & electrical plan', true], ['A0.1', 'Cover sheet'], ['A1.1', 'Site plan'], ['A2.2', '2nd floor plan'], ['A3.1', 'Exterior elevations'], ['A4.1', 'Building sections'], ['S1.1', 'Foundation plan']].map(([n, t, ok]) => <tr key={String(n)} className={ok ? 'in' : ''}><td className="mono">{n}</td><td>{t}</td><td>{ok ? 'In the set' : 'Listed in the index, not in the upload'}</td></tr>)}</tbody></table>
           </div>
           <footer><span className="mono red">Not complete</span>Return to the applicant with this list before routing to plan check.</footer>

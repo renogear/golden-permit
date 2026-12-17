@@ -226,6 +226,22 @@
   .lp-close { margin-top: 80px; padding: 48px 0 72px; }
   .lp-close .lp-actions { width: 100%; }
 }
+/* Scroll motion (only once the script has marked the page .lp-js) */
+.lp-js .lp-lift { transform: translateY(calc((var(--lp-k, 1) - 1) * var(--lp-d, 0px))); }
+.lp-js .lp-fadek { opacity: calc(var(--lp-k, 1) * var(--lp-k, 1)); }
+.lp-js .lp-join { opacity: 0.55; }
+.lp-js [data-io]:not(.in) .lp-draw { animation: none; stroke-dashoffset: 1; }
+.lp-js .lp-dims .lp-dim { transform-box: fill-box; transform-origin: left center; transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.5s; }
+.lp-js .lp-dims:not(.in) .lp-dim { transform: scaleX(0.02); opacity: 0; }
+.lp-js .lp-dims .lp-dim:nth-of-type(2) { transition-delay: 0.18s; }
+.lp-js .lp-dims .lp-dim:nth-of-type(3) { transition-delay: 0.36s; }
+.lp-js .lp-checks li { transition: opacity 0.45s, transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.lp-js .lp-checks:not(.in) li { opacity: 0; transform: translateY(6px); }
+.lp-js .lp-checks li:nth-child(2) { transition-delay: 0.1s; } .lp-js .lp-checks li:nth-child(3) { transition-delay: 0.2s; } .lp-js .lp-checks li:nth-child(4) { transition-delay: 0.3s; }
+.lp-js .lp-frames figure { transition: opacity 0.5s, transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.lp-js .lp-frames:not(.in) figure { opacity: 0; transform: translateY(10px); }
+.lp-js .lp-frames figure:nth-child(2) { transition-delay: 0.12s; } .lp-js .lp-frames figure:nth-child(3) { transition-delay: 0.24s; } .lp-js .lp-frames figure:nth-child(4) { transition-delay: 0.36s; }
+
 @media (prefers-reduced-motion: reduce) {
   .lp-draw { animation: none; }
   .lp-b { transition: none; }
