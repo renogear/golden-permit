@@ -115,6 +115,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .check-item { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
 .check-item b { display: block; font-weight: 600; letter-spacing: -0.01em; }
 .check-item span { color: var(--ink-3); font-size: 13px; }
+.checks-note { color: var(--ink-3); font-size: 13px; margin: -4px 0 14px; max-width: 70ch; }
+.draft-tag { font-style: normal; font-size: 11px; font-weight: 600; color: var(--ink-3); border: 1px solid var(--line-strong); border-radius: 999px; padding: 0 6px; margin-left: 6px; white-space: nowrap; }
 .footer { margin-top: auto; padding: 28px; text-align: center; color: var(--ink-3); font-size: 12.5px; }
 .dropzone-overlay { position: fixed; inset: 12px; border: 2px dashed var(--gold-deep); border-radius: 20px; background: #f6f3ecee; display: flex; align-items: center; justify-content: center; z-index: 50; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; pointer-events: none; }
 
