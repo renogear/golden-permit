@@ -22,3 +22,17 @@ describe('plan window size tags', () => {
     expect(netClear(tag('4040 FX')!)!.area).toBe(0)
   })
 })
+
+import { isGradeFloor } from '../src/lib/engine'
+describe('grade-floor exception', () => {
+  it('goes by the sheet title first', () => {
+    expect(isGradeFloor('SECOND FLOOR PLAN', 'SEE FIRST FLOOR PLAN FOR STAIR')).toBe(false)
+    expect(isGradeFloor('FIRST FLOOR PLAN', '')).toBe(true)
+    expect(isGradeFloor('BASEMENT PLAN', '')).toBe(true)
+  })
+  it('without a title, a sheet that shows an upper floor gets the stricter limit', () => {
+    expect(isGradeFloor(undefined, 'FIRST FLOOR PLAN\nSECOND FLOOR PLAN')).toBe(false)
+    expect(isGradeFloor(undefined, 'ONE-STORY RESIDENCE')).toBe(true)
+    expect(isGradeFloor(undefined, 'FLOOR PLAN')).toBe(false)
+  })
+})

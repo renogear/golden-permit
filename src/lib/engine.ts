@@ -147,6 +147,17 @@ export function netClear(w: SchedRow): { wIn: number; hIn: number; area: number;
   else return null
   return { wIn: Math.max(0, cw), hIn: Math.max(0, ch), area: Math.max(0, cw) * Math.max(0, ch) / 144, basis }
 }
+const UPPER_FLOOR = /SECOND FLOOR|2ND FLOOR|UPPER FLOOR|UPPER LEVEL|THIRD FLOOR|3RD FLOOR|LEVEL\s*[2-9]\b|LOFT PLAN/
+const GRADE_FLOOR = /FIRST FLOOR|1ST FLOOR|GROUND FLOOR|MAIN FLOOR|BASEMENT|LOWER FLOOR|LOWER LEVEL|LEVEL\s*1\b|ONE-STORY|ONE STORY|SINGLE-STORY|SINGLE STORY|STORIES\s*:?\s*1\b/
+/** Whether this floor plan is at (or below) grade, so the 5.0 sq ft escape-opening exception can apply. The sheet title decides;
+    without one, the sheet's text must name a grade floor and no upper floor (a sheet showing both floors gets the stricter limit). */
+export function isGradeFloor(title: string | undefined, text: string): boolean {
+  const t = (title ?? '').toUpperCase()
+  if (UPPER_FLOOR.test(t)) return false
+  if (GRADE_FLOOR.test(t)) return true
+  return GRADE_FLOOR.test(text) && !UPPER_FLOOR.test(text)
+}
+
 /** A window size tag on the plan, e.g. "3050 SH" = 3'-0" wide × 5'-0" high, single hung. Door-style tags with no window type are ignored. */
 const TAG_TYPES: Record<string, string> = { SH: 'SINGLE HUNG', DH: 'DOUBLE HUNG', SL: 'SLIDER', XO: 'SLIDER', OX: 'SLIDER', LS: 'SLIDER', RS: 'SLIDER', C: 'CASEMENT', CSMT: 'CASEMENT', FX: 'FIXED', AW: 'AWNING' }
 export function planWindowTag(t: TextItem): SchedRow | null {
@@ -626,7 +637,7 @@ export function analyzeSheet(page: number, W: number, H: number, rawItems: TextI
   // ---------- Emergency escape openings (R310) ----------
   const EG = { area: param('egress-size', 'min_area', 5.7), grade: param('egress-size', 'grade_area', 5.0), w: param('egress-size', 'min_w_in', 20), h: param('egress-size', 'min_h_in', 24), sill: param('egress-sill', 'max_in', 44) }
   // A grade-floor opening may be 5.0 sq ft. We can't see grade, so a first-floor or one-story plan gets the lower limit and a review flag.
-  const gradeFloor = /FIRST FLOOR|1ST FLOOR|GROUND FLOOR|MAIN FLOOR|ONE-STORY|ONE STORY|SINGLE-STORY|SINGLE STORY|STORIES\s*:?\s*1\b/.test(text)
+  const gradeFloor = isGradeFloor(sheetTitle, text)
   if (isFloor && sleeping.length) {
     const marked = win.rows.filter((w) => /EGRESS|E\.?E\.?R\.?O/.test(w.type))
     if (marked.length) pass({ id: `p${page}-r310`, title: 'Escape windows identified', code: 'CRC R310.1', detail: `Window${marked.length > 1 ? 's' : ''} ${marked.map((w) => w.mark).join(', ')} marked EGRESS in the schedule${schedNote(!extWin)}`, confidence: 0.9 })
