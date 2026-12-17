@@ -30,7 +30,7 @@ const READ_LINES = [
 ]
 const FAQ: [string, string][] = [
   ['Does this replace city plan check?', 'No. The building department makes the final determination. Golden Permit finds what plan checkers commonly send back so your first submittal is cleaner and you go through fewer rounds.'],
-  ['Which codes and cities?', 'Plan checks use the California Residential Code for one- and two-family homes and ADUs, in the edition your application date falls under, plus the City of San José’s plan-set checklists. Project briefs cover all 20,079 U.S. permit offices in the Census Bureau’s permit survey: statewide code editions are verified in 28 states and the District of Columbia (Arkansas, California, Connecticut, Florida, Georgia, Idaho, Indiana, Kentucky, Louisiana, Maine, Maryland, Massachusetts, Michigan, Minnesota, Montana, New Hampshire, New Jersey, New Mexico, New York outside New York City, North Carolina, Ohio, Oregon, Rhode Island, South Carolina, Utah, Virginia, Washington and Wisconsin), and full briefs for San José, Burlington VT, Fort Worth, Dallas and McKinney. Anywhere not yet verified, the brief says so.'],
+  ['Which codes and cities?', 'You can upload a residential plan set from any U.S. state. Plan-set checks (required sheets, sheet index, schedules, scale, areas that agree) run everywhere. Code checks for one- and two-family homes and ADUs cite the California Residential Code or the Florida Building Code, Residential, in the edition your application date falls under, plus the City of San José’s plan-set checklists. In other states, code checks are listed as not checked until that state’s code is mapped. Project briefs cover all 20,079 U.S. permit offices in the Census Bureau’s permit survey: statewide code editions are verified in 28 states and the District of Columbia (Arkansas, California, Connecticut, Florida, Georgia, Idaho, Indiana, Kentucky, Louisiana, Maine, Maryland, Massachusetts, Michigan, Minnesota, Montana, New Hampshire, New Jersey, New Mexico, New York outside New York City, North Carolina, Ohio, Oregon, Rhode Island, South Carolina, Utah, Virginia, Washington and Wisconsin), and full briefs for San José, Burlington VT, Fort Worth, Dallas and McKinney. Anywhere not yet verified, the brief says so.'],
   ['What is the project brief?', 'A free one-page summary for a project before you draw: the code edition for your application date, rules worth knowing, review timing where we have it, and the zoning numbers you enter. The plan check then uses the brief’s date and setbacks. You can download it to print or share.'],
   ['What files work best?', 'PDFs exported from CAD (AutoCAD, Revit, ArchiCAD, Chief Architect), where the text can be read exactly. Scans and screenshots work too, read with OCR, if they’re sharp.'],
   ['What does it check today?', 'Room sizes, ceiling heights, bedroom escape windows sized from your schedule, hallways and the exit door, smoke and CO alarms, bathroom fans, garage separation, stairs, water heater strapping, crawlspace vent and whole-house ventilation calcs, outdated code references, areas that disagree between sheets, utilities, drainage and lot coverage on the site plan, roof drainage, the cover sheet’s scope and area data, schedules, scale, the title block and whether the set has the sheets the city asks for. Anything it couldn’t check is listed as not checked.'],
@@ -192,9 +192,9 @@ export default function Home({ onFile, onDemo, onOpenApp, signedIn, error }: { o
       </nav>
 
       <section className="lp-hero">
-        <h1>Complete sets in.<br />Fewer corrections out.</h1>
+        <h1>The check before<br />plan check.</h1>
         <div className="lp-hero-copy">
-          <p className="lp-lede">Golden Permit reads a plan set and marks what’s missing or likely to come back, with the code section. For design firms before they submit, and for building departments at intake.</p>
+          <p className="lp-lede">Upload a residential plan set. Golden Permit clouds what’s missing and what’s likely to come back, right on the sheet. For design firms before they submit and building departments at intake, anywhere in the U.S.</p>
           <div className="lp-actions">
             <button className="lp-b lp-bp" onClick={upload}>Upload a plan set</button>
             <button className="lp-b" onClick={onDemo}>See it catch an error</button>
@@ -217,15 +217,15 @@ export default function Home({ onFile, onDemo, onOpenApp, signedIn, error }: { o
       <section className="lp-doors">
         <div>
           <div className="lp-door-head"><span className="lp-caps">For design firms</span></div>
-          <h3>Check the set before you submit it.</h3>
-          <p>Architects, designers and drafters upload the set they’d submit and see the likely corrections clouded on the sheet.</p>
-          <ol><li>Likely corrections, with the code section and the fix</li><li>Calcs redone with the sheet’s own numbers</li><li>Round two compared against round one</li></ol>
+          <h3>Submit a set that’s ready.</h3>
+          <p>Upload the set you’re about to submit. The likely corrections come back clouded on the sheet, each with the reason and the fix.</p>
+          <ol><li>Likely corrections, clouded where they are</li><li>Calcs rechecked with your own numbers</li><li>Round two compared against round one</li></ol>
           <button className="lp-arrow" onClick={upload}>Upload a plan set <span aria-hidden="true">→</span></button>
         </div>
         <div>
           <div className="lp-door-head"><span className="lp-caps">For building departments</span><span className="mono dim">In development</span></div>
-          <h3>Screen submittals for completeness at intake.</h3>
-          <p>Counter staff, in-house or contract, see in seconds whether a set is complete enough to route, before a plan checker opens it.</p>
+          <h3>Know a set is complete before you route it.</h3>
+          <p>Counter staff, in-house or contract, see in seconds whether a submittal has what it needs, before a plan checker opens it.</p>
           <ol><li>Required sheets present</li><li>Sheet index matches the set</li><li>Energy forms present, on the current code year</li></ol>
           {CONTACT_EMAIL ? <a className="lp-arrow" href={`mailto:${CONTACT_EMAIL}?subject=Intake%20screening`}>Talk to us about intake <span aria-hidden="true">→</span></a> : null}
         </div>
@@ -233,7 +233,7 @@ export default function Home({ onFile, onDemo, onOpenApp, signedIn, error }: { o
 
       <section className="lp-sec" id="lp-product">
         <Label n="01">From the sheet to the code</Label>
-        <div className="lp-head"><h2>Each cloud connects what’s drawn to what the code asks for.</h2><p>The markup is a layer over your drawing, not a list beside it. Pull it apart: the line it read, the cloud it drew, and the section it cites, from the edition your application date falls under.</p></div>
+        <div className="lp-head"><h2>Every mark points to a line on your sheet and a section of the code.</h2><p>Nothing is flagged without showing its work: the line it read, the cloud it drew and the section it cites, in the edition your application date falls under.</p></div>
         <div className="lp-split">
           <ol className="lp-keys">
             <li><span className="lp-num">1</span><div><b>The drawing</b>Sheet A2.1, crawlspace ventilation calc, read as text and lines.</div></li>
@@ -246,19 +246,19 @@ export default function Home({ onFile, onDemo, onOpenApp, signedIn, error }: { o
 
       <section className="lp-sec lp-dark">
         <Label n="02">One review, four moves</Label>
-        <div className="lp-head"><h2>From the set you’d submit to the one you will.</h2><p>The same sheet, carried through every step: read, clouded, resolved and exported.</p></div>
+        <div className="lp-head"><h2>From the set you’d submit to the one you will.</h2><p>One sheet, followed from upload to resubmittal.</p></div>
         <div className="lp-frames">
-          <figure><figcaption><span className="mono">01</span>Read</figcaption><div><Crop view="470 40 370 260" label="The crawlspace calc as text is read"><g className="lp-readbox">{[[525, 112, 95], [525, 132, 140], [527, 147, 162], [525, 177, 40], [525, 197, 120], [527, 212, 153]].map(([x, y, w]) => <rect key={y} x={x} y={y} width={w} height={13} />)}</g></Crop></div><p>Text, CAD lines, schedules and calcs, sheet by sheet, in your browser.</p></figure>
-          <figure><figcaption><span className="mono">02</span>Mark</figcaption><div><Crop view="470 40 370 260" label="A revision cloud around the vent calc"><Clouds only={[1]} selected={1} pad={7} step={5} tag={15} /></Crop></div><p>Likely corrections are clouded where they are, with the code section.</p></figure>
-          <figure><figcaption><span className="mono">03</span>Resolve</figcaption><div><Crop view="470 40 370 260" label="The same cloud, marked fixed"><path d={cloudPath({ x: 513, y: 107, w: 190, h: 134 }, 10)} className="lp-fixed" /><circle cx={716} cy={98} r={9} className="lp-fixed-dot" /><path d="M711.5 98.5l3 3 5.5-6" className="lp-fixed-tick" /></Crop></div><p>Mark each one fixed, or not an issue with a reason. Upload round two.</p></figure>
-          <figure><figcaption><span className="mono">04</span>Export</figcaption><div className="lp-exports"><ul><li>Report PDF<span>marked-up sheets, searchable</span></li><li>Bluebeam markups<span>clouds and comments</span></li><li>Issue list<span>CSV</span></li><li>Response letter<span>one reply per city comment</span></li></ul></div><p>What your team, client or plan checker needs.</p></figure>
+          <figure><figcaption><span className="mono">01</span>Read</figcaption><div><Crop view="470 40 370 260" label="The crawlspace calc as text is read"><g className="lp-readbox">{[[525, 112, 95], [525, 132, 140], [527, 147, 162], [525, 177, 40], [525, 197, 120], [527, 212, 153]].map(([x, y, w]) => <rect key={y} x={x} y={y} width={w} height={13} />)}</g></Crop></div><p>Text, linework, schedules and calcs, sheet by sheet, in your browser.</p></figure>
+          <figure><figcaption><span className="mono">02</span>Mark</figcaption><div><Crop view="470 40 370 260" label="A revision cloud around the vent calc"><Clouds only={[1]} selected={1} pad={7} step={5} tag={15} /></Crop></div><p>Each likely correction is clouded where it sits, with the section it cites.</p></figure>
+          <figure><figcaption><span className="mono">03</span>Resolve</figcaption><div><Crop view="470 40 370 260" label="The same cloud, marked fixed"><path d={cloudPath({ x: 513, y: 107, w: 190, h: 134 }, 10)} className="lp-fixed" /><circle cx={716} cy={98} r={9} className="lp-fixed-dot" /><path d="M711.5 98.5l3 3 5.5-6" className="lp-fixed-tick" /></Crop></div><p>Mark each one fixed, or not an issue with a reason. Then upload round two.</p></figure>
+          <figure><figcaption><span className="mono">04</span>Export</figcaption><div className="lp-exports"><ul><li>Report PDF<span>marked-up sheets, searchable</span></li><li>Bluebeam markups<span>clouds and comments</span></li><li>Issue list<span>CSV</span></li><li>Response letter<span>one reply per city comment</span></li></ul></div><p>In the format your team, client or plan checker asks for.</p></figure>
         </div>
       </section>
 
       <section className="lp-sec">
         <Label n="03">Measured, not guessed</Label>
         <div className="lp-measured">
-          <div><h2>It redoes the arithmetic on your sheet.</h2><p>The ventilation calc on A2.1 uses an old formula. With the calc’s own numbers, the current Energy Code asks for 108 CFM. The 120 CFM fan shown still covers it, so only the calc changes.</p><p className="mono dim">{vent.code}<br />Equation 150.0-B</p></div>
+          <div><h2>It checks your math, not just your notes.</h2><p>The ventilation calc on this sheet uses a superseded formula. Run with the sheet’s own numbers, the current code asks for 108 CFM, not 61. The 120 CFM fan still covers it, so the fix is one line of the calc.</p><p className="mono dim">{vent.code}<br />Equation 150.0-B</p></div>
           <div>
             <div className="lp-clip"><Crop view="776 84 280 130" label="The whole-house ventilation calc on the sample sheet, clouded"><Clouds only={[4]} pad={5} step={4} tag={11} /></Crop></div>
             <svg className="lp-dims" viewBox="0 0 620 290" role="img" aria-label="Drawn to one scale: 61 CFM as calculated, 108 CFM required, 120 CFM fan shown.">
@@ -272,7 +272,7 @@ export default function Home({ onFile, onDemo, onOpenApp, signedIn, error }: { o
 
       <section className="lp-sec" id="lp-intake">
         <Label n="04">At the counter</Label>
-        <div className="lp-head"><h2>The completeness checklist, run in seconds.</h2><p>The same reading that serves design firms, pointed at intake. It answers one question for counter staff: is this set complete enough to route? Nobody’s judgment is replaced, and plan check still decides everything else.</p></div>
+        <div className="lp-head"><h2>Your completeness checklist, run in seconds.</h2><p>The same reading, pointed at the counter. It answers one question: is this set complete enough to route? No one’s judgment is replaced, and plan check still decides everything else.</p></div>
         <div className="lp-slip">
           <header><b>INTAKE SCREEN</b><span className="mono dim">Sample floor plan · 1 sheet received</span></header>
           <div>
@@ -286,12 +286,13 @@ export default function Home({ onFile, onDemo, onOpenApp, signedIn, error }: { o
 
       <section className="lp-sec" id="lp-coverage">
         <Label n="05">Check schedule</Label>
-        <div className="lp-head"><h2>What it checks today.</h2><p>Sections are from the {LANDING_EDITION} California Residential Code; each review cites the edition your application date falls under. Draft means the section hasn’t been verified against the code text yet.</p></div>
+        <div className="lp-head"><h2>What it checks, and where.</h2><p>Plan-set checks run on residential sets from any state. Code checks cite your state’s residential code where we’ve mapped it. The sections shown here are from the {LANDING_EDITION} California Residential Code; draft means a section hasn’t been verified against the code text yet.</p></div>
         <div className="lp-schedules">{schedule(LANDING_CHECKS.slice(0, half), 1)}{schedule(LANDING_CHECKS.slice(half), half + 1)}</div>
         <div className="lp-outside">
-          <div><span className="lp-caps">Outside California?</span><p>The plan-set checks (sheets present, index matches, areas agree) don&rsquo;t depend on a state&rsquo;s code, but we&rsquo;ve only tested them on California sets. Code-section checks are California today.</p></div>
-          <div><span className="lp-caps">Commercial work?</span><p>Residential only for now.</p></div>
-          {CONTACT_EMAIL ? <a className="lp-b" href={`mailto:${CONTACT_EMAIL}?subject=Our%20jurisdiction`}>Tell us your jurisdiction →</a> : null}
+          <div><span className="lp-caps">Every U.S. state</span><p>Plan-set checks run on any residential set: required sheets, sheet index, schedules, scale, title block, and areas that agree between sheets. Project briefs cover 20,079 permit offices.</p></div>
+          <div><span className="lp-caps">Code checks by state</span><p>California and Florida today, each cited to its own residential code. In other states those checks are listed as not checked, never guessed, until that state’s code is mapped.</p></div>
+          <div><span className="lp-caps">Commercial work</span><p>Residential only for now.</p></div>
+          {CONTACT_EMAIL ? <a className="lp-b" href={`mailto:${CONTACT_EMAIL}?subject=Our%20jurisdiction`}>Tell us your state →</a> : null}
         </div>
       </section>
 
