@@ -302,6 +302,20 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* Stage 2: scope, tabs, city comments */
 .verdict-h { margin: 0; font-size: 22px; line-height: 1.2; letter-spacing: -0.035em; font-weight: 600; }
+.verdict-detail { margin: 6px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+.coverage { margin-top: 12px; }
+.coverage-bar { display: flex; gap: 2px; height: 8px; border-radius: 4px; overflow: hidden; background: var(--surface-2); }
+.coverage-bar i { display: block; min-width: 4px; }
+.coverage-bar .cv-passed { background: var(--ink-3); }
+.coverage-bar .cv-flagged { background: var(--orange); }
+.coverage-bar .cv-review { background: repeating-linear-gradient(135deg, var(--orange) 0 3px, var(--surface-2) 3px 6px); }
+.coverage-bar .cv-notChecked { background: repeating-linear-gradient(135deg, var(--ink-3) 0 2px, transparent 2px 5px); }
+.coverage-key { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 6px 0 0; font-size: 12.5px; color: var(--ink-2); }
+.coverage-key span::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; vertical-align: 0; }
+.coverage-key .cv-passed::before { background: var(--ink-3); }
+.coverage-key .cv-flagged::before { background: var(--orange); }
+.coverage-key .cv-review::before { background: repeating-linear-gradient(135deg, var(--orange) 0 2px, transparent 2px 4px); }
+.coverage-key .cv-notChecked::before { border: 1px dashed var(--ink-3); }
 .scope { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
 .scope label { flex: 1 1 160px; min-width: 0; }
 .scope select { width: 100%; height: 34px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--surface-2); padding: 0 10px; font: inherit; font-size: 13px; color: var(--ink); }

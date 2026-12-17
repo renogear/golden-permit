@@ -6,6 +6,7 @@ import { markBox } from './marks'
 import { briefFacts } from './brief'
 import { codeEditionText } from './checks-extra'
 import { compareRounds, type Prior } from './rounds'
+import { reportVerdict } from './verdict'
 import geist500 from '@fontsource/geist-sans/files/geist-sans-latin-500-normal.woff2?inline'
 import geist700 from '@fontsource/geist-sans/files/geist-sans-latin-700-normal.woff2?inline'
 
@@ -164,11 +165,9 @@ export async function buildReport(review: Review, source: Source, statuses: Reco
   const passedAll = [...(extra.setPassed ?? []), ...review.sheets.flatMap((s) => s.passed)]
   const readable = review.sheets.filter((s) => s.readable)
   const crit = open.filter((f) => f.severity === 'critical').length
-  const verdict = !open.length
-    ? all.length
-      ? { cls: 'ok', h: 'Ready to submit', p: `All ${all.length} items found in this pre-check have been resolved.` }
-      : { cls: 'ok', h: 'Nothing a reviewer is likely to flag was found', p: `${passedAll.length} checks passed on ${readable.length} sheet${readable.length === 1 ? '' : 's'}.` }
-    : { cls: crit ? 'bad' : 'warn', h: `${open.length} item${open.length > 1 ? 's' : ''} to resolve before submittal`, p: crit ? `${crit} critical item${crit > 1 ? 's' : ''} would likely stop plan approval.` : 'No critical items; the open items are likely correction comments.' }
+  const dismissed = all.filter((f) => statuses[f.id] === 'dismissed').length
+  const v = reportVerdict({ total: all.length, open: open.length, critical: crit, fixed, dismissed, passed: passedAll.length, sheets: readable.length })
+  const verdict = { cls: v.cls, h: v.title, p: v.detail }
   const nc = extra.notChecked ?? []
   const review_ = open.filter((f) => f.verdict === 'NEEDS_REVIEW').length
   const summary = `<div class="verdict ${verdict.cls}"><b>${esc(verdict.h)}</b><span>${esc(verdict.p)} ${passedAll.length + all.filter((f) => !f.ai).length} checks run on ${readable.length} of ${review.sheets.length} sheet${review.sheets.length === 1 ? '' : 's'}. <b>${nc.length} could not be checked</b>${nc.length ? ' (listed under Coverage)' : ''}.</span></div>${

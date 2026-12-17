@@ -18,6 +18,7 @@ import { Assignee, Notes, ProjectDialog, ShortcutHelp } from './Collab'
 
 export type { Prior } from '../lib/rounds'
 import { compareRounds, type Prior } from '../lib/rounds'
+import { coverage, headline } from '../lib/verdict'
 type Saved = { ref: SavedRef; doc: SavedDoc }
 
 const SEV_LABEL: Record<Severity, string> = { critical: 'Critical', major: 'Major', minor: 'Minor' }
@@ -366,17 +367,12 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
   const notCheckedAll = useMemo(() => [...(derived.setNotChecked ?? []), ...derived.sheets.flatMap((s) => s.notChecked ?? [])], [derived])
   const reviewN = open.filter((f) => f.verdict === 'NEEDS_REVIEW').length
   const checksRun = passedAll.length + allFindings.filter((f) => !f.ai).length
-  const ready = !unreadable && open.length === 0
-
-  const verdict = unreadable
-    ? tooSmall
-      ? 'We couldn’t read the rooms on this image'
-      : 'This sheet couldn’t be read yet'
-    : total === 0
-      ? notCheckedAll.length ? `Nothing a reviewer is likely to flag, but ${notCheckedAll.length} item${notCheckedAll.length > 1 ? 's' : ''} couldn’t be checked` : 'Nothing a reviewer is likely to flag was found'
-      : open.length === 0
-        ? 'Every item is cleared'
-        : `${open.length} item${open.length > 1 ? 's' : ''} to fix before you submit`
+  // never "ready" or "passed": no open items means the drafter marked them, and what couldn't be checked is counted (src/lib/verdict.ts)
+  const head = headline({
+    unreadable, tooSmall, total, open: open.length, notChecked: notCheckedAll.length,
+    fixed: allFindings.filter((f) => statuses[f.id] === 'fixed').length, dismissed: allFindings.filter((f) => statuses[f.id] === 'dismissed').length,
+  })
+  const cov = coverage({ passed: passedAll.length, findings: allFindings, notChecked: notCheckedAll.length })
 
   const groups: Severity[] = ['critical', 'major', 'minor']
   const diff = useMemo(() => {
@@ -575,24 +571,8 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
 
         <aside className="panel" aria-label="Review">
           <div className="panel-head">
-            {ready ? (
-              <div className="ready-card">
-                <span className="ready-seal">
-                  <SealIcon />
-                </span>
-                <div>
-                  <h2 className="verdict-h">{total ? 'Ready to submit' : 'No likely corrections found'}</h2>
-                  <p>
-                    {total ? `All ${total} items cleared` : `${checksRun} checks passed`} on {readSheets} sheet{readSheets === 1 ? '' : 's'}. Export the report to send with your submittal.
-                  </p>
-                  <button className="btn btn-gold btn-sm" onClick={exportReport} disabled={exporting}>
-                    <PrintIcon /> {exporting ? 'Preparing…' : 'Export report'}
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <h2 className="verdict-h">{verdict}</h2>
-            )}
+            <h2 className="verdict-h">{head.title}</h2>
+            {head.detail ? <p className="verdict-detail">{head.detail}</p> : null}
             {!editScope ? (
               <p className="scope-line">
                 {window.__gpAuthLabel?.(juris) ?? (juris === 'California' ? 'California code' : juris)} · {PROJECT_KINDS.find((k) => k.id === kind)?.label}
@@ -644,6 +624,19 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
                     <span>Not checked</span>
                   </button>
                 </div>
+                {cov.total ? (
+                  <div className="coverage">
+                    <div className="coverage-bar" role="img" aria-label={`Coverage: ${cov.passed} passed, ${cov.flagged} likely flagged, ${cov.review} need review, ${cov.notChecked} not checked`}>
+                      {(['passed', 'flagged', 'review', 'notChecked'] as const).map((k) => (cov[k] ? <i key={k} className={`cv-${k}`} style={{ flexGrow: cov[k] }} /> : null))}
+                    </div>
+                    <p className="coverage-key" aria-hidden="true">
+                      <span className="cv-passed">{cov.passed} passed</span>
+                      <span className="cv-flagged">{cov.flagged} likely flagged</span>
+                      {cov.review ? <span className="cv-review">{cov.review} need review</span> : null}
+                      <span className="cv-notChecked">{cov.notChecked} not checked</span>
+                    </p>
+                  </div>
+                ) : null}
                 {reviewN ? <p className="review-line">{reviewN} of the open items need{reviewN === 1 ? 's' : ''} a look: found but uncertain (estimated, or read with low confidence).</p> : null}
                 {total ? (
                   <div className="cleared">

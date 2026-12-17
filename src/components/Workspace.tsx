@@ -344,9 +344,9 @@ export function Dashboard({ ws, onOpen, onUpload, onDemo, go, demoSeen }: { ws: 
             {ws.state === 'off'
               ? 'Check a plan set to see what a plan reviewer would send back.'
               : active.length
-                ? `${active.length} review${active.length > 1 ? 's' : ''} with open items · ${ready.length} ready to submit`
+                ? `${active.length} review${active.length > 1 ? 's' : ''} with open items · ${ready.length} with no open items`
                 : items.length
-                  ? 'Every review is cleared. Nice work.'
+                  ? 'No open items on any review. Fixes are re-checked when you upload the revised set.'
                   : 'Upload your first plan set to get started.'}
           </p>
         </div>
@@ -400,9 +400,9 @@ export function Dashboard({ ws, onOpen, onUpload, onDemo, go, demoSeen }: { ws: 
               <small>open items</small>
             </div>
             <div className="kpi gold">
-              <span>Ready to submit</span>
+              <span>No open items</span>
               <b>{ready.length}</b>
-              <small>every item cleared</small>
+              <small>all items marked</small>
             </div>
           </div>
 
@@ -438,7 +438,7 @@ export function Dashboard({ ws, onOpen, onUpload, onDemo, go, demoSeen }: { ws: 
                   })}
                 </ul>
               ) : (
-                <p className="empty-line">Nothing open. Every review is cleared.</p>
+                <p className="empty-line">No open items on any review.</p>
               )}
             </section>
 
@@ -544,7 +544,7 @@ export function ReviewsPage({ ws, onOpen, onUpload }: { ws: WS; onOpen: (i: Save
             <select value={status} onChange={(e) => setStatus(e.target.value as typeof status)} aria-label="Status">
               <option value="all">Any status</option>
               <option value="open">Has open items</option>
-              <option value="ready">Ready to submit</option>
+              <option value="ready">No open items</option>
             </select>
             <select value={scope} onChange={(e) => setScope(e.target.value as typeof scope)} aria-label="Visibility">
               <option value="all">Team and private</option>
@@ -591,7 +591,7 @@ export function ReviewsPage({ ws, onOpen, onUpload }: { ws: WS; onOpen: (i: Save
                           <Pill n={c.minor} sev="minor" />
                         </>
                       ) : (
-                        <span className="ready">Ready</span>
+                        <span className="ready">No open items</span>
                       )}
                     </span>
                     <span role="cell">{i.doc.rounds.length}</span>
