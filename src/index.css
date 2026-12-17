@@ -223,6 +223,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .cleared-row b { color: var(--gold-deep); font-weight: 600; }
 .cleared-bar { height: 6px; border-radius: 99px; background: var(--surface-3); margin-top: 6px; overflow: hidden; }
 .cleared-bar i { display: block; height: 100%; background: var(--gold); border-radius: 99px; transition: width .6s cubic-bezier(.2,.8,.2,1); }
+.cleared-bar.split { display: flex; }
+.cleared-bar.split i { border-radius: 0; }
+.cleared-bar .pg-dismissed { background: var(--line-strong); }
+.why-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0 4px; font-size: 12px; color: var(--ink-3); }
+.why-chips span { width: 100%; }
+.why-chips .chip { font: inherit; font-size: 12px; color: var(--ink-2); background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; cursor: pointer; min-height: 32px; }
+.why-chips .chip:hover { border-color: var(--line-strong); background: var(--surface-3); }
 .panel-body { overflow-y: auto; flex: 1; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
 .group-h { position: sticky; top: 0; z-index: 2; background: #fffffff2; backdrop-filter: blur(8px); padding: 10px 20px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-3); border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; }
 .fcard { display: block; width: 100%; text-align: left; border: 0; background: transparent; padding: 16px 20px 16px 20px; border-bottom: 1px solid var(--line); position: relative; transition: background-color .15s; }

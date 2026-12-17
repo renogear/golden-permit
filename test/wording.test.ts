@@ -6,7 +6,7 @@ import { join } from 'node:path'
   Words the app must not show: they tell a user the set is done or passed when the engine only knows that the
   drafter marked items, or that the checks it could run found nothing. See docs/UX-AUDIT.md, fix 2.
 */
-const BANNED = [/ready to submit/i, /every review is cleared/i, /\bchecks passed\b/i, /every item clear/i, /items cleared/i]
+const BANNED = [/\bSealed\b/, /cleared before submittal/i, /ready to submit/i, /every review is cleared/i, /\bchecks passed\b/i, /every item clear/i, /items cleared/i]
 const ALLOWED = [/No checks passed yet/] // empty-state label for the Passed list, not a verdict
 
 function files(dir: string): string[] {
