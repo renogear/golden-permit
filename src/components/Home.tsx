@@ -289,7 +289,7 @@ export default function Home({ onFile, onDemo, onOpenApp, signedIn, error }: { o
         <div className="lp-head"><h2>What it checks today.</h2><p>Sections are from the {LANDING_EDITION} California Residential Code; each review cites the edition your application date falls under. Draft means the section hasn’t been verified against the code text yet.</p></div>
         <div className="lp-schedules">{schedule(LANDING_CHECKS.slice(0, half), 1)}{schedule(LANDING_CHECKS.slice(half), half + 1)}</div>
         <div className="lp-outside">
-          <div><span className="lp-caps">Outside California?</span><p>The plan-set checks (sheets present, index matches, areas agree) read any residential set. Code-section checks are California today.</p></div>
+          <div><span className="lp-caps">Outside California?</span><p>The plan-set checks (sheets present, index matches, areas agree) don&rsquo;t depend on a state&rsquo;s code, but we&rsquo;ve only tested them on California sets. Code-section checks are California today.</p></div>
           <div><span className="lp-caps">Commercial work?</span><p>Residential only for now.</p></div>
           {CONTACT_EMAIL ? <a className="lp-b" href={`mailto:${CONTACT_EMAIL}?subject=Our%20jurisdiction`}>Tell us your jurisdiction →</a> : null}
         </div>
