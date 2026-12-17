@@ -236,3 +236,17 @@ With no site plan or roof plan uploaded, those checks are NOT CHECKED with the r
 - **Fixtures:** `set-items-gaps` has every gap planted; `set-items-complete` is the control, where every new check must pass. 66 of 66 fixtures pass, with 0 silent misses and 0 false positives. On the bundled 5-sheet sample set, all seven new items pass.
 - **Unit tests:** 161 of 161 pass. This includes the area matcher on a data table where the label and number are separate text pieces, and it never compares different floors.
 - **Next data needed:** the plan sets these comments were written on (the first-round submittal). With those, we can measure what fraction of each letter the app catches.
+
+## Dec 17: real-data eval (`npm run eval:real`)
+
+`eval/real.ts` scores the engine against what cities actually sent back. It reads `../gp-private/real/<project>/`: the first-round plan set PDF, the city's comment letter (PDF or text) and `project.json` (`office`, `projectType`). An optional `labels.json` hand-labels comments by number.
+
+- **Each comment is classed as one of:**
+  - **caught:** a FAIL or NEEDS_REVIEW on a rule the comment is about.
+  - **missed but checkable:** with the reason. "passed" means we said PASS and the city flagged it, the worst case and a real-data silent miss. The others are "not-checked", "no-verdict" and "no-check" (no check exists yet).
+  - **not checkable from drawings:** fees, other agencies, forms.
+- **Findings no comment asked about** are listed as likely false positives. The city can miss things too, so this is an upper bound on false positives.
+- **Matching** starts from `compare.ts`'s topic words, narrowed to rule IDs so the set-level checks (utilities, drainage, roof drainage, areas stated twice) can be scored. Automatic labels are a first pass; hand labels win and are counted.
+- **Output** goes only to `../gp-private/results/`: `real-<date>.json` plus one line per run in `history.jsonl`, the series for a catch-rate and false-positive dashboard per check. The script refuses any output folder inside this repo, and the console prints counts only, with projects numbered, not named.
+- **Synthetic example:** `eval/real-example/sample-project/` (a made-up letter against the public sample set). On it: 7 comments, 3 caught, 2 missed but checkable (1 we passed), 2 not checkable, 4 findings with no matching comment. `eval/real.test.ts` pins these numbers.
+- **Real numbers: not run yet.** The partner sets aren't on this machine.

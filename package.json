@@ -11,6 +11,7 @@
     "setup-ocr": "mkdir -p public/ocr && cp node_modules/tesseract.js/dist/worker.min.js public/ocr/ && cp node_modules/tesseract.js-core/tesseract-core-lstm.wasm.js node_modules/tesseract.js-core/tesseract-core-simd-lstm.wasm.js node_modules/tesseract.js-core/tesseract-core-relaxedsimd-lstm.wasm.js public/ocr/ && base64 -w0 node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz > public/ocr/eng.traineddata.txt",
     "test": "vitest run",
     "eval": "tsx eval/fixtures.ts --json eval/results/latest.json && tsx eval/letters.ts",
+    "eval:real": "tsx eval/real.ts",
     "synth": "python3 test/fixtures/synth/gen.py",
     "server": "tsx server/index.ts",
     "dev:full": "VITE_BACKEND=1 vite",
