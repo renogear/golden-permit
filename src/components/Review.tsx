@@ -19,6 +19,7 @@ import { Assignee, Notes, ProjectDialog, ShortcutHelp } from './Collab'
 export type { Prior } from '../lib/rounds'
 import { compareRounds, type Prior } from '../lib/rounds'
 import { coverage, headline } from '../lib/verdict'
+import { DISMISS_REASONS, hasReason, progress, reasonNote } from '../lib/progress'
 type Saved = { ref: SavedRef; doc: SavedDoc }
 
 const SEV_LABEL: Record<Severity, string> = { critical: 'Critical', major: 'Major', minor: 'Minor' }
@@ -318,7 +319,7 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
     const undo = () => setStatuses((prev) => ({ ...prev, [f.id]: was }))
     if (f.ai && to !== 'open') void logAiDecision(f.id, to === 'fixed' ? 'accepted' : 'dismissed')
     if (to === 'fixed') {
-      flash(`Sealed: ${f.title}`, undo)
+      flash(`Marked fixed: ${f.title}`, undo)
       const next = sheet.findings.find((x) => x.id !== f.id && x.regions.length && (statuses[x.id] ?? 'open') === 'open')
       window.setTimeout(() => setActiveId(next ? next.id : null), 1000)
     } else if (to === 'dismissed') flash('Marked not an issue', undo)
@@ -359,7 +360,8 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
   const open = allFindings.filter((f) => (statuses[f.id] ?? 'open') === 'open')
   const counts = (sev: Severity) => open.filter((f) => f.severity === sev).length
   const total = allFindings.length
-  const cleared = allFindings.filter((f) => statuses[f.id] && statuses[f.id] !== 'open').length
+  const prog = progress(allFindings, statuses)
+  const cleared = prog.fixed + prog.dismissed
   const unreadable = derived.sheets.every((s) => !s.readable)
   const tooSmall = derived.sheets.some((s) => s.tooSmall)
   const passedAll = useMemo(() => [...derived.setPassed, ...derived.sheets.flatMap((s) => s.passed)], [derived])
@@ -641,13 +643,14 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
                 {total ? (
                   <div className="cleared">
                     <div className="cleared-row">
-                      <span>Cleared before submittal</span>
+                      <span>Your marks</span>
                       <b>
-                        {cleared} of {total}
+                        {prog.fixed} fixed · {prog.dismissed} not an issue · {prog.open} open
                       </b>
                     </div>
-                    <div className="cleared-bar">
-                      <i style={{ width: `${(cleared / total) * 100}%` }} />
+                    <div className="cleared-bar split" role="img" aria-label={`${prog.fixed} marked fixed, ${prog.dismissed} marked not an issue, ${prog.open} open, of ${prog.total}`}>
+                      <i className="pg-fixed" style={{ width: `${(prog.fixed / total) * 100}%` }} />
+                      <i className="pg-dismissed" style={{ width: `${(prog.dismissed / total) * 100}%` }} />
                     </div>
                   </div>
                 ) : null}
@@ -687,7 +690,7 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
                 {cleared ? (
                   <div className="listbar">
                     <label>
-                      <input type="checkbox" checked={hideCleared} onChange={(e) => setHideCleared(e.target.checked)} /> Hide cleared items
+                      <input type="checkbox" checked={hideCleared} onChange={(e) => setHideCleared(e.target.checked)} /> Hide marked items
                     </label>
                   </div>
                 ) : null}
@@ -1120,6 +1123,16 @@ function FindingCard({
             </p>
           ) : null}
           {onAssign ? <Assignee value={assignee} onChange={onAssign} /> : null}
+          {status === 'dismissed' && !hasReason(notes) ? (
+            <div className="why-chips" role="group" aria-label="Why is it not an issue?">
+              <span>Why? Saved as a note.</span>
+              {DISMISS_REASONS.map((r) => (
+                <button key={r} className="chip" onClick={() => onAddNote(reasonNote(r))}>
+                  {r}
+                </button>
+              ))}
+            </div>
+          ) : null}
           <Notes notes={notes} onAdd={onAddNote} canWrite />
           <div className="factions">
             <button className={`btn btn-sm ${status === 'fixed' ? 'btn-ghost' : 'btn-gold'}`} onClick={() => onStatus('fixed')}>
