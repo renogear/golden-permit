@@ -236,3 +236,27 @@ With no site plan or roof plan uploaded, those checks are NOT CHECKED with the r
 - **Fixtures:** `set-items-gaps` has every gap planted; `set-items-complete` is the control, where every new check must pass. 66 of 66 fixtures pass, with 0 silent misses and 0 false positives. On the bundled 5-sheet sample set, all seven new items pass.
 - **Unit tests:** 161 of 161 pass. This includes the area matcher on a data table where the label and number are separate text pieces, and it never compares different floors.
 - **Next data needed:** the plan sets these comments were written on (the first-round submittal). With those, we can measure what fraction of each letter the app catches.
+
+## Dec 18: city records responses, and one new plan-set check
+
+**What arrived.** 30 records requests to cities have had some response. Most sent permit lists (issued or received permits), which contain no review comments and so can't be used to test or extend the checks. One city released 109 plan check comment documents on its public records portal. They can only be read one at a time in the portal's viewer from this environment, so **2 of the 109 were read** (both small residential alterations, 13 comments). The other 107 are not in these numbers. Nothing from the letters is stored in this repo.
+
+**Those 13 comments, labeled the same way as Dec 16:**
+
+| | Comments | Covered | Checkable, no check | Not checkable from drawings |
+|---|---|---|---|---|
+| Residential alterations (2 letters) | 13 | 6 | 5 | 2 |
+
+- *Covered:* preparer and designer information on the cover (2), site plan utilities, energy forms, roof plan, and an escape window's size and sill height.
+- *Checkable, no check yet:* an electrical load calculation when the service or a subpanel changes; number of stories and bedrooms in the project data; whether the building is sprinklered; an equipment plan and attic access for a new attic unit; draft notes left on the cover.
+- *Not checkable:* notices that other departments are still reviewing.
+
+Two letters are far too few to rank anything. They agree with the Dec 16 set on the cover sheet and project data being where small residential jobs get comments.
+
+**New check (any jurisdiction): `draft-marks`.** Flags a sheet that still reads "DRAFT", "PRELIMINARY", "NOT FOR CONSTRUCTION", "PROGRESS SET" or "FOR REVIEW ONLY", quoting the note. It matches one piece of text at a time, so "draft stop", "draft hood" and "preliminary title report" don't count. Seen in 3 comments across both data sets.
+
+- Unit tests: 206 of 206 pass (3 new).
+- Fixtures: 66 of 66 pass, 0 silent misses, 0 false positives, unchanged.
+- **Side effect on the demo:** the bundled sample sheet's title block says "Not for construction", so the demo now lists 5 items instead of 4. That is the check working, not a bug.
+
+**Still needed:** the other 107 documents as files (a bulk download from the portal), and the plan sets any of these letters were written on.
