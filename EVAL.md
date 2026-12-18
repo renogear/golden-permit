@@ -239,16 +239,16 @@ With no site plan or roof plan uploaded, those checks are NOT CHECKED with the r
 
 ## Dec 18: city records responses, and one new plan-set check
 
-**What arrived.** 30 records requests to cities have had some response. Most sent permit lists (issued or received permits), which contain no review comments and so can't be used to test or extend the checks. One city released 109 plan check comment documents on its public records portal. They can only be read one at a time in the portal's viewer from this environment, so **2 of the 109 were read** (both small residential alterations, 13 comments). The other 107 are not in these numbers. Nothing from the letters is stored in this repo.
+**What arrived.** At least 27 cities and counties have answered a records request so far. Most sent permit lists (issued or received permits), which contain no review comments and so can't be used to test or extend the checks. One city released 109 plan check comment documents on its public records portal. They can only be read one at a time in the portal's viewer from this environment, so **2 of the 109 were read** (both small residential alterations, 13 comments). The other 107 are not in these numbers. Nothing from the letters is stored in this repo.
 
 **Those 13 comments, labeled the same way as Dec 16:**
 
 | | Comments | Covered | Checkable, no check | Not checkable from drawings |
 |---|---|---|---|---|
-| Residential alterations (2 letters) | 13 | 6 | 5 | 2 |
+| Residential alterations (2 letters) | 13 | 5 | 6 | 2 |
 
-- *Covered:* preparer and designer information on the cover (2), site plan utilities, energy forms, roof plan, and an escape window's size and sill height.
-- *Checkable, no check yet:* an electrical load calculation when the service or a subpanel changes; number of stories and bedrooms in the project data; whether the building is sprinklered; an equipment plan and attic access for a new attic unit; draft notes left on the cover.
+- *Covered:* preparer and designer information on the cover (2), site plan utilities, energy forms, and an escape window's size and sill height.
+- *Checkable, no check at the time:* a missing roof plan; an electrical load calculation when the service or a subpanel changes; number of stories and bedrooms in the project data; whether the building is sprinklered; an equipment plan and attic access for a new attic unit; draft notes left on the cover (now checked, below).
 - *Not checkable:* notices that other departments are still reviewing.
 
 Two letters are far too few to rank anything. They agree with the Dec 16 set on the cover sheet and project data being where small residential jobs get comments.
