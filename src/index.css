@@ -967,3 +967,43 @@ button.sevcount:focus-visible { outline: 2px solid var(--ink); outline-offset: 2
 .sevcount.notchecked.has { border: 0; }
 .cleared-row b { font-weight: 500; font-size: 12px; }
 .cnt, .pill, .scope-tag, .chip { font-family: var(--mono); font-weight: 500; letter-spacing: 0; }
+
+/* ---------- Review, three panes (1280px and up) ----------
+   List on the left, sheet in the middle, the selected item on the right, so reading one item
+   never pushes the others off screen. Below 1280px the item opens inline in the list as before. */
+@media (min-width: 1280px) {
+  .rmain.three { grid-template-columns: 340px minmax(0, 1fr) 400px; }
+  .rmain.three.has-rail { grid-template-columns: 120px 340px minmax(0, 1fr) 400px; }
+  .rmain.three > .rail { order: 0; }
+  .rmain.three > .panel { order: 1; border-left: 0; border-right: 1px solid var(--line); }
+  .rmain.three > .viewer { order: 2; }
+  .rmain.three > .inspector { order: 3; }
+  .rmain.three .panel-head { padding: 18px 16px 12px; }
+  .rmain.three .verdict-h { font-size: 19px; }
+  .rmain.three .fcard { padding: 12px 16px; }
+  .rmain.three .panel .ftitle { font-size: 13.5px; }
+  .rmain.three .group-h { padding: 8px 16px; }
+  .rmain.three .keys-hint { padding: 9px 16px; gap: 12px; }
+  .rmain.three .keys-hint button { display: none; }
+}
+.fcard.current { background: var(--surface-2); }
+.fcard.current::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--red); }
+.fcard.current.major::before { background: var(--amber); }
+.fcard.current.minor::before { background: var(--minor); }
+.fcard.current.is-fixed::before { background: var(--ok); }
+.fcard.current .fnum::after { background: var(--surface-2); }
+.inspector { border-left: 1px solid var(--line); background: var(--surface); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; min-width: 0; }
+.inspector .fcard { border-bottom: 0; padding: 22px 22px 28px; background: none; }
+.inspector .fcard::before { display: none; }
+.inspector .fcard:hover { background: none; }
+.inspector .frow { cursor: default; }
+.inspector .ftitle { font-size: 18px; line-height: 1.3; letter-spacing: -0.02em; }
+.inspector .fnum::after, .inspector .fcard:hover .fnum::after { background: var(--surface); }
+.inspector .fdetail { margin: 18px 0 0; padding-top: 16px; border-top: 1px solid var(--line); }
+.inspector-empty { padding: 28px 22px; color: var(--ink-3); font-size: 13.5px; }
+.inspector-empty b { display: block; color: var(--ink); font-weight: 500; font-size: 15px; margin-bottom: 6px; }
+.inspector-empty p { margin: 0; max-width: 34ch; }
+.rmain.three .inspector .fcard { padding: 22px 22px 28px; }
+.cleared-row { flex-wrap: wrap; gap: 2px 10px; }
+.fix { border-radius: 0; }
+@media (min-width: 1280px) and (max-width: 1599px) { .rmain.three .legend { display: none; } }

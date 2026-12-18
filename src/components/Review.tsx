@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { Finding, Note, ProjectInfo, ProjectKind, Review, Severity, SheetKind, Status } from '../lib/types'
 import { analyzeSet } from '../lib/set'
 import { KIND_LABEL } from '../lib/sheets'
@@ -55,6 +55,16 @@ type Props = {
 
 const asJuris = (j: unknown): Jurisdiction => (typeof j === 'string' && j.trim() ? j : 'California')
 /* Brings the card into view inside whichever panel scrolls */
+/* Three panes from 1280px: the list on the left, the sheet in the middle, the selected item on the right. */
+const WIDE = '(min-width: 1280px)'
+function useWide() {
+  return useSyncExternalStore(
+    (cb) => { const m = window.matchMedia(WIDE); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb) },
+    () => window.matchMedia(WIDE).matches,
+    () => false,
+  )
+}
+
 function scrollCardIntoView(id: string) {
   const c = document.getElementById(`f-${id}`)
   if (!c) return
@@ -387,18 +397,22 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
   const matches = useMemo(() => (comments.trim() ? compare(comments, allFindings) : []), [comments, allFindings])
   const caught = matches.filter((m) => m.findings.length).length
 
-  const card = (f: Finding) => (
+  const wide = useWide()
+  const inspected = activeId ? allFindings.find((f) => f.id === activeId) : undefined
+  const cardFor = (f: Finding, inspect: boolean) => (
     <FindingCard
       key={f.id}
       f={f}
       n={numbers.get(f.id) ?? 0}
       status={statuses[f.id] ?? 'open'}
-      active={activeId === f.id}
+      active={inspect || activeId === f.id}
+      current={wide && !inspect && activeId === f.id}
+      inspect={inspect}
       onToggle={() => {
         const was = activeId === f.id
         setActiveId(was ? null : f.id)
         if (!was && f.regions.length) setPlanMin(false)
-        if (!was) window.setTimeout(() => scrollCardIntoView(f.id), 60)
+        if (!was && !inspect) window.setTimeout(() => scrollCardIntoView(f.id), 60)
       }}
       onStatus={(s) => setStatus(f, s)}
       round={roundTag(f)}
@@ -408,6 +422,7 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
       onAssign={saved ? (id) => setAssignees((prev) => { const n = { ...prev }; if (id) n[findingKey(f)] = id; else delete n[findingKey(f)]; return n }) : undefined}
     />
   )
+  const card = (f: Finding) => cardFor(f, false)
 
   return (
     <div className="review">
@@ -534,7 +549,7 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
         </div>
       </header>
 
-      <div className={`rmain no-print${derived.sheets.length > 1 ? ' has-rail' : ''}${planMin ? ' plan-min' : ''}`}>
+      <div className={`rmain no-print${derived.sheets.length > 1 ? ' has-rail' : ''}${planMin ? ' plan-min' : ''}${wide ? ' three' : ''}`}>
         {derived.sheets.length > 1 ? (
           <nav className="rail" aria-label="Sheets">
             <div className="rail-h">Sheets</div>
@@ -979,6 +994,16 @@ export default function ReviewView({ review, source, saved, prior, initialFlash,
             <button className="linkish" tabIndex={-1} onClick={() => setDialog('keys')}>All shortcuts</button>
           </div>
         </aside>
+        {wide ? (
+          <aside className="inspector" aria-label="Selected item">
+            {inspected ? cardFor(inspected, true) : (
+              <div className="inspector-empty">
+                <b>No item selected</b>
+                <p>Pick an item from the list, or click a cloud on the sheet, to see what was read, what the code asks for and how to fix it.</p>
+              </div>
+            )}
+          </aside>
+        ) : null}
       </div>
 
       {dialog === 'project' ? (
@@ -1031,6 +1056,8 @@ function FindingCard({
   n,
   status,
   active,
+  current,
+  inspect,
   onToggle,
   onStatus,
   round,
@@ -1047,16 +1074,18 @@ function FindingCard({
   n: number
   status: Status
   active: boolean
+  current?: boolean
+  inspect?: boolean
   onToggle: () => void
   onStatus: (s: Status) => void
   round?: 'new' | 'still'
 }) {
   return (
     <div
-      className={`fcard ${f.severity}${active ? ' active' : ''}${status === 'fixed' ? ' is-fixed' : ''}${status === 'dismissed' ? ' is-dismissed' : ''}`}
-      id={`f-${f.id}`}
+      className={`fcard${current ? ' current' : ''}${inspect ? ' inspected' : ''} ${f.severity}${active ? ' active' : ''}${status === 'fixed' ? ' is-fixed' : ''}${status === 'dismissed' ? ' is-dismissed' : ''}`}
+      id={inspect ? undefined : `f-${f.id}`}
     >
-      <button className="frow" onClick={onToggle} aria-expanded={active}>
+      <button className="frow" onClick={onToggle} aria-expanded={inspect || current ? undefined : active} aria-current={current ? 'true' : undefined}>
         {status === 'fixed' ? (
           <span style={{ width: 26, height: 26, display: 'inline-flex', flex: 'none' }}>
             <SealIcon />
@@ -1080,7 +1109,7 @@ function FindingCard({
           </span>
         </span>
       </button>
-      {active ? (
+      {active && !current ? (
         <div className="fdetail">
           {f.rule && f.rule.status !== 'universal' ? (
             <p className="cite-line">
