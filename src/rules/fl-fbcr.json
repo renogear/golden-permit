@@ -302,6 +302,20 @@
       "status": "draft",
       "note": "107.3.4: products regulated by FAC Rule 61G20 are reviewed and approved in writing by the designer of record before submittal. Read from Palm Beach County's copy of the 8th Edition. 9th Edition (2026) Chapter 1 numbering not yet checked; mapped to the same section."
     },
+    "product-approval-list": {
+      "title": "Product approval for each envelope product",
+      "code": "FBC Building",
+      "sections": {
+        "2023": "107.3.4",
+        "2026": "107.3.4"
+      },
+      "sources": [
+        "pbc-fbc23",
+        "oakland-park"
+      ],
+      "status": "draft",
+      "note": "Same section as product-approvals (107.3.4). Checks the list product by product: siding, roof vents, roof covering, underlayment, soffit, garage door, windows, exterior doors, skylights."
+    },
     "flood-data": {
       "title": "Flood zone and floor elevation on the plans",
       "code": "FBC Building",

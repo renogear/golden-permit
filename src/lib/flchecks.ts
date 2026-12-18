@@ -5,6 +5,7 @@
    approvals, wind data and finished floor elevation near the top (Oakland Park; Tampa-area guidance).
    These read the plan text. They never pass something they didn't read: absent data on a set with an
    unreadable sheet is a "needs review", and one uploaded sheet can't show the data is missing from the set. */
+import { lines } from './setitems'
 import type { Finding, NotChecked, Passed, SheetResult } from './types'
 
 const textOf = (s: SheetResult) => s.items.map((i) => i.str).join('\n').toUpperCase()
@@ -15,6 +16,21 @@ const RISK = /RISK\s+CATEGORY\s*[:=]?\s*(IV|III|II|I|[1-4])\b/
 const APPROVAL = /\bFL\s?#?\s?\d{3,6}(?:\.\d{1,3})?(?:-R\d+)?\b|\bN\.?O\.?A\.?\s?#?\s?\d{2}-\d{4}\.\d{2}\b|PRODUCT APPROVAL|NOTICE OF ACCEPTANCE/g
 /* "ORLANDO, FL 32801" is an address: a five-digit Florida ZIP (32xxx–34xxx) after "FL " with no #, decimal or
    revision suffix is never read as an approval number */
+/* Envelope products a Florida reviewer asks approvals for. In one county's residential plan review notes
+   (Jan to Jun 2026, 131 entries) 64 mention a product approval: most often siding and ridge or off-ridge
+   vents, then roofing, underlayment, soffit, garage doors, windows and exterior doors. */
+const PRODUCTS: [string, RegExp][] = [
+  ['siding', /SIDING|BOARD (?:&|AND) BATTEN/],
+  ['ridge or off-ridge vents', /RIDGE VENT|OFF[- ]?RIDGE|GABLE VENT|ROOF VENT/],
+  ['roof covering', /SHINGLE|METAL ROOF|STANDING SEAM|ROOF(?:ING)? (?:TILE|PANEL)/],
+  ['roof underlayment', /UNDERLAYMENT/],
+  ['soffit', /SOFFIT/],
+  ['garage door', /GARAGE DOOR|OVERHEAD DOOR/],
+  ['windows', /WINDOW/],
+  ['exterior doors', /(?:ENTRY|EXTERIOR|SWING|SLIDING GLASS|FRENCH) DOOR|\bS\.?G\.?D\b/],
+  ['skylights', /SKYLIGHT/],
+]
+const NUMBER = /\bFL\s?#?\s?\d{3,6}(?:\.\d{1,3})?(?:-R\d+)?\b|\bN\.?O\.?A\.?\s?#?\s?\d{2}-\d{4}\.\d{2}\b/
 const isZip = (m: string) => /^FL\s\d{5}$/.test(m) && /^FL\s3[2-4]/.test(m)
 const ZONE = /FLOOD\s+ZONE\s*[:=]?\s*\(?(AE|AO|AH|A\d*|VE|V\d*|X|D)\b|\bZONE\s+(AE|VE|AO|AH)\b/
 const ELEV = /\bB\.?F\.?E\.?\b|\bD\.?F\.?E\.?\b|BASE FLOOD|DESIGN FLOOD|F\.?F\.?E\.?|FINISH(?:ED)? FLOOR ELEV|LOWEST FLOOR|NAVD|NGVD/
@@ -46,6 +62,21 @@ export function floridaSetChecks(sheets: SheetResult[]): { findings: Finding[]; 
   else if (openings && !many) notChecked.push({ id: 'set-product-approvals', page: 0, title: 'Product approvals', code: 'FBC Building', reason: 'Only one sheet was uploaded, and it doesn’t list product approvals' })
   else if (openings) findings.push({ id: 'set-product-approvals', page, topic: 'schedule', severity: 'major', verdict: 'NEEDS_REVIEW', title: 'Windows and doors have no Florida product approval numbers', code: 'FBC Building', codeTitle: 'Product approval', why: 'Exterior windows, doors and other envelope products need Florida product approval (or a Miami-Dade NOA) reviewed by the designer of record before submittal. Missing or mismatched approvals are a top rejection reason. Some offices accept them submitted separately, so confirm how yours wants them.', fix: 'List the FL product approval number (or NOA) and design pressure for each window and door in the schedules, or attach the approvals the way your permit office asks.', regions: [], confidence: 0.6 })
   else notChecked.push({ id: 'set-product-approvals', page: 0, title: 'Product approvals', code: 'FBC Building', reason: 'No window or door schedule was read, so there were no openings to match approvals to' })
+
+  // Product approvals, product by product: the list exists but leaves out a product the plans name
+  if (approvals.length && many) {
+    const rows = sheets.flatMap((sh) => lines(sh.items).map((l) => l.str.toUpperCase()))
+    const named = PRODUCTS.filter(([, re]) => rows.some((r) => re.test(r)))
+    const missing = named.filter(([, re]) => !rows.some((r) => re.test(r) && NUMBER.test(r) && !isZip((r.match(NUMBER) ?? [''])[0]))).map(([n]) => n)
+    if (named.length && !missing.length) passed.push({ id: 'set-product-approval-list', page, title: 'Product approval for each envelope product', code: 'FBC Building', detail: `An approval number beside ${named.map(([n]) => n).join(', ')}`, confidence: 0.55 })
+    else if (missing.length) findings.push({
+      id: 'set-product-approval-list', page, topic: 'schedule', severity: 'minor', verdict: 'NEEDS_REVIEW', confidence: 0.5, title: `No product approval found for ${missing.join(', ')}`, code: 'FBC Building', codeTitle: 'Product approval',
+      measured: `The plans name ${missing.join(', ')}, with no FL or NOA number on the same line`, required: 'A Florida product approval or Miami-Dade NOA number for each envelope product',
+      why: 'Florida reviewers ask for the product approval of each exterior product, not only windows and doors. Siding and ridge or off-ridge vents are the ones most often left off the list.',
+      fix: `Add ${missing.join(', ')} to the product approval list with the FL or NOA number, or confirm the approvals will be on site for the first inspection if your office accepts that.`,
+      regions: [], evidence: missing,
+    })
+  }
 
   // Flood zone and floor elevation
   const z = all.match(ZONE), el = all.match(ELEV)
