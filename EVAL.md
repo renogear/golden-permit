@@ -271,3 +271,30 @@ With no site plan or roof plan uploaded, those checks are NOT CHECKED with the r
 - **Side effect on the demo:** the bundled sample sheet's title block says "Not for construction", so the demo lists 5 items instead of 4. That is the check working.
 
 **Still needed:** the plan sets these letters were written on, to turn topic coverage into a catch rate; and comment letters from cities with more residential work.
+
+## Dec 18: a Florida county's plan review notes, and a per-product approval check
+
+**Data.** A spreadsheet of plan review conditions one Florida county recorded from January to June 2026: 151 entries on 145 permits, 131 residential and 20 commercial. Every entry was read. These are the notes reviewers attach to a permit, so many are informational or administrative, not corrections: of the 131 residential entries, 72 are marked "Information Only" and 10 "Revisions Required". No plan sets are paired. The spreadsheet is not in this repo.
+
+**What the 131 residential entries are about** (an entry can mention more than one topic):
+
+| Topic | Entries |
+|---|---|
+| Product approval for an exterior product | 64 |
+| Signed and sealed drawings or letters | 15 |
+| Energy calculations (Form R405) | 10 |
+| Site plan or setbacks | 10 |
+| Engineer's letter required at final inspection | 8 |
+| As-built plans | 8 |
+| Scope of work unclear | 5 |
+| Smoke alarms or escape openings | 5 |
+
+Within the 64 product approval entries, the products named are ridge, off-ridge or gable vents (31), siding (23), roof covering (6), doors (5), windows (4), underlayment (4), soffit (2) and a garage door (1).
+
+**Why this mattered.** The Florida product approval check only looked at windows and doors, and passed as soon as any approval number appeared on the plans. In this county, windows and doors are 9 of the 64 asks. Vents and siding are 54.
+
+**New check (Florida only): `product-approval-list`.** When a multi-sheet set has a product approval list, each envelope product the plans name (siding, roof vents, roof covering, underlayment, soffit, garage door, windows, exterior doors, skylights) must have an FL or NOA number on the same line. Any that don't are listed in one NEEDS REVIEW item. It cites FBC Building 107.3.4, the same section as the window and door check, marked draft.
+
+- It is a "needs review", not a failure, because this county accepts the approvals on site at the first inspection, and because a number on the next line of a list reads as missing.
+- Unit tests: 212 of 212 pass (3 new). Fixtures: 66 of 66 pass, 0 silent misses, 0 false positives, unchanged.
+- **Not tested on a real Florida plan set.** The check is written from what reviewers asked for, not from sets they reviewed.

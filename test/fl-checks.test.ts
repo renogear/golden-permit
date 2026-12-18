@@ -101,4 +101,25 @@ describe('Florida plan-set checks', () => {
       expect([r.wind.found, r.wind.passed, r.pa.found, r.flood.found]).toEqual([undefined, undefined, undefined, undefined])
     }
   })
+
+  it('asks for the approval of each envelope product the plans name, not only windows and doors', () => {
+    const list = ['PRODUCT APPROVALS', 'WINDOWS: PGT FL# 239.1', 'SHINGLES: GAF FL 10124.1']
+    const r = run('Lakeland, FL', [sheet(1, [...FULL, ...list], { win: true }), sheet(2, ['HARDIE LAP SIDING OVER HOUSE WRAP', 'OFF-RIDGE VENTS PER ROOF PLAN', 'DRAFT STOP'])])
+    const f = r.d.setFindings.find((x) => x.id === 'set-product-approval-list')!
+    expect(f.verdict).toBe('NEEDS_REVIEW')
+    expect(f.evidence).toEqual(['siding', 'ridge or off-ridge vents'])
+  })
+  it('passes when every named product has a number on its line, and stays quiet outside Florida', () => {
+    const ok = run('Lakeland, FL', [sheet(1, [...FULL, 'SIDING: JAMES HARDIE FL 13192.2', 'RIDGE VENT: FL 6267.1'], { win: true }), sheet(2, ['FLOOR PLAN'])])
+    expect(ok.d.setPassed.map((x) => x.id)).toContain('set-product-approval-list')
+    const ca = run('San José, CA', [sheet(1, ['SIDING', 'WINDOWS FL# 239.1']), sheet(2, ['FLOOR PLAN'])])
+    expect([...ca.d.setFindings, ...ca.d.setPassed].map((x) => x.id)).not.toContain('set-product-approval-list')
+  })
+})
+
+describe('Florida product approval list: citation', () => {
+  it('cites the same section as the window and door check', () => {
+    const r = run('Lakeland, FL', [sheet(1, [...FULL, 'PRODUCT APPROVALS'], { win: true }), sheet(2, ['VINYL SIDING'])])
+    expect(r.d.setFindings.find((x) => x.id === 'set-product-approval-list')?.rule?.code).toBe('FBC Building 107.3.4')
+  })
 })
