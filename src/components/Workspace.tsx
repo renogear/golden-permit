@@ -219,7 +219,7 @@ function greeting() {
 }
 
 function Pill({ n, sev }: { n: number; sev: Severity }) {
-  return n ? <span className={`cnt ${sev}`}>{n}</span> : null
+  return n ? <span className={`cnt ${sev}`} title={`${n} ${sev}`}><span className="sr-only">{sev} </span>{n}</span> : null
 }
 
 function Loading({ state }: { state: ListState }) {
@@ -350,7 +350,7 @@ export function Dashboard({ ws, onOpen, onUpload, onDemo, go, demoSeen }: { ws: 
                   : 'Upload your first plan set to get started.'}
           </p>
         </div>
-        <div className="page-actions">
+        <div className="page-actions dup">
           <button className="btn btn-ghost" onClick={openBrief}>
             Project brief
           </button>
@@ -526,7 +526,7 @@ export function ReviewsPage({ ws, onOpen, onUpload }: { ws: WS; onOpen: (i: Save
           <h1>Reviews</h1>
           <p>Every plan set you or your team has checked.</p>
         </div>
-        <div className="page-actions">
+        <div className="page-actions dup">
           <button className="btn btn-primary" onClick={onUpload}>
             <UploadIcon /> New review
           </button>
