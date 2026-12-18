@@ -972,8 +972,8 @@ button.sevcount:focus-visible { outline: 2px solid var(--ink); outline-offset: 2
    List on the left, sheet in the middle, the selected item on the right, so reading one item
    never pushes the others off screen. Below 1280px the item opens inline in the list as before. */
 @media (min-width: 1280px) {
-  .rmain.three { grid-template-columns: 340px minmax(0, 1fr) 400px; }
-  .rmain.three.has-rail { grid-template-columns: 120px 340px minmax(0, 1fr) 400px; }
+  .rmain.three { grid-template-columns: 360px minmax(0, 1fr) 400px; }
+  .rmain.three.has-rail { grid-template-columns: 120px 360px minmax(0, 1fr) 400px; }
   .rmain.three > .rail { order: 0; }
   .rmain.three > .panel { order: 1; border-left: 0; border-right: 1px solid var(--line); }
   .rmain.three > .viewer { order: 2; }
@@ -1006,4 +1006,31 @@ button.sevcount:focus-visible { outline: 2px solid var(--ink); outline-offset: 2
 .rmain.three .inspector .fcard { padding: 22px 22px 28px; }
 .cleared-row { flex-wrap: wrap; gap: 2px 10px; }
 .fix { border-radius: 0; }
-@media (min-width: 1280px) and (max-width: 1599px) { .rmain.three .legend { display: none; } }
+/* In three panes the list is the legend: its group headers name each severity beside its colour */
+.rmain.three .legend { display: none; }
+
+/* ---------- One rule per colour ----------
+   Gold appears in exactly two places: the brand mark, and the seal a finding gets when it is marked fixed
+   (the button that applies it, the stamp on the sheet). Progress and focus are ink. Done is green. */
+.setup-bar i, .proc-steps li.done .ps-dot { background: var(--ink); border-color: var(--ink); color: #fff; }
+.setup-steps li.ok .ss-dot { background: var(--ok); border-color: var(--ok); color: #fff; }
+.proc-steps li.now .ps-dot { border-color: var(--ink); box-shadow: 0 0 0 3px var(--surface-3); }
+@keyframes pulse { 50% { box-shadow: 0 0 0 6px var(--surface-3); } }
+.avatar { color: var(--bg); font-weight: 500; }
+.scope-tag.team { color: var(--ink); border-color: var(--ink); background: none; }
+.savechip i.team { background: var(--ink); box-shadow: 0 0 0 3px var(--surface-3); }
+.modal input:focus, .notes input:focus, .search:focus-within { outline-color: var(--ink); border-color: var(--line-strong); }
+.toast-undo { color: #fff; }
+.eyebrow { color: var(--ink-2); background: none; border-color: var(--line-strong); }
+.cleared-row b { color: var(--ink-2); }
+
+/* One primary action per screen: with the sidebar showing, its New review button is the upload action,
+   so the page header does not repeat it. Below 820px the sidebar is a drawer and the header keeps them. */
+@media (min-width: 821px) { .page-actions.dup { display: none; } }
+.side-brief { border-radius: 3px; }
+
+/* Every page starts on the same left edge */
+.page.narrow { margin-left: 0; margin-right: auto; }
+
+/* Four tabs fit the list pane without clipping */
+.rmain.three .tabs button { padding-left: 5px; padding-right: 5px; }

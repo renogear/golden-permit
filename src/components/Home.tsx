@@ -197,14 +197,14 @@ export default function Home({ onFile, onDemo, onOpenApp, signedIn, error }: { o
   const vent = cite('ventilation-rate', LANDING_EDITION, 'CA')
   const half = Math.ceil(LANDING_CHECKS.length / 2)
   const schedule = (rows: typeof LANDING_CHECKS, start: number) => (
-    <table className="lp-schedule">
+    <div className="lp-schedule-box"><table className="lp-schedule">
       <thead><tr><th>No.</th><th>Check</th><th>Governing section</th><th>Status</th></tr></thead>
       <tbody>
         {rows.map((c, i) => { const line = citeLine(c); return (
-          <tr key={c.title}><td className="mono dim">{String(start + i).padStart(2, '0')}</td><td>{c.title}<span>{c.desc}</span></td><td className="mono">{line.text || 'Plan submittal'}</td><td className="mono dim">{line.draft ? 'DRAFT' : '—'}</td></tr>
+          <tr key={c.title}><td className="mono dim">{String(start + i).padStart(2, '0')}</td><td>{c.title}<span>{c.desc}</span></td><td className="mono">{line.text || 'Plan submittal'}</td><td className="mono dim">{line.draft ? 'DRAFT' : line.text ? 'VERIFIED' : '—'}</td></tr>
         ) })}
       </tbody>
-    </table>
+    </table></div>
   )
 
   return (
@@ -256,7 +256,7 @@ export default function Home({ onFile, onDemo, onOpenApp, signedIn, error }: { o
           <h3>Know a set is complete before you route it.</h3>
           <p>Counter staff, in-house or contract, see in seconds whether a submittal has what it needs, before a plan checker opens it.</p>
           <ol><li>Required sheets present</li><li>Sheet index matches the set</li><li>Energy forms present, on the current code year</li></ol>
-          {CONTACT_EMAIL ? <a className="lp-arrow" href={`mailto:${CONTACT_EMAIL}?subject=Intake%20screening`}>Talk to us about intake <span aria-hidden="true">→</span></a> : null}
+          {CONTACT_EMAIL ? <a className="lp-arrow" href={`mailto:${CONTACT_EMAIL}?subject=Intake%20screening`}>Talk to us about intake <span aria-hidden="true">→</span></a> : <a className="lp-arrow" href="#lp-intake">See the intake screen <span aria-hidden="true">↓</span></a>}
         </div>
       </section>
 
@@ -328,7 +328,7 @@ export default function Home({ onFile, onDemo, onOpenApp, signedIn, error }: { o
       <section className="lp-sec" id="lp-notes">
         <Label n="06">General notes</Label>
         <div className="lp-notes">
-          <header><b>GENERAL NOTES</b><span className="mono dim">Apply to every review</span></header>
+          <header><b>APPLY TO EVERY REVIEW</b></header>
           <ol>
             <li>Golden Permit is a pre-check, not a plan approval. The building department makes the final determination.</li>
             <li>Every item cites its code section and edition from the rule pack. Sections not yet verified against the code text are marked draft.</li>
