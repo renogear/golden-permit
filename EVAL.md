@@ -237,26 +237,37 @@ With no site plan or roof plan uploaded, those checks are NOT CHECKED with the r
 - **Unit tests:** 161 of 161 pass. This includes the area matcher on a data table where the label and number are separate text pieces, and it never compares different floors.
 - **Next data needed:** the plan sets these comments were written on (the first-round submittal). With those, we can measure what fraction of each letter the app catches.
 
-## Dec 18: city records responses, and one new plan-set check
+## Dec 18: one city's plan check comments (109 documents) and two new plan-set checks
 
-**What arrived.** At least 27 cities and counties have answered a records request so far. Most sent permit lists (issued or received permits), which contain no review comments and so can't be used to test or extend the checks. One city released 109 plan check comment documents on its public records portal. They can only be read one at a time in the portal's viewer from this environment, so **2 of the 109 were read** (both small residential alterations, 13 comments). The other 107 are not in these numbers. Nothing from the letters is stored in this repo.
+**Data.** One California city released 109 plan check comment documents (240 pages or so: 95 PDFs and 14 Word files) on its public records portal. All 109 were read by script. They cover building, fire, electrical and mechanical, planning, solid waste and water review, on both homes and commercial work. The other cities that have answered so far (at least 27) sent permit lists, which hold no review comments. Nothing from the documents is stored in this repo.
 
-**Those 13 comments, labeled the same way as Dec 16:**
+**Method.** The same topic-coverage measure as the Seattle comments, so read it the same way: it is an **upper bound on topic coverage, not a catch rate**. Each document was split into requests (a sentence that asks for something), boilerplate repeated across letters was dropped, and each request was matched by keyword to the engine's check topics and to a list of topics it has no check for. No plan sets are paired with these letters. A request about energy forms counts as "on a checked topic" even when it asks for more than the engine checks (for example, that an efficiency value on the form matches the equipment). A random sample of 34 residential requests was read by hand: about one in five was not a real request or was on the wrong topic, so treat every figure as approximate.
 
-| | Comments | Covered | Checkable, no check | Not checkable from drawings |
-|---|---|---|---|---|
-| Residential alterations (2 letters) | 13 | 5 | 6 | 2 |
+| | Documents | Requests | On a topic the engine checks | On a named topic with no check | Unclassified |
+|---|---|---|---|---|---|
+| Residential, building review | 19 | 188 | 74 (39%) | 80 (43%) | 34 (18%) |
+| Other building review (commercial or unclear) | 35 | 361 | 66 (18%) | 230 (64%) | 65 (18%) |
+| Other departments | 51 | 607 | 78 (13%) | 373 (61%) | 156 (26%) |
+| All | 105 | 1,156 | 218 (19%) | 683 (59%) | 255 (22%) |
 
-- *Covered:* preparer and designer information on the cover (2), site plan utilities, energy forms, and an escape window's size and sill height.
-- *Checkable, no check at the time:* a missing roof plan; an electrical load calculation when the service or a subpanel changes; number of stories and bedrooms in the project data; whether the building is sprinklered; an equipment plan and attic access for a new attic unit; draft notes left on the cover (now checked, below).
-- *Not checkable:* notices that other departments are still reviewing.
+4 of the 109 documents had no request left after boilerplate was removed.
 
-Two letters are far too few to rank anything. They agree with the Dec 16 set on the cover sheet and project data being where small residential jobs get comments.
+- **Residential requests on checked topics, most frequent first:** site plan (property lines, service and meter locations), bath fans and garage and water heater items, cover sheet scope and data, energy forms, smoke and CO alarms, preparer and owner information.
+- **Residential requests with no check:** energy details (window values, solar on new construction), equipment installation plans and specifications, electrical load and panels, doors and windows, structural, gas piping.
+- **The clearest single gap:** 8 of the 19 residential letters ask for an electrical load calculation, and 8 ask for the service or panel size and location. These were mostly heat pump, panel and remodel permits.
+- **This city's mix is mostly commercial.** Only 19 of 109 documents are building review on homes, so the residential figures rest on 19 letters from one city.
 
-**New check (any jurisdiction): `draft-marks`.** Flags a sheet that still reads "DRAFT", "PRELIMINARY", "NOT FOR CONSTRUCTION", "PROGRESS SET" or "FOR REVIEW ONLY", quoting the note. It matches one piece of text at a time, so "draft stop", "draft hood" and "preliminary title report" don't count. Seen in 3 comments across both data sets.
+**New checks (any jurisdiction):**
 
-- Unit tests: 206 of 206 pass (3 new).
+| Check | Flags when | Verdict |
+|---|---|---|
+| `load-calc` | the set mentions work that adds electrical load (heat pump, EV charger, panel or service upgrade, subpanel, battery) and no sheet has a load calculation or panel schedule | FAIL, minor; quotes the trigger. NOT CHECKED when one sheet is uploaded |
+| `draft-marks` | a sheet still reads "DRAFT", "PRELIMINARY", "NOT FOR CONSTRUCTION", "PROGRESS SET" or "FOR REVIEW ONLY" | FAIL, minor; quotes the note |
+
+`draft-marks` matches one piece of text at a time, so "draft stop", "draft hood" and "preliminary title report" don't count.
+
+- Unit tests: 209 of 209 pass (6 new).
 - Fixtures: 66 of 66 pass, 0 silent misses, 0 false positives, unchanged.
-- **Side effect on the demo:** the bundled sample sheet's title block says "Not for construction", so the demo now lists 5 items instead of 4. That is the check working, not a bug.
+- **Side effect on the demo:** the bundled sample sheet's title block says "Not for construction", so the demo lists 5 items instead of 4. That is the check working.
 
-**Still needed:** the other 107 documents as files (a bulk download from the portal), and the plan sets any of these letters were written on.
+**Still needed:** the plan sets these letters were written on, to turn topic coverage into a catch rate; and comment letters from cities with more residential work.

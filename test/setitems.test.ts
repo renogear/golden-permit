@@ -59,3 +59,21 @@ describe('working-copy marks', () => {
     expect(r.findings.find((x) => x.id === 'set-draft-marks')!.evidence).toEqual(['Not for construction.'])
   })
 })
+
+describe('electrical load calculation', () => {
+  const hp = at('(N) HEAT PUMP WATER HEATER', 0, 0)
+  it('flags a multi-sheet set that adds load and has no load calculation, quoting the trigger', () => {
+    const r = setItemChecks([sheet(1, 'cover', [at('SCOPE OF WORK: REPLACE FURNACE', 0, 0)]), sheet(2, 'floor', [hp])])
+    expect(r.findings.find((x) => x.id === 'set-load-calc')?.evidence).toEqual(['(N) HEAT PUMP WATER HEATER'])
+  })
+  it('passes when a load calculation or panel schedule is on any sheet', () => {
+    const r = setItemChecks([sheet(1, 'floor', [hp]), sheet(2, 'other' as SheetKind, [at('ELECTRICAL LOAD CALCULATION', 0, 0)])])
+    expect(r.passed.map((x) => x.id)).toContain('set-load-calc')
+  })
+  it('says not checked on one uploaded sheet, and stays silent when nothing adds load', () => {
+    expect(setItemChecks([sheet(1, 'floor', [hp])]).notChecked.map((x) => x.id)).toContain('set-load-calc')
+    const quiet = setItemChecks([sheet(1, 'floor', [at('KITCHEN', 0, 0)]), sheet(2, 'roof', [at('ROOF PLAN', 0, 0)])])
+    expect([...quiet.findings, ...quiet.passed, ...quiet.notChecked].map((x) => x.id)).not.toContain('set-load-calc')
+  })
+})
+

@@ -53,6 +53,10 @@ const DESCRIPTION = /PROJECT DESCRIPTION|SCOPE OF WORK|DESCRIPTION OF WORK|PROJE
 /* A sheet still marked as a working copy. Matched on whole lines so "draft stop", "draft hood" and a
    "preliminary title report" note never count. */
 const NOTFINAL = /NOT FOR CONSTRUCTION|NOT FOR PERMIT|FOR REVIEW ONLY|PROGRESS (?:SET|PRINT)|^(?:DRAFT|PRELIMINARY)(?: (?:SET|ONLY|COPY|DRAWINGS?|PLANS?))?$|^(?:DRAFT|PRELIMINARY)\s*[-–:]\s*NOT FOR/
+/* Work that adds electrical load, and the calculation reviewers ask for when they see it.
+   In one city's 19 residential comment letters (Dec 2026), 8 asked for a load calculation. */
+const ADDSLOAD = /HEAT PUMP|MINI[- ]?SPLIT|EV CHARG|ELECTRIC VEHICLE|(?:PANEL|SERVICE)\s+UPGRADE|UPGRADE[^\n]{0,30}(?:PANEL|SERVICE)|SUB-?PANEL|INDUCTION|TANKLESS ELECTRIC|GAS TO ELECTRIC|ALL[- ]ELECTRIC|ENERGY STORAGE|BATTERY/
+const LOADCALC = /LOAD CALC|LOAD SUMMARY|SERVICE CALC|PANEL SCHEDULE|NEC 220|CEC 220|ARTICLE 220|DEMAND LOAD|CONNECTED LOAD/
 const AREADATA = /\bAREA\b[^\n]{0,40}\d[\d,]*\s*(?:SF|S\.F\.?|SQ\.?\s*FT)|\d[\d,]*\s*(?:SF|S\.F\.?|SQ\.?\s*FT)/
 
 export function setItemChecks(sheets: SheetResult[]): { findings: Finding[]; passed: Passed[]; notChecked: NotChecked[] } {
@@ -153,6 +157,21 @@ export function setItemChecks(sheets: SheetResult[]): { findings: Finding[]; pas
       id: 'set-project-description', page, topic: 'sheets', severity: 'minor', verdict: 'NEEDS_REVIEW', confidence: 0.5, title: 'No project description in the set', code: 'Plan submittal', codeTitle: 'Project data',
       why: 'Reviewers ask for a complete description of the scope of work on the first sheet.', fix: 'Add a cover sheet with a project description that lists every part of the work.', regions: [],
     })
+  }
+
+  // 5b. An electrical load calculation when the work adds load (heat pump, EV charger, panel or service upgrade)
+  const loadHit = sheets.filter((x) => x.readable).map((x) => ({ x, t: x.items.find((i) => ADDSLOAD.test(i.str.toUpperCase())) })).find((h) => h.t)
+  if (loadHit) {
+    const calc = sheets.find((x) => LOADCALC.test(textOf(x)))
+    if (calc) passed.push({ id: 'set-load-calc', page: calc.page, title: 'Electrical load calculation', code: 'Plan submittal', detail: `On ${label(calc)}`, confidence: 0.6 })
+    else if (many) findings.push({
+      id: 'set-load-calc', page: loadHit.x.page, topic: 'other', severity: 'minor', confidence: 0.6, title: 'No electrical load calculation in the set', code: 'Plan submittal', codeTitle: 'Electrical load calculation',
+      measured: `“${loadHit.t!.str.trim()}” on ${label(loadHit.x)}, and no load calculation or panel schedule on any sheet`, required: 'A load calculation showing the service and panels can carry the new load',
+      why: 'When the work adds electrical load, reviewers ask for a load calculation to show the existing or upgraded service is large enough, with the panel size and location.',
+      fix: 'Add a load calculation (and the panel schedule) for the service and any subpanel, and show the service size and location on the site plan.',
+      regions: [], evidence: [loadHit.t!.str.trim()],
+    })
+    else nc('set-load-calc', 'Electrical load calculation', 'The work adds electrical load, but only one sheet was uploaded. The load calculation may be on another sheet.')
   }
 
   // 6. Working-copy marks left on a sheet: "DRAFT", "NOT FOR CONSTRUCTION", "PROGRESS SET"
