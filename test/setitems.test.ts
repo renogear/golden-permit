@@ -41,3 +41,39 @@ describe('site, roof and cover items', () => {
     expect(r.notChecked.map((n) => n.id)).toEqual(expect.arrayContaining(['set-site-utilities', 'set-site-drainage']))
   })
 })
+
+describe('working-copy marks', () => {
+  it('flags a sheet that still says DRAFT or NOT FOR CONSTRUCTION, quoting it', () => {
+    const r = setItemChecks([sheet(1, 'cover', [at('DRAFT', 400, 10), at('SCOPE OF WORK: NEW DECK', 0, 40)]), sheet(2, 'floor', [at('PRELIMINARY - NOT FOR CONSTRUCTION', 0, 0)])])
+    const f = r.findings.find((x) => x.id === 'set-draft-marks')!
+    expect(f.title).toBe('2 sheets are still marked as a draft')
+    expect(f.evidence).toEqual(['DRAFT', 'PRELIMINARY - NOT FOR CONSTRUCTION'])
+  })
+  it('does not fire on draft stops, draft hoods or a preliminary title report', () => {
+    const r = setItemChecks([sheet(1, 'floor', [at('PROVIDE DRAFT STOPS AT 10 FT O.C.', 0, 0), at('DRAFT HOOD', 0, 20), at('SEE PRELIMINARY TITLE REPORT', 0, 40), at('DRAFTSTOPPING PER R302.12', 0, 60)])])
+    expect(r.findings.map((x) => x.id)).not.toContain('set-draft-marks')
+    expect(r.passed.map((x) => x.id)).toContain('set-draft-marks')
+  })
+  it('quotes only the note, not other text on the same line', () => {
+    const r = setItemChecks([sheet(1, 'floor', [at("1,428 SF / 150 = 9.5 SF REQ'D", 0, 100), at('Not for construction.', 600, 100)])])
+    expect(r.findings.find((x) => x.id === 'set-draft-marks')!.evidence).toEqual(['Not for construction.'])
+  })
+})
+
+describe('electrical load calculation', () => {
+  const hp = at('(N) HEAT PUMP WATER HEATER', 0, 0)
+  it('flags a multi-sheet set that adds load and has no load calculation, quoting the trigger', () => {
+    const r = setItemChecks([sheet(1, 'cover', [at('SCOPE OF WORK: REPLACE FURNACE', 0, 0)]), sheet(2, 'floor', [hp])])
+    expect(r.findings.find((x) => x.id === 'set-load-calc')?.evidence).toEqual(['(N) HEAT PUMP WATER HEATER'])
+  })
+  it('passes when a load calculation or panel schedule is on any sheet', () => {
+    const r = setItemChecks([sheet(1, 'floor', [hp]), sheet(2, 'other' as SheetKind, [at('ELECTRICAL LOAD CALCULATION', 0, 0)])])
+    expect(r.passed.map((x) => x.id)).toContain('set-load-calc')
+  })
+  it('says not checked on one uploaded sheet, and stays silent when nothing adds load', () => {
+    expect(setItemChecks([sheet(1, 'floor', [hp])]).notChecked.map((x) => x.id)).toContain('set-load-calc')
+    const quiet = setItemChecks([sheet(1, 'floor', [at('KITCHEN', 0, 0)]), sheet(2, 'roof', [at('ROOF PLAN', 0, 0)])])
+    expect([...quiet.findings, ...quiet.passed, ...quiet.notChecked].map((x) => x.id)).not.toContain('set-load-calc')
+  })
+})
+

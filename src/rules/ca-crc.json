@@ -401,6 +401,14 @@
     "project-data": {
       "title": "Area data on the cover",
       "code": "Plan submittal"
+    },
+    "load-calc": {
+      "title": "Electrical load calculation when the work adds load",
+      "code": "Plan submittal"
+    },
+    "draft-marks": {
+      "title": "No draft or not-for-construction marks",
+      "code": "Plan submittal"
     }
   }
 }
